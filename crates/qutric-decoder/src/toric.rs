@@ -3,7 +3,7 @@
 use qutric_core::ToricLattice;
 
 use crate::{
-    BatchError, DecodeError, DecodeMetrics, Growth, ShotShape, UnionFindDecoder, Workspace,
+    BatchError, DecodeError, DecodeMetrics, Forest, Growth, ShotShape, UnionFindDecoder, Workspace,
 };
 
 /// Decodes both sectors of the toric code with perfect syndrome measurement.
@@ -27,11 +27,11 @@ pub struct ToricDecoder {
 impl ToricDecoder {
     /// Builds the primal and dual graphs of a lattice.
     #[must_use]
-    pub fn new(lattice: ToricLattice, growth: Growth) -> Self {
+    pub fn new(lattice: ToricLattice, growth: Growth, forest: Forest) -> Self {
         Self {
             lattice,
-            primal: UnionFindDecoder::new(lattice.primal_graph(), growth),
-            dual: UnionFindDecoder::new(lattice.dual_graph(), growth),
+            primal: UnionFindDecoder::new(lattice.primal_graph(), growth, forest),
+            dual: UnionFindDecoder::new(lattice.dual_graph(), growth, forest),
         }
     }
 

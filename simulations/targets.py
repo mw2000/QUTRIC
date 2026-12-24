@@ -17,7 +17,7 @@ import numpy as np
 import pymatching
 
 from qutric import GraphUnionFindDecoder, UnionFindDecoder
-from qutric.reference import DecodingGraph, Growth, ReferenceDecoder, decode_graph
+from qutric.reference import DecodingGraph, Forest, Growth, ReferenceDecoder, decode_graph
 from simulations.oracle import sector
 from simulations.simulator import Decode
 from simulations.spacetime import DecodeGraph
@@ -67,39 +67,40 @@ def _pymatching() -> Target:
     return Target(toric, graph)
 
 
-def _reference(growth: Growth) -> Target:
+def _reference(growth: Growth, forest: Forest = "search") -> Target:
     decoder = cache(ReferenceDecoder)
 
     def toric(distance: int, syndrome: np.ndarray, erasure: np.ndarray | None) -> np.ndarray:
-        return decoder(distance, growth).decode(syndrome, erasure)
+        return decoder(distance, growth, forest=forest).decode(syndrome, erasure)
 
     def graph(
         num_nodes: int, edges: np.ndarray, syndrome: np.ndarray, erasure: np.ndarray | None
     ) -> np.ndarray:
         return decode_graph(
-            DecodingGraph(num_nodes, edges), syndrome, erasure, growth=growth
+            DecodingGraph(num_nodes, edges), syndrome, erasure, growth=growth, forest=forest
         ).correction
 
     return Target(toric, graph)
 
 
-def _rust(growth: Growth) -> Target:
+def _rust(growth: Growth, forest: Forest = "search") -> Target:
     decoder = cache(UnionFindDecoder)
 
     def toric(distance: int, syndrome: np.ndarray, erasure: np.ndarray | None) -> np.ndarray:
-        return decoder(distance, growth=growth).decode(syndrome, erasure)
+        return decoder(distance, growth=growth, forest=forest).decode(syndrome, erasure)
 
     def graph(
         num_nodes: int, edges: np.ndarray, syndrome: np.ndarray, erasure: np.ndarray | None
     ) -> np.ndarray:
-        return GraphUnionFindDecoder(num_nodes, edges, growth=growth).decode(syndrome, erasure)
+        decoder = GraphUnionFindDecoder(num_nodes, edges, growth=growth, forest=forest)
+        return decoder.decode(syndrome, erasure)
 
     return Target(toric, graph)
 
 
-def _identical(growth: Growth) -> Target:
+def _identical(growth: Growth, forest: Forest = "search") -> Target:
     """Runs both implementations, which promise equal corrections, and raises if one bit differs."""
-    rust, reference = _rust(growth), _reference(growth)
+    rust, reference = _rust(growth, forest), _reference(growth, forest)
 
     def compared(first: np.ndarray, second: np.ndarray) -> np.ndarray:
         if not np.array_equal(first, second):
@@ -118,12 +119,15 @@ TARGETS: dict[str, Callable[[], Target]] = {
     "reference": lambda: _reference("weighted"),
     "reference-weighted-edges": lambda: _reference("weighted-edges"),
     "reference-uniform": lambda: _reference("uniform"),
+    "reference-joining": lambda: _reference("weighted", "joining"),
     "rust": lambda: _rust("weighted"),
     "rust-weighted-edges": lambda: _rust("weighted-edges"),
     "rust-uniform": lambda: _rust("uniform"),
+    "rust-joining": lambda: _rust("weighted", "joining"),
     "rust-vs-reference": lambda: _identical("weighted"),
     "rust-vs-reference-weighted-edges": lambda: _identical("weighted-edges"),
     "rust-vs-reference-uniform": lambda: _identical("uniform"),
+    "rust-vs-reference-joining": lambda: _identical("weighted", "joining"),
 }
 
 # QUTRIC's public decoder classes, called directly to test how they treat bad input.

@@ -14,7 +14,7 @@ use std::{env, fs, io};
 
 use qutric_core::{DecodingGraph, ToricLattice};
 use qutric_decoder::{
-    BatchError, DecodeError, Growth, ShotShape, ToricDecoder, UnionFindDecoder, Workspace,
+    BatchError, DecodeError, Forest, Growth, ShotShape, ToricDecoder, UnionFindDecoder, Workspace,
 };
 
 /// What to measure, apart from the decoder.
@@ -49,7 +49,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let start = Instant::now();
     let output = match *problem {
         ["toric", distance] => {
-            let decoder = ToricDecoder::new(ToricLattice::new(distance.parse()?)?, growth);
+            let decoder =
+                ToricDecoder::new(ToricLattice::new(distance.parse()?)?, growth, Forest::Search);
             let workspace = decoder.workspace();
             let construction_ns = start.elapsed().as_nanos();
             let shape = decoder.shape();
@@ -64,7 +65,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         ["graph", nodes, edges] => {
             let graph = DecodingGraph::new(nodes.parse()?, read_endpoints(edges)?)?;
-            let decoder = UnionFindDecoder::new(graph, growth);
+            let decoder = UnionFindDecoder::new(graph, growth, Forest::Search);
             let workspace = decoder.workspace();
             let construction_ns = start.elapsed().as_nanos();
             let shape = decoder.shape();

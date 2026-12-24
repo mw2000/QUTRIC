@@ -12,6 +12,7 @@ from qutric.lattice import space_time_edges
 from qutric.reference import DecodeMetrics, DecodingGraph, ReferenceDecoder, decode_graph
 
 GROWTHS = ["weighted", "weighted-edges", "uniform"]
+FORESTS = ["search", "joining"]
 
 
 def random_graph(rng: np.random.Generator) -> tuple[int, np.ndarray]:
@@ -28,8 +29,9 @@ def random_graph(rng: np.random.Generator) -> tuple[int, np.ndarray]:
     return layers * code.num_vertices, space_time_edges(edges, code.num_vertices, layers)
 
 
+@pytest.mark.parametrize("forest", FORESTS)
 @pytest.mark.parametrize("growth", GROWTHS)
-def test_graph_corrections_and_work_match_the_reference(growth):
+def test_graph_corrections_and_work_match_the_reference(growth, forest):
     for seed in range(1500):
         rng = np.random.default_rng(seed)
         nodes, edges = random_graph(rng)
@@ -40,8 +42,9 @@ def test_graph_corrections_and_work_match_the_reference(growth):
         erasure = (rng.random(len(edges)) < erased).astype(np.uint8) if erased else None
 
         metrics = DecodeMetrics()
-        expected = decode_graph(graph, syndrome, erasure, growth=growth, metrics=metrics)
-        decoder = GraphUnionFindDecoder(nodes, edges, growth=growth)
+        rules = {"growth": growth, "forest": forest}
+        expected = decode_graph(graph, syndrome, erasure, **rules, metrics=metrics)
+        decoder = GraphUnionFindDecoder(nodes, edges, **rules)
         correction, work = decoder.decode_with_metrics(syndrome, erasure)
         np.testing.assert_array_equal(correction, expected.correction, f"{seed=}")
         for name in (
@@ -54,26 +57,28 @@ def test_graph_corrections_and_work_match_the_reference(growth):
             assert work[name] == getattr(metrics, name), f"{name}, {seed=}"
 
 
+@pytest.mark.parametrize("forest", FORESTS)
 @pytest.mark.parametrize("growth", GROWTHS)
 @pytest.mark.parametrize(
     ("distance", "rate"), [(2, 0.2), (3, 0.1), (5, 0.1), (12, 0.1), (24, 0.095)]
 )
-def test_toric_batches_match_the_reference(distance, rate, growth):
+def test_toric_batches_match_the_reference(distance, rate, growth, forest):
     code = ToricCode(distance)
     rng = np.random.default_rng(distance)
     shots = 40
     errors = (rng.random((shots, 2 * code.num_qubits)) < rate).astype(np.uint8)
     syndromes = code.syndrome(errors)
     erasures = (rng.random((shots, code.num_qubits)) < 0.05).astype(np.uint8)
-    reference = ReferenceDecoder(distance, growth)
-    decoder = UnionFindDecoder(distance, growth=growth)
+    reference = ReferenceDecoder(distance, growth, forest=forest)
+    decoder = UnionFindDecoder(distance, growth=growth, forest=forest)
     for erased in (None, erasures):
         corrections = decoder.decode_batch(syndromes, erased)
         np.testing.assert_array_equal(corrections, reference.decode_batch(syndromes, erased))
 
 
+@pytest.mark.parametrize("forest", FORESTS)
 @pytest.mark.parametrize("growth", GROWTHS)
-def test_logical_flips_equal_those_of_the_reference_correction(growth):
+def test_logical_flips_equal_those_of_the_reference_correction(growth, forest):
     """Random masks, unlike real logicals, make almost every loop count as a wrap."""
     peeled = unpeeled = 0
     for seed in range(1500):
@@ -87,20 +92,25 @@ def test_logical_flips_equal_those_of_the_reference_correction(growth):
         density = rng.choice([0.05, 0.5])
         logicals = (rng.random((rng.integers(9), len(edges))) < density).astype(np.uint8)
 
-        correction = decode_graph(graph, syndrome, erasure, growth=growth).correction
-        decoder = LogicalUnionFindDecoder(nodes, edges, logicals, growth=growth)
+        rules = {"growth": growth, "forest": forest}
+        correction = decode_graph(graph, syndrome, erasure, **rules).correction
+        decoder = LogicalUnionFindDecoder(nodes, edges, logicals, **rules)
         # Twice, so that state left behind by the first decode would show.
         for _ in range(2):
             flips, work = decoder.decode_with_metrics(syndrome, erasure)
             np.testing.assert_array_equal(flips, logicals @ correction % 2, f"{seed=}")
         peeled += work["peeled_edges"] > 0
         unpeeled += work["merges"] > 0 and work["peeled_edges"] == 0
-    assert min(peeled, unpeeled) > 200, "both paths must be common"
+    if forest == "search":
+        assert min(peeled, unpeeled) > 200, "both paths must be common"
+    else:
+        assert peeled == 0, "the masks follow the joining edges, so nothing needs peeling"
 
 
+@pytest.mark.parametrize("forest", FORESTS)
 @pytest.mark.parametrize("growth", GROWTHS)
 @pytest.mark.parametrize(("distance", "layers", "rate"), [(3, 1, 0.1), (12, 1, 0.1), (6, 7, 0.026)])
-def test_logical_flips_match_on_toric_batches(distance, layers, rate, growth):
+def test_logical_flips_match_on_toric_batches(distance, layers, rate, growth, forest):
     code = ToricCode(distance)
     nodes = layers * code.num_vertices
     edges = space_time_edges(code.primal_edges, code.num_vertices, layers)
@@ -110,8 +120,9 @@ def test_logical_flips_match_on_toric_batches(distance, layers, rate, growth):
     errors = (rng.random((2000, len(edges))) < rate).astype(np.uint8)
     graph = DecodingGraph(nodes, edges)
     syndromes = np.stack([graph.syndrome_of(error) for error in errors])
-    corrections = GraphUnionFindDecoder(nodes, edges, growth=growth).decode_batch(syndromes)
-    flips = LogicalUnionFindDecoder(nodes, edges, logicals, growth=growth).decode_batch(syndromes)
+    rules = {"growth": growth, "forest": forest}
+    corrections = GraphUnionFindDecoder(nodes, edges, **rules).decode_batch(syndromes)
+    flips = LogicalUnionFindDecoder(nodes, edges, logicals, **rules).decode_batch(syndromes)
     np.testing.assert_array_equal(flips, corrections.astype(int) @ logicals.T % 2)
 
 
@@ -160,6 +171,8 @@ def test_bad_arguments_raise_type_or_value_errors():
             UnionFindDecoder(distance)
     with pytest.raises(ValueError, match="growth"):
         UnionFindDecoder(3, growth="fast")
+    with pytest.raises(ValueError, match="forest"):
+        UnionFindDecoder(3, forest="tree")
     edges = np.array([[0, 1], [1, 2]])
     for logicals in (np.zeros((9, 2)), np.zeros((1, 3)), np.zeros(2), np.full((1, 2), 2)):
         with pytest.raises(ValueError):

@@ -22,6 +22,17 @@ pub enum Growth {
     Uniform,
 }
 
+/// The spanning forest whose edges form the correction. It never changes which clusters grow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Forest {
+    /// Breadth-first over all fully grown edges, from the lowest node, in increasing edge ID.
+    #[default]
+    Search,
+    /// Only the edges that joined two clusters, which qsurface calls `dynamic_forest`. The edges
+    /// that a growth step or round completes are taken in increasing ID, after the erased edges.
+    Joining,
+}
+
 /// Union-find decoder for one [`DecodingGraph`].
 ///
 /// A syndrome has one byte per node and a correction one byte per edge, each 0 or 1. The decoder is
@@ -31,13 +42,14 @@ pub enum Growth {
 pub struct UnionFindDecoder {
     graph: DecodingGraph,
     growth: Growth,
+    forest: Forest,
 }
 
 impl UnionFindDecoder {
     /// Creates a decoder that owns its graph.
     #[must_use]
-    pub const fn new(graph: DecodingGraph, growth: Growth) -> Self {
-        Self { graph, growth }
+    pub const fn new(graph: DecodingGraph, growth: Growth, forest: Forest) -> Self {
+        Self { graph, growth, forest }
     }
 
     /// The decoding graph.
@@ -50,6 +62,12 @@ impl UnionFindDecoder {
     #[must_use]
     pub const fn growth(&self) -> Growth {
         self.growth
+    }
+
+    /// The spanning forest that is peeled.
+    #[must_use]
+    pub const fn forest(&self) -> Forest {
+        self.forest
     }
 
     /// Array lengths of one shot.
@@ -136,7 +154,8 @@ impl UnionFindDecoder {
     ) -> Result<DecodeMetrics, DecodeError> {
         let start = METRICS.then(Instant::now);
         correction.fill(0);
-        let shot = Shot { graph: &self.graph, growth: self.growth, syndrome, erasure };
+        let Self { graph, growth, forest } = self;
+        let shot = Shot { graph, growth: *growth, forest: *forest, syndrome, erasure };
         let metrics = workspace.decode::<METRICS>(&shot, correction)?;
         Ok(match start {
             Some(start) => metrics.finish(start),

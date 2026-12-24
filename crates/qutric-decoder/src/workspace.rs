@@ -10,7 +10,7 @@
 //!    gives the correction.
 //!
 //! The paper leaves some choices open. [`QueueEntry`] fixes which cluster grows next, and
-//! [`Workspace::peel`] fixes the forest. Neither depends on the order of unions, so the corrections
+//! [`Forest`] fixes the forest. Neither depends on the order of unions, so the corrections
 //! equal those of `python/qutric/reference.py` bit for bit.
 //!
 //! # Memory
@@ -27,13 +27,19 @@ use std::collections::BinaryHeap;
 
 use qutric_core::{DecodingGraph, EDGES_MAX, Incidence, NODES_MAX};
 
-use crate::{DecodeError, DecodeMetrics, DisjointSet, Growth};
+use crate::{DecodeError, DecodeMetrics, DisjointSet, Forest, Growth};
 
 /// Marks the end of a boundary list, and the missing parent of a tree root.
 const NONE: u32 = u32::MAX;
 
 /// Support of an edge that belongs to a cluster. Below this, support counts the half-edges grown.
 const FULLY_GROWN: u8 = 2;
+
+/// Support of a fully grown edge that `Forest::Joining` leaves out, because its ends were already in
+/// one cluster.
+const CLOSES_LOOP: u8 = 3;
+
+const _: () = assert!(CLOSES_LOOP > FULLY_GROWN);
 
 const _: () = assert!(NODES_MAX < NONE as usize);
 const _: () = assert!(EDGES_MAX < NONE as usize);
@@ -52,6 +58,7 @@ pub struct Capacity {
 pub(crate) struct Shot<'a> {
     pub(crate) graph: &'a DecodingGraph,
     pub(crate) growth: Growth,
+    pub(crate) forest: Forest,
     pub(crate) syndrome: &'a [u8],
     pub(crate) erasure: Option<&'a [u8]>,
 }
@@ -115,7 +122,7 @@ pub struct Workspace {
     charge: Vec<bool>,
     /// Whether the spanning forest holds this node.
     visited: Vec<bool>,
-    /// Half-edges grown on each edge: 0, 1 or `FULLY_GROWN`.
+    /// Half-edges grown on each edge: 0, 1, `FULLY_GROWN` or `CLOSES_LOOP`.
     support: Vec<u8>,
 
     /// Nodes with a defect, in increasing order.
@@ -132,6 +139,8 @@ pub struct Workspace {
     /// Spanning forest in breadth-first order.
     forest: Vec<TreeEntry>,
 
+    /// Whether the shot uses `Forest::Joining`.
+    joining: bool,
     /// Logical flips of the correction that peeling would find, if no cluster wraps.
     flips: u8,
     /// Whether some cluster holds a closed loop that flips a logical operator.
@@ -177,6 +186,7 @@ impl Workspace {
             active: Vec::with_capacity(nodes),
             queue: BinaryHeap::with_capacity(nodes),
             forest: Vec::with_capacity(nodes),
+            joining: false,
             flips: 0,
             wraps: false,
             metrics: DecodeMetrics::default(),
@@ -226,6 +236,9 @@ impl Workspace {
     /// unions and nothing needs peeling. An edge that breaks the rule closes a loop around a
     /// logical operator. Then corrections inside the cluster disagree, and only peeling tells which
     /// one `decode` picks.
+    ///
+    /// `Forest::Joining` leaves such an edge out. Its trees are the paths that the masks describe,
+    /// so the masks give the flips even when a cluster wraps.
     pub(crate) fn decode_flips<const METRICS: bool>(
         &mut self,
         shot: &Shot<'_>,
@@ -254,6 +267,7 @@ impl Workspace {
         assert!(graph.node_count() <= self.clusters.len(), "the workspace has too few nodes");
         assert!(graph.edge_count() <= self.support.len(), "the workspace has too few edges");
         self.metrics = DecodeMetrics::default();
+        self.joining = shot.forest == Forest::Joining;
         self.initialize::<METRICS, FLIPS>(shot, crossings);
         match shot.growth {
             Growth::Weighted => self.grow_weighted::<METRICS, FLIPS, false>(graph, crossings),
@@ -343,6 +357,9 @@ impl Workspace {
             step += 1;
             self.grow_half_edge::<METRICS>(graph, root)?;
             assert!(step as usize <= steps_max, "growth must end");
+            if self.joining {
+                self.fused.sort_unstable();
+            }
             self.merge_fused::<METRICS, FLIPS>(graph, crossings);
             // Every merge in this step involved the grown cluster, so all of them ended in one.
             let root = self.find::<FLIPS>(entry.min_node);
@@ -393,6 +410,8 @@ impl Workspace {
                 self.metrics.half_edges_grown += incidences.len() as u64;
             }
         }
+        // `fused` is in the order that `Forest::Joining` needs, by defect and then by edge ID,
+        // because each defect stands for one step.
         self.merge_fused::<METRICS, FLIPS>(graph, crossings);
         // A cluster's step is that of its last defect to grow, so later defects overwrite earlier
         // ones.
@@ -448,6 +467,9 @@ impl Workspace {
             }
             round += 1;
             assert!(round <= rounds_max, "growth must end");
+            if self.joining {
+                self.fused.sort_unstable();
+            }
             self.merge_fused::<METRICS, FLIPS>(graph, crossings);
             self.retain_odd_roots::<FLIPS>();
         }
@@ -499,7 +521,7 @@ impl Workspace {
             boundary_len += 1;
             for incidence in graph.incidences(node) {
                 let support = &mut self.support[incidence.edge as usize];
-                if *support == FULLY_GROWN {
+                if *support >= FULLY_GROWN {
                     continue;
                 }
                 *support += 1;
@@ -535,7 +557,8 @@ impl Workspace {
         self.next[node as usize] = NONE;
     }
 
-    /// Merges the clusters at the ends of every newly grown edge.
+    /// Merges the clusters at the ends of every newly grown edge, in the order of `fused`. Only
+    /// `Forest::Joining` depends on that order.
     fn merge_fused<const METRICS: bool, const FLIPS: bool>(
         &mut self,
         graph: &DecodingGraph,
@@ -553,7 +576,11 @@ impl Workspace {
                 (self.sets.find(first), self.sets.find(second), 0)
             };
             let root = if first_root == second_root {
-                self.wraps |= FLIPS && crossing != 0;
+                if self.joining {
+                    self.support[edge as usize] = CLOSES_LOOP;
+                } else {
+                    self.wraps |= FLIPS && crossing != 0;
+                }
                 first_root
             } else {
                 self.merge_clusters::<METRICS, FLIPS>(first_root, second_root, crossing)
@@ -642,8 +669,9 @@ impl Workspace {
 
     /// Appends the spanning tree of the cluster whose lowest node is `start` to the forest.
     ///
-    /// The tree is a breadth-first search in edge order, so the correction depends only on which
-    /// edges are fully grown, never on the order of unions.
+    /// The tree is a breadth-first search in edge order, so under `Forest::Search` the correction
+    /// depends only on which edges are fully grown, never on the order of unions. Under
+    /// `Forest::Joining` the usable edges already form a tree, and the search only orders it.
     fn peel_span_cluster(&mut self, graph: &DecodingGraph, start: u32) {
         assert!(!self.visited[start as usize]);
         let mut cursor = self.forest.len();
@@ -672,7 +700,7 @@ impl Workspace {
         }
         for index in 0..self.touched.len() {
             let edge = self.touched[index];
-            if self.support[edge as usize] == FULLY_GROWN {
+            if self.support[edge as usize] >= FULLY_GROWN {
                 for node in graph.endpoints(edge) {
                     self.reset_node(node);
                 }

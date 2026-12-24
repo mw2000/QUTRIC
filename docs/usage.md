@@ -19,6 +19,11 @@ The first three run in Rust. `decode` takes one syndrome and `decode_batch` take
 - `"weighted-edges"` [counts the boundary in edges](reference-decoder.md#how-weighted-edges-counts-edges) instead.
 - `"uniform"` grows all odd clusters together.
 
+`forest` sets which edges of the grown clusters form the correction:
+
+- `"search"`, the default, searches breadth-first through all grown edges.
+- `"joining"` keeps only [the edges that joined two clusters](reference-decoder.md#two-forests).
+
 ## Sample circuit-level noise
 
 This samples a memory experiment and decodes it with matching. [noise.md](noise.md) describes every noise model.

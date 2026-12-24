@@ -10,9 +10,10 @@ is in a `Workspace` that is reused across shots.
 
 ```rust
 use qutric_core::ToricLattice;
-use qutric_decoder::{Growth, ToricDecoder};
+use qutric_decoder::{Forest, Growth, ToricDecoder};
 
-let decoder = ToricDecoder::new(ToricLattice::new(5)?, Growth::Weighted);
+let lattice = ToricLattice::new(5)?;
+let decoder = ToricDecoder::new(lattice, Growth::Weighted, Forest::Search);
 let mut workspace = decoder.workspace();
 let mut correction = vec![0; decoder.shape().output_len];
 

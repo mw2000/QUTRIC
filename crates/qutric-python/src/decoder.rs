@@ -8,7 +8,9 @@ use pyo3::prelude::*;
 use pyo3::sync::MutexExt;
 use pyo3::types::PyDict;
 use qutric_core::{DecodingGraph, ToricLattice};
-use qutric_decoder::{DecodeMetrics, Growth, LogicalDecoder, ShotShape, ToricDecoder, Workspace};
+use qutric_decoder::{
+    DecodeMetrics, Forest, Growth, LogicalDecoder, ShotShape, ToricDecoder, Workspace,
+};
 
 use crate::arguments::{Argument, Bits};
 
@@ -157,12 +159,12 @@ pub(crate) struct UnionFindDecoder {
 #[pymethods]
 impl UnionFindDecoder {
     #[new]
-    #[pyo3(signature = (distance, *, growth = "weighted"))]
-    fn new(distance: &Bound<'_, PyAny>, growth: &str) -> PyResult<Self> {
+    #[pyo3(signature = (distance, *, growth = "weighted", forest = "search"))]
+    fn new(distance: &Bound<'_, PyAny>, growth: &str, forest: &str) -> PyResult<Self> {
         let distance = Argument::new("distance", distance).count()?;
         let lattice = ToricLattice::new(distance).map_err(Convert::error)?;
-        let session =
-            Session::new(Kind::Toric(ToricDecoder::new(lattice, Convert::growth(growth)?)));
+        let (growth, forest) = (Convert::growth(growth)?, Convert::forest(forest)?);
+        let session = Session::new(Kind::Toric(ToricDecoder::new(lattice, growth, forest)));
         Ok(Self { session, distance })
     }
 
@@ -207,19 +209,20 @@ pub(crate) struct GraphUnionFindDecoder {
 #[pymethods]
 impl GraphUnionFindDecoder {
     #[new]
-    #[pyo3(signature = (node_count, edges, *, growth = "weighted"))]
+    #[pyo3(signature = (node_count, edges, *, growth = "weighted", forest = "search"))]
     fn new(
         node_count: &Bound<'_, PyAny>,
         edges: &Bound<'_, PyAny>,
         growth: &str,
+        forest: &str,
     ) -> PyResult<Self> {
         let node_count = Argument::new("node_count", node_count).count()?;
-        let growth = Convert::growth(growth)?;
+        let (growth, forest) = (Convert::growth(growth)?, Convert::forest(forest)?);
         let graph = DecodingGraph::new(node_count, Argument::new("edges", edges).edges()?)
             .map_err(Convert::error)?;
         Ok(Self {
             session: Session::new(Kind::Graph(qutric_decoder::UnionFindDecoder::new(
-                graph, growth,
+                graph, growth, forest,
             ))),
         })
     }
@@ -275,21 +278,22 @@ pub(crate) struct LogicalUnionFindDecoder {
 #[pymethods]
 impl LogicalUnionFindDecoder {
     #[new]
-    #[pyo3(signature = (node_count, edges, logicals, *, growth = "weighted"))]
+    #[pyo3(signature = (node_count, edges, logicals, *, growth = "weighted", forest = "search"))]
     fn new(
         node_count: &Bound<'_, PyAny>,
         edges: &Bound<'_, PyAny>,
         logicals: &Bound<'_, PyAny>,
         growth: &str,
+        forest: &str,
     ) -> PyResult<Self> {
         let node_count = Argument::new("node_count", node_count).count()?;
-        let growth = Convert::growth(growth)?;
+        let (growth, forest) = (Convert::growth(growth)?, Convert::forest(forest)?);
         let graph = DecodingGraph::new(node_count, Argument::new("edges", edges).edges()?)
             .map_err(Convert::error)?;
         let logicals = Argument::new("logicals", logicals);
         let count = logicals.row_count()?;
         let logicals = logicals.bits(&[count, graph.edge_count()])?;
-        let decoder = LogicalDecoder::new(graph, growth, count, &logicals.as_row_major())
+        let decoder = LogicalDecoder::new(graph, growth, forest, count, &logicals.as_row_major())
             .map_err(Convert::error)?;
         Ok(Self { session: Session::new(Kind::Logical(decoder)) })
     }
@@ -345,6 +349,16 @@ impl Convert {
             "uniform" => Ok(Growth::Uniform),
             _ => Err(PyValueError::new_err(format!(
                 "growth must be 'weighted', 'weighted-edges' or 'uniform', got {name:?}"
+            ))),
+        }
+    }
+
+    fn forest(name: &str) -> PyResult<Forest> {
+        match name {
+            "search" => Ok(Forest::Search),
+            "joining" => Ok(Forest::Joining),
+            _ => Err(PyValueError::new_err(format!(
+                "forest must be 'search' or 'joining', got {name:?}"
             ))),
         }
     }

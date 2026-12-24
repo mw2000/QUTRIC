@@ -6,6 +6,8 @@
 //! the prediction. If a grown edge closes a loop that crosses a logical operator an odd number of
 //! times, the cluster wraps around the torus and the result depends on the forest, so the decoder
 //! peels that shot. `Workspace::decode_flips` has the argument.
+//!
+//! Under [`Forest::Joining`] the paths follow the forest itself, so nothing is ever peeled.
 
 use std::time::Instant;
 
@@ -13,15 +15,15 @@ use qutric_core::{DecodingGraph, LOGICALS_MAX};
 
 use crate::workspace::Shot;
 use crate::{
-    BatchError, DecodeError, DecodeMetrics, Growth, LogicalsError, ShotShape, UnionFindDecoder,
-    Workspace,
+    BatchError, DecodeError, DecodeMetrics, Forest, Growth, LogicalsError, ShotShape,
+    UnionFindDecoder, Workspace,
 };
 
 /// Predicts which logical operators the error flipped, without writing a correction.
 ///
 /// The prediction always equals the logical flips of the correction that [`UnionFindDecoder`]
-/// returns for the same graph and growth. It is faster because it peels only when a cluster wraps
-/// around a logical operator.
+/// returns for the same graph, growth and forest. It is faster because it peels only when a cluster
+/// wraps around a logical operator, and never under [`Forest::Joining`].
 #[derive(Clone, Debug)]
 pub struct LogicalDecoder {
     decoder: UnionFindDecoder,
@@ -42,6 +44,7 @@ impl LogicalDecoder {
     pub fn new(
         graph: DecodingGraph,
         growth: Growth,
+        forest: Forest,
         logical_count: usize,
         logicals: &[u8],
     ) -> Result<Self, LogicalsError> {
@@ -60,7 +63,7 @@ impl LogicalDecoder {
             }
             crossings[index % edge_count] |= value << (index / edge_count);
         }
-        Ok(Self { decoder: UnionFindDecoder::new(graph, growth), logical_count, crossings })
+        Ok(Self { decoder: UnionFindDecoder::new(graph, growth, forest), logical_count, crossings })
     }
 
     /// The decoding graph.
@@ -142,8 +145,8 @@ impl LogicalDecoder {
     ) -> Result<DecodeMetrics, DecodeError> {
         self.shape().check_inputs(syndrome, erasure, flips)?;
         let start = METRICS.then(Instant::now);
-        let growth = self.decoder.growth();
-        let shot = Shot { graph: self.graph(), growth, syndrome, erasure };
+        let (growth, forest) = (self.decoder.growth(), self.decoder.forest());
+        let shot = Shot { graph: self.graph(), growth, forest, syndrome, erasure };
         let (mask, metrics) = workspace.decode_flips::<METRICS>(&shot, &self.crossings)?;
         assert!(u32::from(mask) < 1 << self.logical_count, "a flip belongs to no logical");
         for (logical, flip) in flips.iter_mut().enumerate() {

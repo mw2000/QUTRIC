@@ -9,6 +9,11 @@ value other than 0 and 1, or a syndrome that no error can produce raises ValueEr
 - "weighted-edges": the one with the fewest boundary edges, summed over its nodes, so an incomplete
   edge with both ends in the cluster counts twice.
 - "uniform": all of them, in rounds.
+
+`forest` picks the spanning tree of each cluster that becomes the correction, not how clusters grow:
+- "search" (default): breadth-first over all grown edges, from the lowest node.
+- "joining": only the edges that joined two clusters as they grew.
+
 Corrections are deterministic and bit-identical to `qutric.reference`.
 
 A decoder allocates its working memory once. Threads may share a decoder, but its decodes then run
@@ -23,6 +28,7 @@ from numpy.typing import NDArray
 
 Bits = NDArray[np.uint8] | NDArray[np.bool_]
 Growth = Literal["weighted", "weighted-edges", "uniform"]
+Forest = Literal["search", "joining"]
 
 __version__: str
 
@@ -48,7 +54,9 @@ class DecodeMetrics(TypedDict):
 class UnionFindDecoder:
     """Toric code with perfect syndrome measurement. Decodes the two sectors separately."""
 
-    def __init__(self, distance: int, *, growth: Growth = "weighted") -> None:
+    def __init__(
+        self, distance: int, *, growth: Growth = "weighted", forest: Forest = "search"
+    ) -> None:
         """`distance` is from 2 to 1024."""
 
     @property
@@ -75,7 +83,12 @@ class GraphUnionFindDecoder:
     """
 
     def __init__(
-        self, node_count: int, edges: NDArray[np.int64], *, growth: Growth = "weighted"
+        self,
+        node_count: int,
+        edges: NDArray[np.int64],
+        *,
+        growth: Growth = "weighted",
+        forest: Forest = "search",
     ) -> None:
         """`edges` has shape (edge_count, 2). Parallel edges are allowed and self-loops are not.
 
@@ -105,7 +118,8 @@ class LogicalUnionFindDecoder:
     """Predicts logical flips without a correction, faster than `GraphUnionFindDecoder`.
 
     The result always equals the logical flips of that decoder's correction. It peels only when a
-    cluster wraps around a logical operator, where corrections inside the cluster disagree.
+    cluster wraps around a logical operator, where corrections inside the cluster disagree, and
+    never with `forest="joining"`.
     """
 
     def __init__(
@@ -115,6 +129,7 @@ class LogicalUnionFindDecoder:
         logicals: Bits,
         *,
         growth: Growth = "weighted",
+        forest: Forest = "search",
     ) -> None:
         """`logicals` has shape (count, edge_count): 1 where an edge flips one. At most 8 rows."""
 

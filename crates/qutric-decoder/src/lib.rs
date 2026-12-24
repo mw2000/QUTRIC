@@ -1,7 +1,7 @@
 #![doc = include_str!("../README.md")]
 
 mod decoder;
-pub use decoder::{Growth, UnionFindDecoder};
+pub use decoder::{Forest, Growth, UnionFindDecoder};
 
 mod disjoint_set;
 pub use disjoint_set::DisjointSet;
