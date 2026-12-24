@@ -28,9 +28,9 @@ The 10⁹ trials in Fig. 7 belong to a different experiment, below threshold wit
 | Gap | Why it matters | What QUTRIC should do |
 | --- | --- | --- |
 | Definition of a logical failure: either of the two logical qubits, or one of them | Changes every logical error rate, though not the asymptotic crossing | Count a shot as failed when either logical qubit fails, and record both separately |
-| End of the 2+1D experiment: a final perfect round, or periodic time. Fig. 6(b) says only "3d toric code" | Changes finite-size logical error rates and crossings | L noisy rounds, then one perfect round, as [Huang et al.](https://arxiv.org/abs/2004.04693) do in Section III. State it with every result |
-| Meaning of "boundary size": boundary vertices, or edges leaving the cluster | Changes growth order | Follow the data structure in Section 4.2, which stores boundary vertices, and name the choice |
-| Ties between clusters of equal boundary size | Changes individual corrections and possibly the threshold slightly | Use a deterministic rule and document it |
+| End of the 2+1D experiment: a final perfect round, or periodic time. Fig. 6(b) says only "3d toric code" | Changes finite-size logical error rates and crossings | Use periodic time to compare with Fig. 6(b), and L noisy rounds plus one perfect round, as [Huang et al.](https://arxiv.org/abs/2004.04693) do in Section III, for a memory experiment. Never mix the two in one fit |
+| Meaning of "boundary size": boundary vertices, or edges leaving the cluster | Changes growth order, with a small effect on logical error rates | Name the choice. The decoders count vertices, which is what Section 4.2 stores. Counting edges fits Fig. 6 slightly better |
+| Ties between clusters of equal boundary size | **Decides whether Weighted Growth beats uniform growth at all** | Grow the least recently grown cluster first. Of the three rules tried, only this one comes near Fig. 6 |
 | When the order is recomputed: after each cluster grows, or once per pass | Section 5 says "always", which suggests after each growth, but gives no pseudocode | Recompute after each growth step |
 | Spanning forest and root choice for peeling | Any choice is valid, but corrections differ | Use a deterministic rule and document it |
 | Fitting method, crossing rule and uncertainty | 9.9% and 2.6% have no error bars, so there is no published interval to agree with | Fit a finite-size scaling form, report its interval, and list pairwise crossings |
@@ -53,11 +53,30 @@ The script fits P = a + bx + cx² with x = (p − p_c)L^μ to the points within 
 
 The 2+1D crossings fall steadily as L grows, from 2.67% for L = 6 and 10 to 2.62% for L = 14 and 18, and the scaling form fits poorly. Treat 2.6% as a rounded value from small lattices. Fig. 5(b) itself plots the zero-erasure weighted point near 2.65%.
 
+### Which unstated choices fit Fig. 6
+
+[papers/infer_choices.py](../papers/infer_choices.py) simulates a separate union-find decoder under several readings of the paper and compares each with DN's points for the same growth rule. The first four rows below use weighted growth. The gap is our logical error rate minus DN's, averaged over the shared points.
+
+| Reading | 2D gap | 2D fit | 2+1D gap | 2+1D fit |
+| --- | --- | --- | --- | --- |
+| Boundary counted in edges, least recently grown first | -0.46 pp | 9.97% | -0.11 pp | 2.66% |
+| Boundary counted in vertices, least recently grown first | -0.71 pp | 9.99% | -0.50 pp | 2.67% |
+| Edges, random ties | +7.13 pp | 9.48% | +13.33 pp | 2.37% |
+| Edges, most recently grown first | +12.27 pp | 9.28% | not run | not run |
+| Uniform growth | no shared points | 9.70% | -2.85 pp | 2.52% |
+
+The 2+1D columns use periodic time, and every row counts a failure when either spatial logical flips. With an open end (L noisy rounds and a perfect one), the first reading is 2.45 pp below DN on average, and its fit moves to 2.76%. That fit is poor (χ²/dof 119/19), so it shows finite-size drift and does not estimate a different threshold.
+
+**The evidence favours periodic time, either-logical failures and least-recently-grown ties.** This is our inference; DN states none of it. Two mismatches remain:
+
+- The best reading is close but not exact (χ² 174 in 2D and 54 in 2+1D, on 24 points each). It falls below DN as L grows: by 1.04 pp at L = 34 in 2D and 0.54 pp at L = 18 in 2+1D.
+- **Uniform growth does not reproduce.** Ours fails less often than DN's source-only curves and fits 9.70% and 2.52%, against DN's 9.2% and 2.4%. The cause is unknown. The reference decoder [shows the same gap](reference-decoder.md#limits).
+
 ### Reproduction targets
 
 1. Weighted growth in 2D against 9.9%, with L = 10, 18, 26, 34 and p_Z from 9.2% to 10.5%.
-2. Weighted growth in 2+1D against 2.6%, with L = 6, 10, 14, 18, L noisy rounds, q = p, and p_Z from 2.4% to 2.8%.
-3. Uniform growth against 9.2% and 2.4%, as a control. The gap between variants is a stronger check than either number alone.
-4. Logical error rates point by point against the CSV. At 10,000 failures DN's own relative sampling error is at most 1%, so this tests far more than the crossing does.
+2. Weighted growth in 2+1D against 2.6%, with L = 6, 10, 14, 18, L rounds in periodic time, q = p, and p_Z from 2.4% to 2.8%. Report runs that end in a perfect round separately, and do not compare them with the CSV point by point.
+3. Uniform growth against 9.2% and 2.4%, as a control. Expect a miss: the reference decoder and the separate one above both fail less often than DN's. Report it as unexplained instead of tuning the decoder.
+4. Logical error rates point by point against the CSV. At 10,000 failures DN's own relative sampling error is at most 1%, so this tests far more than the crossing does. Expect differences of about 1 pp at L = 34 in 2D even with the best reading, and more with vertex counting.
 
 Do not test the uniform decoder against 9.9%. A correct implementation will miss it.
