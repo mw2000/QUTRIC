@@ -34,7 +34,6 @@ PHASES = {
     "merge_fused": "cluster merging",
     "peel": "forest and peeling",
     "reset": "workspace reset",
-    "grow_first_round": "first growth round",
     "grow_weighted": "growth loop",
     "grow_uniform": "growth loop",
     "decode_checked": "clearing the correction",
