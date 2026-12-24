@@ -1,6 +1,6 @@
 # Research foundations
 
-The bibliography is in [papers/README.md](../papers/README.md). "DN" below means Delfosse and Nickerson, [arXiv:1709.06218v3](https://arxiv.org/abs/1709.06218v3), the version published as Quantum 5, 595 (2021). Section, figure and table numbers refer to v3.
+This page records what the published thresholds assume, which paper each part of QUTRIC follows, and which optimization to try next. The bibliography is in [papers/README.md](../papers/README.md). "DN" below means Delfosse and Nickerson, [arXiv:1709.06218v3](https://arxiv.org/abs/1709.06218v3), the version published as Quantum 5, 595 (2021). Section, figure and table numbers refer to v3.
 
 ## What the 9.9% and 2.6% thresholds assume
 
@@ -80,3 +80,111 @@ The 2+1D columns use periodic time, and every row counts a failure when either s
 4. Logical error rates point by point against the CSV. At 10,000 failures DN's own relative sampling error is at most 1%, so this tests far more than the crossing does. Expect differences of about 1 pp at L = 34 in 2D even with the best reading, and more with vertex counting.
 
 Do not test the uniform decoder against 9.9%. A correct implementation will miss it.
+
+## Which paper each algorithm follows
+
+### Implemented
+
+| Part of QUTRIC | Source | How QUTRIC differs |
+| --- | --- | --- |
+| Toric code, logical operators, homology test for failure (`lattice.py`) | Dennis et al., Section III.A | Conventions are our own; see [conventions.md](conventions.md) |
+| Space-time graph for repeated measurement (`space_time_edges`) | Dennis et al., Section IV.B; DN Section 6 | Ends in a perfect round. Periodic time exists only for the comparison with Fig. 6(b) |
+| Cluster growth by half-edges until no cluster is odd | DN Section 2 (Algorithm 1), Section 4.3 (Algorithm 2) | None known |
+| Union by size, path compression, boundary lists | DN Sections 4.1 and 4.2 | Rust uses path halving, and links boundary lists in constant time where DN appends the shorter list |
+| Weighted growth, the default | DN Section 5 | Adds a tie rule: least recently grown first |
+| Erasure input and peeling | Delfosse and Zémor, Algorithm 1 and Theorem 1 | Fixes the spanning forest: breadth-first from the lowest node |
+| Guaranteed correction when t + 2s < L, used in tests | DN Theorem 1 | None |
+| Circuit-level noise and extraction order | Huang et al., Section III and Fig. 2 | Rates are separate parameters. The default circuit prepares star ancillas with Hadamards; see [noise.md](noise.md) |
+| Sampling | Gidney, Sections 3 and 5.6 (Stim) | Used as a library |
+| Matching baselines | Higgott, Section 3; Higgott and Gidney, Section 3; Wu and Zhong | Used as libraries. PyMatching 2 runs Sparse Blossom, not the local matching of Higgott, Section 4 |
+| Threshold fit | Wang et al., Section IV.B | Fixes the exponent of the finite-size correction and varies it to get a range |
+
+**"Weighted" has two meanings.** DN's weighted growth orders clusters by boundary size, and every edge counts the same. Huang et al., Section II, give edges different lengths according to their error probability. QUTRIC implements only the first.
+
+### Planned or possible
+
+These are the research directions in the project specification. None is implemented.
+
+| Direction | Start from |
+| --- | --- |
+| Weighted edges for circuit-level noise | Huang et al., Section II: growth by the smallest remaining edge weight, and a minimum-weight forest. Wu et al. relate it to the blossom algorithm |
+| Union-find without the usual disjoint-set optimizations | Griffiths and Browne, Section III.B: union by size and path compression did not pay in their simulated hardware design |
+| Geometry-specialized decoding, SIMD, cache-aware layouts | Fu et al., Section III-B; Gidney, Section 5.1 |
+| Sparse and adaptive decoding | Delfosse (lazy decoder); Higgott and Gidney, Section 3.4 |
+| Parallel cluster growth | Liyanage et al. (Helios); Chan and Benjamin (Actis); Ziad et al. (LCD). All target hardware or local processors |
+| Streaming space-time decoding | Skoric et al.; Tan et al.; Wu and Zhong |
+| Use of X-Z correlations from Y errors | Lin and Lai |
+| Open boundaries | Delfosse and Zémor, Algorithm 2 |
+| AI-assisted heuristics | No paper reviewed |
+
+Chen, Yan and Cui, Section 2.4, prepare toric-code ground states with a unitary circuit. QUTRIC does not use that circuit: its experiments start from a noiseless stabilizer measurement. They put Z checks on vertices and X checks on plaquettes, the opposite of our convention.
+
+## The reference decoder matches the published algorithm
+
+We found no discrepancy between `python/qutric/reference.py` and DN. Its growth matched the separate decoder in `papers/infer_choices.cpp`, written from the paper alone, on every shot of a one-off comparison in 2D and 2+1D, with and without erasures and for both growth rules. Logical outcomes sometimes differed, because the two build different spanning forests and DN allows any. The comparison script is not committed. The committed evidence is in [reference-decoder.md](reference-decoder.md#evidence-that-it-is-correct).
+
+Two points stay open: uniform growth beats DN's curves for an unknown reason, and counting boundary edges fits Fig. 6 better than counting nodes. Neither contradicts the paper's text.
+
+## How other projects measure speed
+
+| Project | Method | What to copy or avoid |
+| --- | --- | --- |
+| Stim (`src/stim/perf.perf.h`) | Repeats each benchmark until a time target, and prints the result beside a stored goal | Fixed time targets suit small kernels. Goals tied to one machine do not transfer |
+| PyMatching (`benchmarks/surface_codes`) | At least 10,000 Stim shots held in memory, one warm-up decode, then one timed batch | Warm up first, because the graph is built on first use. Report repeats, which its example omits |
+| Fusion Blossom (`benchmark`) | Pre-generated syndrome files, with the correctness checker off while timing | Decode identical syndromes with every decoder, and check them outside the timed region |
+| QEC Playground | Records time per decoding stage | Stage times show where an optimization can pay. Total time does not |
+
+QUTRIC's [benchmark suite](../benchmarks/README.md) already follows these rules. It does not yet split union-find time into growth, merging and peeling.
+
+## Shortlist for one new optimization
+
+**Recommendation: build the exact parallel first round.** It targets most of the growth work and can be checked bit for bit. Nothing below is implemented, and every speedup is a hypothesis.
+
+### Most growth happens in the first round
+
+Every defect starts with a boundary of one node, so weighted growth first grows each defect once, in node order. Without erasures, the result is the same as growing all of them at once: an edge gets one half-edge from each end that is a defect. [papers/growth_profile.py](../papers/growth_profile.py) checks this on every shot and counts what remains afterwards. Each row is one sector and 400 shots.
+
+| Noise | L | p | Defects per shot | Settled by round one | Shots finished by round one | Growth steps per defect |
+| --- | --- | --- | --- | --- | --- | --- |
+| Code capacity | 17 | 1% | 11.3 | 96.8% | 85.0% | 1.03 |
+| Code capacity | 17 | 5% | 49.7 | 74.3% | 3.0% | 1.14 |
+| Code capacity | 17 | 10% | 85.5 | 31.9% | 0.0% | 1.20 |
+| Phenomenological, 9 rounds + 1 | 9 | 1% | 44.4 | 92.7% | 36.0% | 1.05 |
+| Phenomenological, 13 rounds + 1 | 13 | 1% | 132.2 | 93.0% | 4.5% | 1.05 |
+
+"Settled" means that the defect's cluster was even after round one and never changed again. Round one is 1/1.14, or 88%, of all growth steps even at p = 5%. These are counts, not times: later steps grow larger clusters and cost more each.
+
+### Ranking
+
+| Rank | Idea | Hypothesis | Same corrections? |
+| --- | --- | --- | --- |
+| 1 | Exact parallel first round | Computing round one with word operations on a bit-packed lattice, then queueing only the clusters that are still odd, cuts decode time most below p = 5% | Yes, bit for bit |
+| 2 | Bit-sliced first round over 64 shots | One word per node, one bit per shot, makes round one cheaper per shot than idea 1 in large batches at low p, and loses at high p | Yes, bit for bit |
+| 3 | Logical flips without peeling | Tracking logical crossings during merges removes the forest and the correction array when only logical flips are needed | No. The forest changes, so accuracy must be measured again |
+| 4 | Bucket queue | First-in-first-out buckets indexed by boundary size replace the binary heap in constant time per step | Yes, bit for bit |
+| 5 | Streaming windows | Decoding overlapping time windows bounds latency and memory for long experiments at a small accuracy cost | No |
+
+**1. Exact parallel first round.** Beyond Blossom (Fu et al., Section III-A) does the closest thing for exact matching: its local predecoder gave a further 2.49x to 5.19x over its SIMD version. The lazy decoder, Smith et al. and Promatch settle easy defects locally but may change the answer. The union-find decoder [backlog](https://github.com/jcedrik/backlog/blob/main/docs/decoder.md) has two such modes, both up to 1.9x faster. The mode that settles part of a shot changes answers, because union-find no longer sees the settled defects. Keeping their half-edges and growth order avoids that, and is the possible contribution here. backlog also warns that the time saved is much smaller than the share of defects settled.
+- Measure decode time against the current Rust decoder over the whole p range, and require identical corrections from both. Time bit-packing the input on its own, since it helps without the new round.
+- Risks: erasures break the equivalence and need the old path, and settled half-edges must stay visible to clusters that arrive later.
+
+**2. Bit-sliced first round.** Stim samples many shots per word this way (Gidney, Section 5.1). Our searches found no CPU union-find decoder that does it, which does not prove that none exists. The gain depends on shots finishing early: 85.0% do at p = 1%, L = 17, but 3.0% at p = 5%.
+- Measure throughput against batch size, including the transposition into bit slices. Compare with idea 1, not only with the current decoder. Single-shot latency cannot improve.
+
+**3. Logical flips without peeling.** Higgott and Gidney describe this for union-find in Appendix A, so it would be a reproduction unless combined with idea 1.
+- Measure against `pymatching-logicals`, which returns the same output. Compare logical error rates with the current decoder on the same shots, with a paired confidence interval.
+
+**4. Bucket queue.** [qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) already grows clusters from buckets. Clusters enter in the order in which they last grew, so each bucket keeps our tie rule without sorting. At least 99.3% of growth steps in the profile involve a boundary of 16 nodes or fewer, so few buckets are needed. Idea 1 empties most of the queue and would shrink this gain.
+- Measure queue time first. If it is under 5% of decode time, stop.
+
+**5. Streaming windows.** Skoric et al. and Tan et al. cover this well, and Tan et al. already use union-find inside the windows. It also needs open time boundaries, which neither decoder supports.
+- Measure time per round and logical error rate against window size, with whole-history decoding as the baseline.
+
+We left out three ideas. Dropping union by size and path compression is published (Griffiths and Browne). Parallel growth inside one shot pays for synchronization: in Beyond Blossom's ablation at d = 13 and p = 0.1%, decoding the two sectors on separate cores raised the time from 1.831 µs to 2.798 µs. A GPU adds transfer cost, and we have no evidence that the workload needs one.
+
+### How to judge the result
+
+1. Profile the Rust decoder by stage before writing code. If round one takes a small share of the time, change the ranking.
+2. Fix the baseline commit, the workloads in `benchmarks/configs/full.json` and the smallest speedup worth keeping before the first measurement.
+3. Decode the same syndromes with both versions. For ideas 1, 2 and 4, any differing correction is a bug.
+4. Report every workload, including those that got slower, with medians, repeats and tail latency.
