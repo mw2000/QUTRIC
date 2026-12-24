@@ -13,12 +13,16 @@ than PyMatching. Report speed and logical failures together, never one alone.
 .agents/setup                 # install the pinned Rust toolchain and the Python environment
 uv run pytest                 # Python and end-to-end checks; rebuilds the extension if Rust changed
 uv run ruff check . && uv run ruff format --check .
-cargo fmt --check && cargo clippy --workspace --all-targets && cargo test --workspace
+cargo fmt --check && cargo test --workspace
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
 
 `uv run` builds the extension in release mode, so timings from it are meaningful. Add a
 dependency with `uv add` (or `uv add --group dev`) in the commit that first uses it, and commit
 `uv.lock` and `Cargo.lock`.
+
+`benchmarks/native` is its own Cargo workspace, so the commands above skip it. CI lints and formats
+it too; add `--manifest-path benchmarks/native/Cargo.toml` to check it.
 
 ## Rules
 
@@ -57,6 +61,23 @@ the function length. Review covers the rest.
   and qualifiers last, as in `iterations_max`.
 - Pass `check=` to `subprocess.run`.
 - Write comments that say why.
+
+## Rust style
+
+Follow TigerStyle, and [mw2000/buffer](https://github.com/mw2000/buffer) where the two disagree:
+`usize` for counts and limits, small dependencies such as `thiserror`, and compound conditions are
+fine. CI turns every lint warning into an error.
+
+- Keep functions to 70 lines and lines to 100 columns. Do not abbreviate names.
+- Give each crate a short README, included as its crate doc. `lib.rs` only declares private modules
+  and re-exports their public items.
+- Put every size limit in `qutric-core/src/limits.rs`, with a `_MAX` or `_MIN` suffix, and check
+  relations between limits at compile time.
+- Bound every growth loop and assert the bound. Use `assert!`, which stays on in release builds. Put
+  a check behind `cfg!(debug_assertions)` only if it slows the hot path, and say so.
+- Return `thiserror` errors for bad input at public boundaries, with an `# Errors` section.
+- Use `expect` with the reason, not `unwrap`. Give every lint exception a reason.
+- Declare dependencies in `[workspace.dependencies]`.
 
 ## README
 
