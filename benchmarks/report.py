@@ -29,6 +29,7 @@ STYLE = {
     "rust-weighted": ("#ff7f0e", "D"),
     "rust-uniform": ("#ffc27f", "P"),
     "rust-logicals": ("#9467bd", "*"),
+    "rust-joining-logicals": ("#8c564b", "h"),
 }
 
 

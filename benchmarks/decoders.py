@@ -108,15 +108,17 @@ class RustWeighted:
     module = "qutric._native"
     output = "correction"
     growth = "weighted"
+    forest = "search"
     reference = ReferenceWeighted
 
     def __init__(self, problem: Problem) -> None:
         from qutric import GraphUnionFindDecoder, UnionFindDecoder
 
+        rules = {"growth": self.growth, "forest": self.forest}
         if problem.noise == "code_capacity":
-            decoder = UnionFindDecoder(problem.distance, growth=self.growth)
+            decoder = UnionFindDecoder(problem.distance, **rules)
         else:
-            decoder = GraphUnionFindDecoder(problem.node_count, problem.edges, growth=self.growth)
+            decoder = GraphUnionFindDecoder(problem.node_count, problem.edges, **rules)
         self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
         self.decode_with_metrics = decoder.decode_with_metrics
         self.workspace_bytes = decoder.workspace_bytes
@@ -125,6 +127,12 @@ class RustWeighted:
 class RustUniform(RustWeighted):
     growth = "uniform"
     reference = ReferenceUniform
+
+
+class RustJoining(RustWeighted):
+    """Checks `RustJoiningLogicals`. Not timed itself, as `native/` only runs the search forest."""
+
+    forest = "joining"
 
 
 class RustLogicals:
@@ -138,8 +146,16 @@ class RustLogicals:
         from qutric import LogicalUnionFindDecoder
 
         logicals = problem.logicals.toarray()
-        decoder = LogicalUnionFindDecoder(problem.node_count, problem.edges, logicals)
+        decoder = LogicalUnionFindDecoder(
+            problem.node_count, problem.edges, logicals, forest=self.corrections.forest
+        )
         self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class RustJoiningLogicals(RustLogicals):
+    """The same, for the correction built from the edges that joined clusters."""
+
+    corrections = RustJoining
 
 
 DECODERS = {
@@ -152,5 +168,6 @@ DECODERS = {
     "rust-weighted": RustWeighted,
     "rust-uniform": RustUniform,
     "rust-logicals": RustLogicals,
+    "rust-joining-logicals": RustJoiningLogicals,
 }
 assert all(build.output in ("none", "correction", "logicals") for build in DECODERS.values())
