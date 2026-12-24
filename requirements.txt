@@ -1,3 +1,0 @@
-# requirements.txt
-stim==1.11
-scipy==1.11.1

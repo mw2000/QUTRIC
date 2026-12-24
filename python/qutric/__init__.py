@@ -1,5 +1,8 @@
-"""Union-find decoding for the toric code."""
+"""Union-find decoding for the toric code.
 
-from qutric._native import __version__
+Importing this package does not load the Rust extension, so the pure-Python modules can check it.
+"""
 
-__all__ = ["__version__"]
+from qutric.lattice import ToricCode
+
+__all__ = ["ToricCode"]

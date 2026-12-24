@@ -39,3 +39,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "NPY", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["qutric"]
