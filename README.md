@@ -78,7 +78,7 @@ uv run python -m fuzz --target rust-vs-reference --seed 100000 --seconds 240
 - [Conventions](docs/conventions.md): numbering, signs and array layouts
 - [Reference decoder](docs/reference-decoder.md): the algorithm, its open choices and its evidence
 - [Noise models](docs/noise.md): assumptions and limits of each model
-- [Research foundations](docs/research.md): what the published thresholds assume
+- [Research foundations](docs/research.md): what the published thresholds assume, which paper each part follows, and ranked candidates for the next optimization
 - [Plan](docs/plan.md): order of work, and the audit of the 2023 prototype
 - [AGENTS.md](AGENTS.md): engineering rules and commands
 
