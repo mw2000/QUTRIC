@@ -9,7 +9,7 @@ use std::{
 };
 
 use qutric_core::ToricLattice;
-use qutric_decoder::{Growth, ToricDecoder};
+use qutric_decoder::{Growth, LogicalDecoder, ToricDecoder};
 
 static ALLOCATIONS: AtomicU64 = AtomicU64::new(0);
 
@@ -39,6 +39,10 @@ fn decoding_does_not_allocate() {
     let checks = lattice.checks_per_sector();
     for growth in [Growth::Weighted, Growth::WeightedEdges, Growth::Uniform] {
         let decoder = ToricDecoder::new(lattice, growth);
+        let logicals = vec![1; lattice.qubit_count()];
+        let logical_decoder =
+            LogicalDecoder::new(lattice.primal_graph(), growth, 1, &logicals).unwrap();
+        let mut flips = [0];
         let mut workspace = decoder.workspace();
         let mut correction = vec![0; decoder.correction_len()];
         let mut syndrome = vec![0; decoder.syndrome_len()];
@@ -59,6 +63,14 @@ fn decoding_does_not_allocate() {
             erasure.fill(u8::from(spacing == checks / 2));
             decoder
                 .decode_with_metrics(&mut workspace, &syndrome, Some(&erasure), &mut correction)
+                .unwrap();
+            logical_decoder
+                .decode(
+                    &mut workspace,
+                    &syndrome[..checks],
+                    Some(&erasure),
+                    &mut flips,
+                )
                 .unwrap();
         }
         assert_eq!(

@@ -1,6 +1,7 @@
-"""Compare two versions of one decoder from alternating suite runs on the same machine.
+"""Compare two versions of one decoder, or two decoders, from alternating suite runs on one machine.
 
     uv run benchmarks/compare.py rust-weighted --old A.json B.json --new C.json D.json
+    uv run benchmarks/compare.py rust-logicals --old-decoder rust-weighted --old A.json --new A.json
 
 Each file is a results.json from benchmarks/suite.py.
 """
@@ -35,12 +36,15 @@ def load(paths, decoder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("decoder")
+    parser.add_argument("--old-decoder", help="the decoder to compare with, if it is another one")
     parser.add_argument("--old", nargs="+", type=Path, required=True)
     parser.add_argument("--new", nargs="+", type=Path, required=True)
     arguments = parser.parse_args()
-    old_commit, old = load(arguments.old, arguments.decoder)
+    old_decoder = arguments.old_decoder or arguments.decoder
+    old_commit, old = load(arguments.old, old_decoder)
     new_commit, new = load(arguments.new, arguments.decoder)
-    print(f"{arguments.decoder}: {old_commit[:7]} to {new_commit[:7]}, batch µs per shot\n")
+    before, after = f"{old_decoder} {old_commit[:7]}", f"{arguments.decoder} {new_commit[:7]}"
+    print(f"{before} to {after}, batch µs per shot\n")
     print("| Noise | L | p | Before | After | Speedup | Lowest to highest | p99 speedup |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for key, before in old.items():

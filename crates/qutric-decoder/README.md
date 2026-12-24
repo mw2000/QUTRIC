@@ -49,6 +49,19 @@ argument and the measurements.
 None of these rules depends on the order of unions, so the decoder returns the same bits as
 `python/qutric/reference.py`. `tests/test_rust_decoder.py` checks that on seeded shots.
 
+## `LogicalDecoder` returns logical flips without a correction
+
+Experiments that count logical failures need only the logical operators that the correction flips.
+`LogicalDecoder` predicts those, and its prediction always equals the logical flips of the full correction.
+
+- Each node stores which logical operators the path to its parent crosses. When an odd cluster
+  is absorbed by another, the crossings on the path between their old roots are added to the prediction.
+- If a fully grown edge closes a loop that crosses a logical operator an odd number of times, the cluster
+  wraps around the torus, and the result would depend on the forest. The decoder then peels that shot.
+
+It supports up to 8 logical operators. Masks share a word with the parent, which limits both decoders to
+graphs of 2^24 nodes. Use `UnionFindDecoder` when you need the correction itself.
+
 ## Working memory is allocated once
 
 A `Workspace` holds flat arrays indexed by `u32` node and edge IDs.

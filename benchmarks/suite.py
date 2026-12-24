@@ -116,6 +116,15 @@ def check_agreement(build, problem, syndromes, output):
     return {"shots": shots, "different": different}
 
 
+def check_flips(build, problem, syndromes, output):
+    """Stop the run unless predicted flips equal those of the full corrections, on every shot."""
+    expected = problem.logical_flips(build.corrections(problem).decode_batch(syndromes))
+    different = int((expected != output).any(axis=1).sum())
+    if different:
+        raise RuntimeError(f"{different} of {len(output)} logical flips differ from the correction")
+    return {"shots": len(output), "different": different}
+
+
 def build_native():
     manifest = HERE / "native" / "Cargo.toml"
     build = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
@@ -207,6 +216,8 @@ def measure(job):
             "native": measure_native(build, problem, used, output, job["repeats"]),
             "workspace_bytes": decoder.workspace_bytes,
         }
+    if hasattr(build, "corrections"):
+        rust = {"agreement": check_flips(build, problem, used, output)}
     np.savez_compressed(job["latency_path"], ns=passes.astype(np.uint32))
     return {
         "shots": shots,

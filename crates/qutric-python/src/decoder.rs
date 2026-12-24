@@ -1,20 +1,21 @@
-//! The two decoder classes.
+//! The decoder classes.
 
 use std::sync::{Mutex, MutexGuard};
 
 use numpy::{PyArray1, PyArray2, PyArrayMethods};
 use pyo3::{exceptions::PyValueError, prelude::*, sync::MutexExt, types::PyDict};
 use qutric_core::{DecodingGraph, ToricLattice};
-use qutric_decoder::{DecodeMetrics, Growth, ToricDecoder, Workspace};
+use qutric_decoder::{DecodeMetrics, Growth, LogicalDecoder, ToricDecoder, Workspace};
 
 use crate::arrays::{Bits, extract_count, extract_edges, row_count};
 
-/// Dispatches the few methods on which the two Rust decoders have the same signature.
+/// Dispatches the few methods on which the Rust decoders have the same signature.
 macro_rules! dispatch {
     ($session:expr, $decoder:ident => $call:expr) => {
         match &$session.kind {
             Kind::Toric($decoder) => $call,
             Kind::Graph($decoder) => $call,
+            Kind::Logical($decoder) => $call,
         }
     };
 }
@@ -22,6 +23,7 @@ macro_rules! dispatch {
 enum Kind {
     Toric(ToricDecoder),
     Graph(qutric_decoder::UnionFindDecoder),
+    Logical(LogicalDecoder),
 }
 
 /// A decoder and the workspace it reuses. Threads that share one session take turns.
@@ -31,6 +33,7 @@ struct Session {
     workspace_bytes: usize,
     syndrome_len: usize,
     erasure_len: usize,
+    /// Entries in one output row: a correction, or the flips of a logical decoder.
     correction_len: usize,
 }
 
@@ -48,6 +51,16 @@ impl Session {
         let edges = decoder.graph().edge_count();
         let lens = [decoder.graph().node_count(), edges, edges];
         Self::new(decoder.workspace(), Kind::Graph(decoder), lens)
+    }
+
+    fn logical(decoder: LogicalDecoder) -> Self {
+        let graph = decoder.graph();
+        let lens = [
+            graph.node_count(),
+            graph.edge_count(),
+            decoder.logical_count(),
+        ];
+        Self::new(decoder.workspace(), Kind::Logical(decoder), lens)
     }
 
     fn new(
@@ -247,6 +260,76 @@ impl GraphUnionFindDecoder {
     #[getter]
     const fn edge_count(&self) -> usize {
         self.session.correction_len
+    }
+
+    #[getter]
+    const fn workspace_bytes(&self) -> usize {
+        self.session.workspace_bytes
+    }
+
+    #[pyo3(signature = (syndrome, erasure = None))]
+    fn decode<'py>(
+        &self,
+        syndrome: &Bound<'py, PyAny>,
+        erasure: Option<&Bound<'py, PyAny>>,
+    ) -> PyResult<Bound<'py, PyArray1<u8>>> {
+        self.session.decode(syndrome, erasure)
+    }
+
+    #[pyo3(signature = (syndrome, erasure = None))]
+    fn decode_with_metrics<'py>(
+        &self,
+        syndrome: &Bound<'py, PyAny>,
+        erasure: Option<&Bound<'py, PyAny>>,
+    ) -> PyResult<(Bound<'py, PyArray1<u8>>, Bound<'py, PyDict>)> {
+        self.session.decode_with_metrics(syndrome, erasure)
+    }
+
+    #[pyo3(signature = (syndromes, erasures = None))]
+    fn decode_batch<'py>(
+        &self,
+        syndromes: &Bound<'py, PyAny>,
+        erasures: Option<&Bound<'py, PyAny>>,
+    ) -> PyResult<Bound<'py, PyArray2<u8>>> {
+        self.session.decode_batch(syndromes, erasures)
+    }
+}
+
+#[pyclass(frozen, module = "qutric")]
+pub(crate) struct LogicalUnionFindDecoder {
+    session: Session,
+}
+
+#[pymethods]
+impl LogicalUnionFindDecoder {
+    #[new]
+    #[pyo3(signature = (node_count, edges, logicals, *, growth = "weighted"))]
+    fn new(
+        node_count: &Bound<'_, PyAny>,
+        edges: &Bound<'_, PyAny>,
+        logicals: &Bound<'_, PyAny>,
+        growth: &str,
+    ) -> PyResult<Self> {
+        let node_count = extract_count("node_count", node_count)?;
+        let growth = parse_growth(growth)?;
+        let graph = DecodingGraph::new(node_count, extract_edges(edges)?).map_err(value_error)?;
+        let count = row_count("logicals", logicals)?;
+        let logicals = Bits::extract("logicals", logicals, &[count, graph.edge_count()])?;
+        let decoder = LogicalDecoder::new(graph, growth, count, &logicals.as_row_major())
+            .map_err(value_error)?;
+        Ok(Self {
+            session: Session::logical(decoder),
+        })
+    }
+
+    #[getter]
+    const fn node_count(&self) -> usize {
+        self.session.syndrome_len
+    }
+
+    #[getter]
+    const fn edge_count(&self) -> usize {
+        self.session.erasure_len
     }
 
     #[getter]

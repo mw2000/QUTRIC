@@ -12,7 +12,7 @@ mod _native {
     use super::*;
 
     #[pymodule_export]
-    use super::decoder::{GraphUnionFindDecoder, UnionFindDecoder};
+    use super::decoder::{GraphUnionFindDecoder, LogicalUnionFindDecoder, UnionFindDecoder};
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {

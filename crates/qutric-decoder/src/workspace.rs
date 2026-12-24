@@ -98,6 +98,11 @@ pub struct Workspace {
     /// Spanning forest in breadth-first order.
     forest: Vec<TreeEntry>,
 
+    /// Logical flips of the correction that peeling would find, if no cluster wraps.
+    flips: u8,
+    /// Whether some cluster holds a closed loop that flips a logical operator.
+    wraps: bool,
+
     metrics: DecodeMetrics,
 }
 
@@ -118,6 +123,8 @@ impl Workspace {
             active: Vec::with_capacity(node_count),
             queue: BinaryHeap::with_capacity(node_count),
             forest: Vec::with_capacity(node_count),
+            flips: 0,
+            wraps: false,
             metrics: DecodeMetrics::default(),
         }
     }
@@ -149,30 +156,73 @@ impl Workspace {
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<DecodeMetrics, DecodeError> {
-        assert!(
-            graph.node_count() <= self.clusters.len() && graph.edge_count() <= self.support.len(),
-            "the workspace is smaller than the decoding graph"
-        );
         self.metrics = DecodeMetrics::default();
-        self.initialize::<METRICS>(graph, syndrome, erasure);
-        let result = match growth {
-            Growth::Weighted => self.grow_weighted::<METRICS, false>(graph),
-            Growth::WeightedEdges => self.grow_weighted::<METRICS, true>(graph),
-            Growth::Uniform => self.grow_uniform::<METRICS>(graph),
-        };
+        let result = self.grow::<METRICS, false>(graph, growth, syndrome, erasure, &[]);
         if result.is_ok() {
-            self.peel::<METRICS>(graph, correction);
+            self.peel::<METRICS>(graph, |edge| correction[edge as usize] = 1);
         }
         self.reset(graph);
         result.map(|()| self.metrics)
     }
 
+    /// Returns the logical flips of the correction that [`decode`](Self::decode) would write.
+    ///
+    /// `crossings` holds one mask per edge: bit i is set if the edge flips logical i. Give each node of a
+    /// cluster the mask of a path from the root to it. As long as the ends of every grown edge differ by
+    /// exactly that edge's mask, the masks of any correction inside the cluster add up to the masks of its
+    /// defects, whichever correction it is. So the flips follow from the unions and nothing needs peeling.
+    /// An edge that breaks the rule closes a loop around a logical operator. Then corrections inside the
+    /// cluster disagree, and only peeling tells which one `decode` picks.
+    pub(crate) fn decode_flips<const METRICS: bool>(
+        &mut self,
+        graph: &DecodingGraph,
+        growth: Growth,
+        syndrome: &[u8],
+        erasure: Option<&[u8]>,
+        crossings: &[u8],
+    ) -> Result<(u8, DecodeMetrics), DecodeError> {
+        assert_eq!(crossings.len(), graph.edge_count());
+        self.metrics = DecodeMetrics::default();
+        self.flips = 0;
+        self.wraps = false;
+        let result = self.grow::<METRICS, true>(graph, growth, syndrome, erasure, crossings);
+        if result.is_ok() && self.wraps {
+            let mut flips = 0;
+            self.peel::<METRICS>(graph, |edge| flips ^= crossings[edge as usize]);
+            self.flips = flips;
+        }
+        self.reset(graph);
+        result.map(|()| (self.flips, self.metrics))
+    }
+
+    /// Grows clusters until none is odd. With `FLIPS`, also tracks `flips` and `wraps`.
+    fn grow<const METRICS: bool, const FLIPS: bool>(
+        &mut self,
+        graph: &DecodingGraph,
+        growth: Growth,
+        syndrome: &[u8],
+        erasure: Option<&[u8]>,
+        crossings: &[u8],
+    ) -> Result<(), DecodeError> {
+        assert!(
+            graph.node_count() <= self.clusters.len() && graph.edge_count() <= self.support.len(),
+            "the workspace is smaller than the decoding graph"
+        );
+        self.initialize::<METRICS, FLIPS>(graph, syndrome, erasure, crossings);
+        match growth {
+            Growth::Weighted => self.grow_weighted::<METRICS, FLIPS, false>(graph, crossings),
+            Growth::WeightedEdges => self.grow_weighted::<METRICS, FLIPS, true>(graph, crossings),
+            Growth::Uniform => self.grow_uniform::<METRICS, FLIPS>(graph, crossings),
+        }
+    }
+
     /// Loads the defects, merges the ends of erased edges, and lists the odd clusters.
-    fn initialize<const METRICS: bool>(
+    fn initialize<const METRICS: bool, const FLIPS: bool>(
         &mut self,
         graph: &DecodingGraph,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
+        crossings: &[u8],
     ) {
         debug_assert!(self.touched.is_empty() && self.fused.is_empty());
         // Most checks are 0, so skip them eight at a time. Entries are 0 or 1, so each set bit of a word is
@@ -201,10 +251,10 @@ impl Workspace {
                 self.touched.push(edge as u32);
                 self.fused.push(edge as u32);
             }
-            self.merge_fused::<METRICS>(graph);
+            self.merge_fused::<METRICS, FLIPS>(graph, crossings);
         }
         self.active.extend_from_slice(&self.defects);
-        self.retain_odd_roots();
+        self.retain_odd_roots::<FLIPS>();
         if METRICS {
             self.metrics.odd_clusters = self.active.len() as u64;
         }
@@ -212,13 +262,14 @@ impl Workspace {
 
     /// Grows one odd cluster by one half-edge per step, in `QueueEntry` order, until none is odd.
     /// `EDGES` selects boundary edges as the size of a cluster.
-    fn grow_weighted<const METRICS: bool, const EDGES: bool>(
+    fn grow_weighted<const METRICS: bool, const FLIPS: bool, const EDGES: bool>(
         &mut self,
         graph: &DecodingGraph,
+        crossings: &[u8],
     ) -> Result<(), DecodeError> {
         let mut step = 0;
         if !EDGES && self.touched.is_empty() {
-            step = self.grow_first_round::<METRICS>(graph)?;
+            step = self.grow_first_round::<METRICS, FLIPS>(graph, crossings)?;
         }
         for i in 0..self.active.len() {
             self.enqueue::<EDGES>(graph, self.active[i]);
@@ -227,7 +278,7 @@ impl Workspace {
             // Merging a waiting cluster into the growing one leaves its entry behind and advances its
             // step. Each step pops one entry and pushes at most one, so the queue never outgrows the
             // initial number of odd clusters.
-            let root = self.sets.find(entry.min_node);
+            let root = find::<FLIPS>(&mut self.sets, entry.min_node);
             let cluster = self.clusters[root as usize];
             if cluster.last_step != entry.last_step {
                 continue;
@@ -241,9 +292,9 @@ impl Workspace {
 
             step += 1;
             self.grow_half_edge::<METRICS>(graph, root)?;
-            self.merge_fused::<METRICS>(graph);
+            self.merge_fused::<METRICS, FLIPS>(graph, crossings);
             // Every merge in this step involved the grown cluster, so all of them ended in one cluster.
-            let root = self.sets.find(entry.min_node);
+            let root = find::<FLIPS>(&mut self.sets, entry.min_node);
             self.clusters[root as usize].last_step = step;
             if self.clusters[root as usize].odd {
                 self.enqueue::<EDGES>(graph, root);
@@ -265,9 +316,10 @@ impl Workspace {
     ///
     /// This does not hold when boundary edges are counted. A lone defect then has the size of its degree, so
     /// where degrees differ, as in a space-time graph, one cluster can grow twice before another grows once.
-    fn grow_first_round<const METRICS: bool>(
+    fn grow_first_round<const METRICS: bool, const FLIPS: bool>(
         &mut self,
         graph: &DecodingGraph,
+        crossings: &[u8],
     ) -> Result<u32, DecodeError> {
         for &defect in &self.defects {
             let incidences = graph.incidences(defect);
@@ -289,13 +341,13 @@ impl Workspace {
                 self.metrics.half_edges_grown += incidences.len() as u64;
             }
         }
-        self.merge_fused::<METRICS>(graph);
+        self.merge_fused::<METRICS, FLIPS>(graph, crossings);
         // A cluster's step is that of its last defect to grow, so later defects overwrite earlier ones.
         for (i, &defect) in self.defects.iter().enumerate() {
-            let root = self.sets.find(defect);
+            let root = find::<FLIPS>(&mut self.sets, defect);
             self.clusters[root as usize].last_step = i as u32 + 1;
         }
-        self.retain_odd_roots();
+        self.retain_odd_roots::<FLIPS>();
         Ok(self.defects.len() as u32)
     }
 
@@ -325,33 +377,34 @@ impl Workspace {
     }
 
     /// Grows every odd cluster by one half-edge per round, until none is odd.
-    fn grow_uniform<const METRICS: bool>(
+    fn grow_uniform<const METRICS: bool, const FLIPS: bool>(
         &mut self,
         graph: &DecodingGraph,
+        crossings: &[u8],
     ) -> Result<(), DecodeError> {
         while !self.active.is_empty() {
             for i in 0..self.active.len() {
                 self.grow_half_edge::<METRICS>(graph, self.active[i])?;
             }
-            self.merge_fused::<METRICS>(graph);
+            self.merge_fused::<METRICS, FLIPS>(graph, crossings);
             if METRICS {
                 self.metrics.growth_iterations += 1;
             }
-            self.retain_odd_roots();
+            self.retain_odd_roots::<FLIPS>();
         }
         Ok(())
     }
 
     /// Replaces each active node by its cluster's root, keeping each odd cluster once. Every odd cluster
     /// contains an active node, because a union of even clusters is even.
-    fn retain_odd_roots(&mut self) {
+    fn retain_odd_roots<const FLIPS: bool>(&mut self) {
         for &node in &self.active {
-            let root = self.sets.find(node);
+            let root = find::<FLIPS>(&mut self.sets, node);
             self.clusters[root as usize].listed = false;
         }
         let (sets, clusters) = (&mut self.sets, &mut self.clusters);
         self.active.retain_mut(|node| {
-            *node = sets.find(*node);
+            *node = find::<FLIPS>(sets, *node);
             let cluster = &mut clusters[*node as usize];
             let keep = cluster.odd && !cluster.listed;
             cluster.listed |= keep;
@@ -425,14 +478,27 @@ impl Workspace {
     }
 
     /// Merges the clusters at the ends of every newly grown edge.
-    fn merge_fused<const METRICS: bool>(&mut self, graph: &DecodingGraph) {
+    fn merge_fused<const METRICS: bool, const FLIPS: bool>(
+        &mut self,
+        graph: &DecodingGraph,
+        crossings: &[u8],
+    ) {
         for i in 0..self.fused.len() {
-            let [a, b] = graph.endpoints(self.fused[i]);
-            let (root_a, root_b) = (self.sets.find(a), self.sets.find(b));
+            let edge = self.fused[i];
+            let [a, b] = graph.endpoints(edge);
+            let (root_a, root_b, crossing) = if FLIPS {
+                let (root_a, crossing_a) = self.sets.find_crossing(a);
+                let (root_b, crossing_b) = self.sets.find_crossing(b);
+                let crossing = crossing_a ^ crossing_b ^ crossings[edge as usize];
+                (root_a, root_b, crossing)
+            } else {
+                (self.sets.find(a), self.sets.find(b), 0)
+            };
             let root = if root_a == root_b {
+                self.wraps |= FLIPS && crossing != 0;
                 root_a
             } else {
-                self.merge_clusters::<METRICS>(root_a, root_b)
+                self.merge_clusters::<METRICS, FLIPS>(root_a, root_b, crossing)
             };
             for node in [a, b] {
                 let grown = &mut self.grown_degree[node as usize];
@@ -445,10 +511,24 @@ impl Workspace {
         self.fused.clear();
     }
 
-    /// Merges two distinct clusters and returns the new root.
-    fn merge_clusters<const METRICS: bool>(&mut self, a: u32, b: u32) -> u32 {
-        let (root, absorbed) = self.sets.union_roots(a, b);
+    /// Merges two distinct clusters and returns the new root. `crossing` belongs to the path between the old
+    /// roots.
+    fn merge_clusters<const METRICS: bool, const FLIPS: bool>(
+        &mut self,
+        a: u32,
+        b: u32,
+        crossing: u8,
+    ) -> u32 {
+        let (root, absorbed) = if FLIPS {
+            self.sets.union_roots_crossing(a, b, crossing)
+        } else {
+            self.sets.union_roots(a, b)
+        };
         let from = self.clusters[absorbed as usize];
+        if FLIPS && from.odd {
+            // An odd number of defects now reach their root by a path that is longer by `crossing`.
+            self.flips ^= crossing;
+        }
         let into = &mut self.clusters[root as usize];
         if into.head == NONE {
             into.head = from.head;
@@ -469,13 +549,13 @@ impl Workspace {
     }
 
     /// Builds a spanning tree of each cluster that holds a defect, then removes leaves. A leaf that
-    /// carries a defect puts its edge in the correction and passes the defect to its parent.
+    /// carries a defect passes its edge to `correct` and passes the defect to its parent.
     ///
     /// The tree is a breadth-first search from the cluster's lowest node in edge order, so the correction
     /// depends only on which edges are fully grown, never on the order of unions.
-    fn peel<const METRICS: bool>(&mut self, graph: &DecodingGraph, correction: &mut [u8]) {
+    fn peel<const METRICS: bool>(&mut self, graph: &DecodingGraph, mut correct: impl FnMut(u32)) {
         for i in 0..self.defects.len() {
-            let root = self.sets.find(self.defects[i]);
+            let root = self.sets.find_crossing(self.defects[i]).0;
             debug_assert!(!self.clusters[root as usize].odd);
             let start = self.clusters[root as usize].min_node;
             if self.visited[start as usize] {
@@ -521,7 +601,7 @@ impl Workspace {
                 continue;
             }
             if charged {
-                correction[entry.edge as usize] = 1;
+                correct(entry.edge);
                 self.charge[entry.parent as usize] ^= true;
             }
             if METRICS {
@@ -560,5 +640,15 @@ impl Workspace {
         self.grown_degree[node_index] = 0;
         self.charge[node_index] = false;
         self.visited[node_index] = false;
+    }
+}
+
+/// The root of a node's cluster. Crossing masks are only maintained, and only allowed for, with `FLIPS`.
+#[inline]
+fn find<const FLIPS: bool>(sets: &mut DisjointSet, node: u32) -> u32 {
+    if FLIPS {
+        sets.find_crossing(node).0
+    } else {
+        sets.find(node)
     }
 }

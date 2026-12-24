@@ -5,7 +5,7 @@ pub struct DecodeMetrics {
     pub defects: u64,
     /// Odd clusters before growth starts, after erased edges are merged.
     pub odd_clusters: u64,
-    /// Clusters that hold a defect when growth ends.
+    /// Clusters that hold a defect when growth ends. Zero for a logical-only decode that did not peel.
     pub final_clusters: u64,
     /// Growth iterations: single-cluster steps under weighted growth, rounds under uniform growth.
     pub growth_iterations: u64,

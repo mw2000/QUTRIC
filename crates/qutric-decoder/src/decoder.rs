@@ -40,6 +40,10 @@ impl UnionFindDecoder {
         &self.graph
     }
 
+    pub(crate) const fn growth(&self) -> Growth {
+        self.growth
+    }
+
     /// Allocates a workspace for this decoder.
     pub fn workspace(&self) -> Workspace {
         Workspace::new(self.graph.node_count(), self.graph.edge_count())

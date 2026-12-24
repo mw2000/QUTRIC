@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING
 from qutric.lattice import ToricCode
 
 if TYPE_CHECKING:
-    from qutric._native import GraphUnionFindDecoder, UnionFindDecoder
+    from qutric._native import GraphUnionFindDecoder, LogicalUnionFindDecoder, UnionFindDecoder
 
-__all__ = ["GraphUnionFindDecoder", "ToricCode", "UnionFindDecoder"]
+__all__ = ["GraphUnionFindDecoder", "LogicalUnionFindDecoder", "ToricCode", "UnionFindDecoder"]
 
 
 def __getattr__(name: str) -> object:
-    if name in ("GraphUnionFindDecoder", "UnionFindDecoder"):
+    if name in ("GraphUnionFindDecoder", "LogicalUnionFindDecoder", "UnionFindDecoder"):
         from qutric import _native
 
         return getattr(_native, name)

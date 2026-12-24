@@ -33,7 +33,7 @@ class DecodeMetrics(TypedDict):
     odd_clusters: int
     """Before growth, with erased edges merged."""
     final_clusters: int
-    """Clusters that hold a defect when growth ends."""
+    """Clusters that hold a defect when growth ends. 0 if a logical decode did not peel."""
     growth_iterations: int
     """Single-cluster steps when weighted, rounds when uniform."""
     half_edges_grown: int
@@ -100,3 +100,39 @@ class GraphUnionFindDecoder:
 
     def decode_batch(self, syndromes: Bits, erasures: Bits | None = None) -> NDArray[np.uint8]:
         """Decode one shot per row: (shots, nodes) and optional (shots, edges) to (shots, edges)."""
+
+class LogicalUnionFindDecoder:
+    """Predicts logical flips without a correction, faster than `GraphUnionFindDecoder`.
+
+    The result always equals the logical flips of that decoder's correction. It peels only when a
+    cluster wraps around a logical operator, where corrections inside the cluster disagree.
+    """
+
+    def __init__(
+        self,
+        node_count: int,
+        edges: NDArray[np.int64],
+        logicals: Bits,
+        *,
+        growth: Growth = "weighted",
+    ) -> None:
+        """`logicals` has shape (count, edge_count): 1 where an edge flips one. At most 8 rows."""
+
+    @property
+    def node_count(self) -> int: ...
+    @property
+    def edge_count(self) -> int: ...
+    @property
+    def workspace_bytes(self) -> int:
+        """Working memory in bytes, excluding the graph."""
+
+    def decode(self, syndrome: Bits, erasure: Bits | None = None) -> NDArray[np.uint8]:
+        """Map a syndrome (nodes) and optional erased edges (edges) to flips (count)."""
+
+    def decode_with_metrics(
+        self, syndrome: Bits, erasure: Bits | None = None
+    ) -> tuple[NDArray[np.uint8], DecodeMetrics]:
+        """Like `decode`, and also count and time the work. `peeled_edges` is 0 unless it peeled."""
+
+    def decode_batch(self, syndromes: Bits, erasures: Bits | None = None) -> NDArray[np.uint8]:
+        """Decode one shot per row: (shots, nodes) and optional (shots, edges) to (shots, count)."""

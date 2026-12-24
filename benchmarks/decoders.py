@@ -120,6 +120,21 @@ class RustUniform(RustWeighted):
     reference = ReferenceUniform
 
 
+class RustLogicals:
+    """The Rust weighted decoder, returning only the logical flips of its correction."""
+
+    module = "qutric._native"
+    output = "logicals"
+    corrections = RustWeighted
+
+    def __init__(self, problem):
+        from qutric import LogicalUnionFindDecoder
+
+        logicals = problem.logicals.toarray()
+        decoder = LogicalUnionFindDecoder(problem.node_count, problem.edges, logicals)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
 DECODERS = {
     "noop": Noop,
     "pymatching": PyMatching,
@@ -129,4 +144,5 @@ DECODERS = {
     "reference-uniform": ReferenceUniform,
     "rust-weighted": RustWeighted,
     "rust-uniform": RustUniform,
+    "rust-logicals": RustLogicals,
 }

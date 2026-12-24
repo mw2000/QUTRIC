@@ -9,6 +9,9 @@ pub use disjoint_set::DisjointSet;
 mod error;
 pub use error::{BatchError, DecodeError, Input};
 
+mod logical;
+pub use logical::{LogicalDecoder, LogicalsError};
+
 mod metrics;
 pub use metrics::DecodeMetrics;
 

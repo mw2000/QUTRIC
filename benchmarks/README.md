@@ -39,6 +39,7 @@ Do not compare times between the two: the graphs differ.
 | `fusion-blossom` | The full correction, from the serial solver. Its Python interface decodes one shot at a time from a list of defects, so its times include that conversion |
 | `reference-weighted`, `reference-uniform` | The full correction, from the readable Python union-find with that growth rule. Its input and output checks always run |
 | `rust-weighted`, `rust-uniform` | The full correction, from the Rust union-find through its Python bindings |
+| `rust-logicals` | Only the logical flips of the `rust-weighted` correction. The run stops if one shot differs. Compare it with `pymatching-logicals` |
 | `noop` | A zero correction. It shows the cost of the harness, and is not a decoder |
 
 Each decoder and workload pair gets a new process pinned to one CPU. All of them must report the same SHA-256 of the syndromes. A slow decoder that cannot finish every shot in the time limit takes a prefix of the same samples, and `shots` records how many. Logical failures are also counted on the shots that every decoder finished, and only those counts compare.

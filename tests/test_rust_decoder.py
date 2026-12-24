@@ -7,7 +7,7 @@ equal bit for bit, not just equivalent. The assertion message holds the seed tha
 import numpy as np
 import pytest
 
-from qutric import GraphUnionFindDecoder, ToricCode, UnionFindDecoder
+from qutric import GraphUnionFindDecoder, LogicalUnionFindDecoder, ToricCode, UnionFindDecoder
 from qutric.lattice import space_time_edges
 from qutric.reference import DecodeMetrics, DecodingGraph, ReferenceDecoder, decode_graph
 
@@ -72,6 +72,49 @@ def test_toric_batches_match_the_reference(distance, rate, growth):
         np.testing.assert_array_equal(corrections, reference.decode_batch(syndromes, erased))
 
 
+@pytest.mark.parametrize("growth", GROWTHS)
+def test_logical_flips_equal_those_of_the_reference_correction(growth):
+    """Random masks, unlike real logicals, make almost every loop count as a wrap."""
+    peeled = unpeeled = 0
+    for seed in range(1500):
+        rng = np.random.default_rng(seed)
+        nodes, edges = random_graph(rng)
+        graph = DecodingGraph(nodes, edges)
+        error = (rng.random(len(edges)) < rng.choice([0.02, 0.1, 0.2, 0.5])).astype(np.uint8)
+        syndrome = graph.syndrome_of(error)
+        erased = rng.choice([0.0, 0.0, 0.1, 0.5])
+        erasure = (rng.random(len(edges)) < erased).astype(np.uint8) if erased else None
+        density = rng.choice([0.05, 0.5])
+        logicals = (rng.random((rng.integers(9), len(edges))) < density).astype(np.uint8)
+
+        correction = decode_graph(graph, syndrome, erasure, growth=growth).correction
+        decoder = LogicalUnionFindDecoder(nodes, edges, logicals, growth=growth)
+        # Twice, so that state left behind by the first decode would show.
+        for _ in range(2):
+            flips, work = decoder.decode_with_metrics(syndrome, erasure)
+            np.testing.assert_array_equal(flips, logicals @ correction % 2, f"{seed=}")
+        peeled += work["peeled_edges"] > 0
+        unpeeled += work["merges"] > 0 and work["peeled_edges"] == 0
+    assert min(peeled, unpeeled) > 200, "both paths must be common"
+
+
+@pytest.mark.parametrize("growth", GROWTHS)
+@pytest.mark.parametrize(("distance", "layers", "rate"), [(3, 1, 0.1), (12, 1, 0.1), (6, 7, 0.026)])
+def test_logical_flips_match_on_toric_batches(distance, layers, rate, growth):
+    code = ToricCode(distance)
+    nodes = layers * code.num_vertices
+    edges = space_time_edges(code.primal_edges, code.num_vertices, layers)
+    time_edges = np.zeros((2, len(edges) - layers * code.num_qubits), dtype=np.uint8)
+    logicals = np.hstack([np.tile(code.logical_x, layers), time_edges])
+    rng = np.random.default_rng(distance)
+    errors = (rng.random((2000, len(edges))) < rate).astype(np.uint8)
+    graph = DecodingGraph(nodes, edges)
+    syndromes = np.stack([graph.syndrome_of(error) for error in errors])
+    corrections = GraphUnionFindDecoder(nodes, edges, growth=growth).decode_batch(syndromes)
+    flips = LogicalUnionFindDecoder(nodes, edges, logicals, growth=growth).decode_batch(syndromes)
+    np.testing.assert_array_equal(flips, corrections.astype(int) @ logicals.T % 2)
+
+
 def test_growth_order_after_the_first_round_matches_the_reference():
     """Random shots almost never depend on when each cluster last grew, but this syndrome does."""
     code = ToricCode(8)
@@ -117,6 +160,10 @@ def test_bad_arguments_raise_type_or_value_errors():
             UnionFindDecoder(distance)
     with pytest.raises(ValueError, match="growth"):
         UnionFindDecoder(3, growth="fast")
+    edges = np.array([[0, 1], [1, 2]])
+    for logicals in (np.zeros((9, 2)), np.zeros((1, 3)), np.zeros(2), np.full((1, 2), 2)):
+        with pytest.raises(ValueError):
+            LogicalUnionFindDecoder(3, edges, logicals.astype(np.uint8))
     for edges in ([[0, 3]], [[0, -1]], [[1, 1]], [[0, 2**32]], [0, 1]):
         with pytest.raises(ValueError):
             GraphUnionFindDecoder(3, np.array(edges))
