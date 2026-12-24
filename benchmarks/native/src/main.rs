@@ -2,15 +2,30 @@
 //!
 //! Usage: `qutric-native-benchmark MODE GROWTH REPEATS SYNDROMES CORRECTIONS toric DISTANCE`, or
 //! `... graph NODES EDGES`, where EDGES is a file of little-endian u32 endpoint pairs. Writes the
-//! corrections to CORRECTIONS and prints JSON.
+//! corrections to CORRECTIONS and one line of JSON to standard output.
 //!
-//! MODE `time` measures batches and single calls. MODE `loop` only decodes the batch REPEATS times, so
-//! that a profiler sees nothing else.
+//! MODE `time` measures batches and single calls. MODE `loop` only decodes the batch REPEATS times,
+//! so that a profiler sees nothing else.
 
-use std::{env, error::Error, fs, time::Instant};
+use std::error::Error;
+use std::io::Write;
+use std::time::Instant;
+use std::{env, fs, io};
 
 use qutric_core::{DecodingGraph, ToricLattice};
-use qutric_decoder::{BatchError, DecodeError, Growth, ToricDecoder, UnionFindDecoder, Workspace};
+use qutric_decoder::{
+    BatchError, DecodeError, Growth, ShotShape, ToricDecoder, UnionFindDecoder, Workspace,
+};
+
+/// What to measure, apart from the decoder.
+struct Run {
+    profiling: bool,
+    repeats: u32,
+    shape: ShotShape,
+    syndromes: Vec<u8>,
+    construction_ns: u128,
+    workspace: Workspace,
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = env::args().skip(1).collect();
@@ -18,17 +33,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     let [mode, growth, repeats, syndromes, corrections, ref problem @ ..] = arguments[..] else {
         return Err("see the usage at the top of main.rs".into());
     };
-    let growth = match growth {
-        "weighted" => Growth::Weighted,
-        "uniform" => Growth::Uniform,
-        _ => return Err("growth must be weighted or uniform".into()),
-    };
     let profiling = match mode {
         "time" => false,
         "loop" => true,
         _ => return Err("mode must be time or loop".into()),
     };
-    let repeats: usize = repeats.parse()?;
+    let growth = match growth {
+        "weighted" => Growth::Weighted,
+        "uniform" => Growth::Uniform,
+        _ => return Err("growth must be weighted or uniform".into()),
+    };
+    let repeats = repeats.parse()?;
     let syndromes = fs::read(syndromes)?;
 
     let start = Instant::now();
@@ -36,10 +51,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         ["toric", distance] => {
             let decoder = ToricDecoder::new(ToricLattice::new(distance.parse()?)?, growth);
             let workspace = decoder.workspace();
-            let construction = start.elapsed().as_nanos();
-            measure(
-                Run { profiling, repeats, syndromes, construction, workspace },
-                [decoder.syndrome_len(), decoder.correction_len()],
+            let construction_ns = start.elapsed().as_nanos();
+            let shape = decoder.shape();
+            Run { profiling, repeats, shape, syndromes, construction_ns, workspace }.measure(
                 |workspace, syndrome, correction| {
                     decoder.decode(workspace, syndrome, None, correction)
                 },
@@ -49,22 +63,12 @@ fn main() -> Result<(), Box<dyn Error>> {
             )?
         }
         ["graph", nodes, edges] => {
-            let endpoints = fs::read(edges)?
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|&id| u32::from_le_bytes(id))
-                .collect::<Vec<_>>()
-                .as_chunks::<2>()
-                .0
-                .to_vec();
-            let graph = DecodingGraph::new(nodes.parse()?, endpoints)?;
+            let graph = DecodingGraph::new(nodes.parse()?, read_endpoints(edges)?)?;
             let decoder = UnionFindDecoder::new(graph, growth);
             let workspace = decoder.workspace();
-            let construction = start.elapsed().as_nanos();
-            measure(
-                Run { profiling, repeats, syndromes, construction, workspace },
-                [decoder.graph().node_count(), decoder.graph().edge_count()],
+            let construction_ns = start.elapsed().as_nanos();
+            let shape = decoder.shape();
+            Run { profiling, repeats, shape, syndromes, construction_ns, workspace }.measure(
                 |workspace, syndrome, correction| {
                     decoder.decode(workspace, syndrome, None, correction)
                 },
@@ -79,59 +83,69 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-struct Run {
-    profiling: bool,
-    repeats: usize,
-    syndromes: Vec<u8>,
-    construction: u128,
-    workspace: Workspace,
+fn read_endpoints(path: &str) -> Result<Vec<[u32; 2]>, Box<dyn Error>> {
+    let bytes = fs::read(path)?;
+    let (pairs, rest) = bytes.as_chunks::<8>();
+    if !rest.is_empty() {
+        return Err("the edge file ends inside a pair".into());
+    }
+    let endpoints = pairs.iter().map(|&[a, b, c, d, e, f, g, h]| {
+        [u32::from_le_bytes([a, b, c, d]), u32::from_le_bytes([e, f, g, h])]
+    });
+    Ok(endpoints.collect())
 }
 
-/// Times batches and single calls, on the given syndromes and on all-zero ones.
-fn measure(
-    run: Run,
-    [syndrome_len, correction_len]: [usize; 2],
-    decode: impl Fn(&mut Workspace, &[u8], &mut [u8]) -> Result<(), DecodeError>,
-    decode_batch: impl Fn(&mut Workspace, usize, &[u8], &mut [u8]) -> Result<(), BatchError>,
-) -> Result<Vec<u8>, Box<dyn Error>> {
-    let Run { profiling, repeats, syndromes, construction, mut workspace } = run;
-    let shots = syndromes.len() / syndrome_len;
-    let zeros = vec![0; syndromes.len()];
-    let mut corrections = vec![0; shots * correction_len];
-    if profiling {
-        let start = Instant::now();
-        for _ in 0..repeats {
-            decode_batch(&mut workspace, shots, &syndromes, &mut corrections)?;
-        }
-        let ns = start.elapsed().as_nanos() as f64 / (shots * repeats) as f64;
-        println!("{{\"batch_ns_per_shot\": {ns}}}");
-        return Ok(corrections);
-    }
-    print!("{{\"construction_ns\": {construction}");
-    for (prefix, rows) in [("zero_", &zeros), ("", &syndromes)] {
-        // The first pass warms the caches and is not reported.
-        let mut batch = Vec::with_capacity(repeats + 1);
-        for _ in 0..=repeats {
+impl Run {
+    /// Times batches and single calls, on the given syndromes and on all-zero ones. Returns the
+    /// corrections of the given syndromes.
+    fn measure(
+        self,
+        decode: impl Fn(&mut Workspace, &[u8], &mut [u8]) -> Result<(), DecodeError>,
+        decode_batch: impl Fn(&mut Workspace, usize, &[u8], &mut [u8]) -> Result<(), BatchError>,
+    ) -> Result<Vec<u8>, Box<dyn Error>> {
+        let Self { profiling, repeats, shape, syndromes, construction_ns, mut workspace } = self;
+        let shots = syndromes.len() / shape.syndrome_len;
+        let shots_f64 = f64::from(u32::try_from(shots)?);
+        let mut corrections = vec![0; shots * shape.output_len];
+        let mut stdout = io::stdout().lock();
+        if profiling {
             let start = Instant::now();
-            decode_batch(&mut workspace, shots, rows, &mut corrections)?;
-            batch.push(start.elapsed().as_nanos() as f64 / shots as f64);
-        }
-        let mut calls = Vec::with_capacity(repeats * shots);
-        for _ in 0..repeats {
-            let outputs = corrections.chunks_exact_mut(correction_len);
-            for (syndrome, correction) in rows.chunks_exact(syndrome_len).zip(outputs) {
-                let start = Instant::now();
-                decode(&mut workspace, syndrome, correction)?;
-                calls.push(start.elapsed().as_nanos());
+            for _ in 0..repeats {
+                decode_batch(&mut workspace, shots, &syndromes, &mut corrections)?;
             }
+            let ns_per_shot =
+                start.elapsed().as_secs_f64() * 1e9 / (shots_f64 * f64::from(repeats));
+            writeln!(stdout, "{{\"batch_ns_per_shot\": {ns_per_shot}}}")?;
+            return Ok(corrections);
         }
-        calls.sort_unstable();
-        print!(
-            ", \"{prefix}batch_ns_per_shot\": {:?}, \"{prefix}call_ns_p50\": {}",
-            &batch[1..],
-            calls[calls.len() / 2]
-        );
+
+        write!(stdout, "{{\"construction_ns\": {construction_ns}")?;
+        let zeros = vec![0; syndromes.len()];
+        for (prefix, rows) in [("zero_", &zeros), ("", &syndromes)] {
+            let mut batches = Vec::new();
+            for _ in 0..=repeats {
+                let start = Instant::now();
+                decode_batch(&mut workspace, shots, rows, &mut corrections)?;
+                batches.push(start.elapsed().as_secs_f64() * 1e9 / shots_f64);
+            }
+            // The first pass warms the caches and is not reported.
+            let batches = &batches[1..];
+
+            let mut calls = Vec::new();
+            for _ in 0..repeats {
+                let outputs = corrections.chunks_exact_mut(shape.output_len);
+                for (syndrome, correction) in rows.chunks_exact(shape.syndrome_len).zip(outputs) {
+                    let start = Instant::now();
+                    decode(&mut workspace, syndrome, correction)?;
+                    calls.push(start.elapsed().as_nanos());
+                }
+            }
+            calls.sort_unstable();
+            let median = calls.get(calls.len() / 2).ok_or("there is nothing to time")?;
+            write!(stdout, ", \"{prefix}batch_ns_per_shot\": {batches:?}")?;
+            write!(stdout, ", \"{prefix}call_ns_p50\": {median}")?;
+        }
+        writeln!(stdout, "}}")?;
+        Ok(corrections)
     }
-    println!("}}");
-    Ok(corrections)
 }

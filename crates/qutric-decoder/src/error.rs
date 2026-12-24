@@ -1,4 +1,8 @@
-use std::{error::Error, fmt};
+//! Why an input was rejected.
+
+use core::fmt;
+
+use qutric_core::LOGICALS_MAX;
 
 /// Names a decoder argument in an error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,20 +15,11 @@ pub enum Input {
     Correction,
 }
 
-impl fmt::Display for Input {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Syndrome => "syndrome",
-            Self::Erasure => "erasure",
-            Self::Correction => "correction",
-        })
-    }
-}
-
 /// Why a shot could not be decoded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum DecodeError {
     /// An argument has the wrong number of entries.
+    #[error("{input} must have {expected} entries, got {actual}")]
     Length {
         /// The argument.
         input: Input,
@@ -34,6 +29,7 @@ pub enum DecodeError {
         actual: usize,
     },
     /// An argument holds a value other than 0 or 1.
+    #[error("{input} entries must be 0 or 1, got {value} at index {index}")]
     NotBinary {
         /// The argument.
         input: Input,
@@ -42,39 +38,25 @@ pub enum DecodeError {
         /// The value.
         value: u8,
     },
-    /// A connected component of the graph holds an odd number of defects, so no error could have caused
-    /// the syndrome.
+    /// A connected component of the graph holds an odd number of defects, so no error could have
+    /// caused the syndrome.
+    #[error(
+        "no error produces this syndrome: the checks connected to check {check} have odd parity"
+    )]
     Unsatisfiable {
         /// Syndrome index of the lowest check in that component.
         check: usize,
     },
 }
 
-impl fmt::Display for DecodeError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Length { input, expected, actual } => {
-                write!(f, "{input} must have {expected} entries, got {actual}")
-            }
-            Self::NotBinary { input, index, value } => {
-                write!(f, "{input} entries must be 0 or 1, got {value} at index {index}")
-            }
-            Self::Unsatisfiable { check } => write!(
-                f,
-                "no error produces this syndrome: the checks connected to check {check} have odd parity"
-            ),
-        }
-    }
-}
-
-impl Error for DecodeError {}
-
 /// The first failure in a batch. Rows before `shot` hold their corrections.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum BatchError {
     /// An array does not hold a whole row for every shot.
+    #[error("batch {0}")]
     Shape(DecodeError),
     /// One shot failed.
+    #[error("shot {shot}: {source}")]
     Shot {
         /// Row of the failed shot.
         shot: usize,
@@ -83,13 +65,39 @@ pub enum BatchError {
     },
 }
 
-impl fmt::Display for BatchError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Shape(source) => write!(f, "batch {source}"),
-            Self::Shot { shot, source } => write!(f, "shot {shot}: {source}"),
-        }
-    }
+/// Why the logical operators of a [`LogicalDecoder`](crate::LogicalDecoder) were rejected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum LogicalsError {
+    /// There are more than [`LOGICALS_MAX`].
+    #[error("{logical_count} logical operators; the limit is {LOGICALS_MAX}")]
+    TooMany {
+        /// Requested number of logical operators.
+        logical_count: usize,
+    },
+    /// There is not one entry per logical operator and edge.
+    #[error("logicals must have {expected} entries, got {actual}")]
+    Length {
+        /// Entries needed.
+        expected: usize,
+        /// Entries given.
+        actual: usize,
+    },
+    /// An entry is neither 0 nor 1.
+    #[error("logicals entry {index} is {value}, not 0 or 1")]
+    NotBinary {
+        /// Position of the entry.
+        index: usize,
+        /// The entry.
+        value: u8,
+    },
 }
 
-impl Error for BatchError {}
+impl fmt::Display for Input {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::Syndrome => "syndrome",
+            Self::Erasure => "erasure",
+            Self::Correction => "correction",
+        })
+    }
+}

@@ -1,11 +1,14 @@
 [package]
 name = "qutric-core"
-description = "Decoding graphs and the toric code lattice"
+description = "Decoding graphs, the toric code lattice, and every size limit in the workspace."
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 publish = false
+
+[dependencies]
+thiserror.workspace = true
 
 [lints]
 workspace = true

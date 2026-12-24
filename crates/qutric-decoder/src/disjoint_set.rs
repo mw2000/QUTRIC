@@ -1,40 +1,48 @@
-/// Bits of a parent entry that hold the parent. The bits above them hold a crossing mask.
-const PARENT: u32 = (1 << DisjointSet::CROSSING_SHIFT) - 1;
+//! Disjoint sets with union by size and path halving.
+//!
+//! Each element can also carry a crossing mask: the parity, for up to eight cuts, of how often a
+//! path from the element to its root crosses each cut. The mask shares a word with the parent, so
+//! it costs no memory. Sets that need masks use the `_crossing` methods throughout. The plain
+//! methods are faster, and assume that every mask is zero.
 
-/// Disjoint sets over the integers `0..len`, with union by size and path halving.
-///
-/// Each element can also carry a crossing mask: the parity, for up to eight cuts, of how often a path from
-/// the element to its root crosses each cut. The mask shares a word with the parent, so it costs no memory.
-/// Sets that need masks use the `_crossing` methods throughout; the plain methods assume that all are zero.
+use qutric_core::{LOGICALS_MAX, NODES_MAX};
+
+/// Position of the crossing mask in a parent entry. The bits below it hold the parent.
+const CROSSING_SHIFT: u32 = 24;
+const PARENT_MASK: u32 = (1 << CROSSING_SHIFT) - 1;
+
+const _: () = assert!(NODES_MAX == 1 << CROSSING_SHIFT);
+const _: () = assert!(CROSSING_SHIFT as usize + LOGICALS_MAX == u32::BITS as usize);
+
+/// Disjoint sets over the integers `0..len`.
 #[derive(Clone, Debug)]
 pub struct DisjointSet {
-    parent: Vec<u32>,
+    /// Parent of each element, below its crossing mask. A root is its own parent, with mask zero.
+    parents: Vec<u32>,
     /// Number of members, meaningful only at roots.
-    size: Vec<u32>,
+    sizes: Vec<u32>,
 }
 
 impl DisjointSet {
-    const CROSSING_SHIFT: u32 = 24;
-    /// Largest number of elements.
-    pub const MAX_LEN: usize = 1 << Self::CROSSING_SHIFT;
-
-    /// Creates `len` singleton sets.
+    /// Creates `len` singleton sets. `len` must be at most [`NODES_MAX`].
+    #[must_use]
     pub fn new(len: usize) -> Self {
-        assert!(len <= Self::MAX_LEN, "set elements are 24-bit IDs");
-        let len = len as u32;
-        Self { parent: (0..len).collect(), size: vec![1; len as usize] }
+        assert!(len <= NODES_MAX, "{len} elements do not fit 24-bit IDs");
+        let len_u32 = u32::try_from(len).expect("bounded by NODES_MAX");
+        Self { parents: (0..len_u32).collect(), sizes: vec![1; len] }
     }
 
-    /// The representative of the set that holds `element`.
+    /// The root of the set that holds `element`.
     #[inline]
     pub fn find(&mut self, mut element: u32) -> u32 {
+        // Every step moves closer to the root, so the loop ends within the depth of the tree.
         loop {
-            let parent = self.parent[element as usize];
+            let parent = self.parents[element as usize];
             if parent == element {
                 return element;
             }
-            let grandparent = self.parent[parent as usize];
-            self.parent[element as usize] = grandparent;
+            let grandparent = self.parents[parent as usize];
+            self.parents[element as usize] = grandparent;
             element = grandparent;
         }
     }
@@ -44,58 +52,68 @@ impl DisjointSet {
     pub fn find_crossing(&mut self, mut element: u32) -> (u32, u8) {
         let mut crossing = 0;
         loop {
-            let entry = self.parent[element as usize];
-            let parent = entry & PARENT;
+            let entry = self.parents[element as usize];
+            let parent = entry & PARENT_MASK;
             if parent == element {
-                return (element, (crossing >> Self::CROSSING_SHIFT) as u8);
+                return (element, (crossing >> CROSSING_SHIFT) as u8);
             }
             // Skipping the parent adds its mask to this step's. A root's own mask is zero.
-            let shortcut = self.parent[parent as usize] ^ (entry & !PARENT);
-            self.parent[element as usize] = shortcut;
-            crossing ^= shortcut & !PARENT;
-            element = shortcut & PARENT;
+            let shortcut = self.parents[parent as usize] ^ (entry & !PARENT_MASK);
+            self.parents[element as usize] = shortcut;
+            crossing ^= shortcut & !PARENT_MASK;
+            element = shortcut & PARENT_MASK;
         }
+    }
+
+    /// Joins the sets of two distinct roots and returns `(root, absorbed)`: the larger set's root,
+    /// which now represents both, and the other one.
+    #[inline]
+    pub fn union_roots(&mut self, first: u32, second: u32) -> (u32, u32) {
+        assert_ne!(first, second);
+        assert!(self.is_root(first));
+        assert!(self.is_root(second));
+        let (root, absorbed) = if self.sizes[first as usize] >= self.sizes[second as usize] {
+            (first, second)
+        } else {
+            (second, first)
+        };
+        self.parents[absorbed as usize] = root;
+        self.sizes[root as usize] += self.sizes[absorbed as usize];
+        (root, absorbed)
     }
 
     /// Like [`union_roots`](Self::union_roots), for roots joined by a path with this crossing mask.
     #[inline]
-    pub fn union_roots_crossing(&mut self, a: u32, b: u32, crossing: u8) -> (u32, u32) {
-        let (root, absorbed) = self.union_roots(a, b);
-        self.parent[absorbed as usize] |= u32::from(crossing) << Self::CROSSING_SHIFT;
-        (root, absorbed)
-    }
-
-    /// Joins the sets of two distinct roots and returns `(new_root, absorbed_root)`.
-    #[inline]
-    pub fn union_roots(&mut self, a: u32, b: u32) -> (u32, u32) {
-        debug_assert!(a != b && self.is_root(a) && self.is_root(b));
-        let (root, absorbed) =
-            if self.size[a as usize] >= self.size[b as usize] { (a, b) } else { (b, a) };
-        self.parent[absorbed as usize] = root;
-        self.size[root as usize] += self.size[absorbed as usize];
+    pub fn union_roots_crossing(&mut self, first: u32, second: u32, crossing: u8) -> (u32, u32) {
+        let (root, absorbed) = self.union_roots(first, second);
+        self.parents[absorbed as usize] |= u32::from(crossing) << CROSSING_SHIFT;
         (root, absorbed)
     }
 
     /// Number of elements in the set of a root.
     #[inline]
+    #[must_use]
     pub fn size(&self, root: u32) -> u32 {
-        debug_assert!(self.is_root(root));
-        self.size[root as usize]
+        assert!(self.is_root(root));
+        self.sizes[root as usize]
     }
 
-    /// Makes `element` a singleton again. The caller must do this for every member of a set, or for none.
+    /// Makes `element` a singleton again. The caller must do this for every member of a set, or for
+    /// none.
     #[inline]
     pub fn reset(&mut self, element: u32) {
-        self.parent[element as usize] = element;
-        self.size[element as usize] = 1;
+        self.parents[element as usize] = element;
+        self.sizes[element as usize] = 1;
     }
 
     /// Heap memory held, in bytes.
+    #[must_use]
     pub fn heap_bytes(&self) -> usize {
-        (self.parent.capacity() + self.size.capacity()) * size_of::<u32>()
+        (self.parents.capacity() + self.sizes.capacity()) * size_of::<u32>()
     }
 
+    #[inline]
     fn is_root(&self, element: u32) -> bool {
-        self.parent[element as usize] == element
+        self.parents[element as usize] == element
     }
 }

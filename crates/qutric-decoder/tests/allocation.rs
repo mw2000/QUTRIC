@@ -1,7 +1,7 @@
-//! Checks that decoding allocates nothing once the workspace exists. This is the only test in its binary, so
-//! no other test thread can allocate while it counts.
+//! Checks that decoding allocates nothing once the workspace exists. This is the only test in its
+//! binary, so no other test thread can allocate while it counts.
 
-#![allow(unsafe_code)]
+#![expect(unsafe_code, reason = "only a global allocator can count allocations")]
 
 use std::{
     alloc::{GlobalAlloc, Layout, System},
@@ -15,8 +15,8 @@ static ALLOCATIONS: AtomicU64 = AtomicU64::new(0);
 
 struct CountingAllocator;
 
-// SAFETY: every call goes to `System` with unchanged arguments, so its guarantees carry over. The default
-// `realloc` and `alloc_zeroed` call `alloc`, so they are counted too.
+// SAFETY: every call goes to `System` with unchanged arguments, so its guarantees carry over. The
+// default `realloc` and `alloc_zeroed` call `alloc`, so they are counted too.
 unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
@@ -35,23 +35,23 @@ static ALLOCATOR: CountingAllocator = CountingAllocator;
 
 #[test]
 fn decoding_does_not_allocate() {
-    let lattice = ToricLattice::new(16).unwrap();
+    let lattice = ToricLattice::new(16).expect("the distance is supported");
     let checks = lattice.checks_per_sector();
     for growth in [Growth::Weighted, Growth::WeightedEdges, Growth::Uniform] {
         let decoder = ToricDecoder::new(lattice, growth);
         let logicals = vec![1; lattice.qubit_count()];
-        let logical_decoder =
-            LogicalDecoder::new(lattice.primal_graph(), growth, 1, &logicals).unwrap();
+        let logical_decoder = LogicalDecoder::new(lattice.primal_graph(), growth, 1, &logicals)
+            .expect("one logical that crosses every edge");
         let mut flips = [0];
         let mut workspace = decoder.workspace();
-        let mut correction = vec![0; decoder.correction_len()];
-        let mut syndrome = vec![0; decoder.syndrome_len()];
+        let mut correction = vec![0; decoder.shape().output_len];
+        let mut syndrome = vec![0; decoder.shape().syndrome_len];
         let mut erasure = vec![0; lattice.qubit_count()];
 
         let bytes = workspace.heap_bytes();
         let before = ALLOCATIONS.load(Ordering::Relaxed);
-        // From a defect on every check, which fills the defect and cluster lists, to a single pair, whose
-        // clusters grow furthest. The last pass also erases every edge.
+        // From a defect on every check, which fills the defect and cluster lists, to a single pair,
+        // whose clusters grow furthest. The last pass also erases every edge.
         for spacing in 1..=checks / 2 {
             for sector in syndrome.chunks_exact_mut(checks) {
                 sector.fill(0);
@@ -63,10 +63,10 @@ fn decoding_does_not_allocate() {
             erasure.fill(u8::from(spacing == checks / 2));
             decoder
                 .decode_with_metrics(&mut workspace, &syndrome, Some(&erasure), &mut correction)
-                .unwrap();
+                .expect("every sector has an even number of defects");
             logical_decoder
                 .decode(&mut workspace, &syndrome[..checks], Some(&erasure), &mut flips)
-                .unwrap();
+                .expect("every sector has an even number of defects");
         }
         assert_eq!(ALLOCATIONS.load(Ordering::Relaxed) - before, 0, "{growth:?}");
         assert_eq!(workspace.heap_bytes(), bytes, "{growth:?}");

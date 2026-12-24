@@ -1,6 +1,6 @@
 [package]
 name = "qutric-native-benchmark"
-description = "Times the Rust decoder without Python"
+description = "Times the Rust decoder without Python."
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -8,6 +8,10 @@ publish = false
 [dependencies]
 qutric-core = { path = "../../crates/qutric-core" }
 qutric-decoder = { path = "../../crates/qutric-decoder" }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
 
 # Match the profile that builds the Python extension.
 [profile.release]

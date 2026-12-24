@@ -1,15 +1,13 @@
-//! Python bindings for the QUTRIC Rust crates, imported as `qutric._native`.
-//!
-//! `python/qutric/_native.pyi` documents the Python interface.
+#![doc = include_str!("../README.md")]
 
 use pyo3::prelude::*;
 
-mod arrays;
+mod arguments;
 mod decoder;
 
 #[pymodule]
 mod _native {
-    use super::*;
+    use super::{Bound, PyModule, PyModuleMethods, PyResult};
 
     #[pymodule_export]
     use super::decoder::{GraphUnionFindDecoder, LogicalUnionFindDecoder, UnionFindDecoder};

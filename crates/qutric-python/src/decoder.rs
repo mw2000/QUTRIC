@@ -1,13 +1,16 @@
-//! The decoder classes.
+//! The decoder classes. `python/qutric/_native.pyi` documents them for Python callers.
 
 use std::sync::{Mutex, MutexGuard};
 
 use numpy::{PyArray1, PyArray2, PyArrayMethods};
-use pyo3::{exceptions::PyValueError, prelude::*, sync::MutexExt, types::PyDict};
+use pyo3::exceptions::PyValueError;
+use pyo3::prelude::*;
+use pyo3::sync::MutexExt;
+use pyo3::types::PyDict;
 use qutric_core::{DecodingGraph, ToricLattice};
-use qutric_decoder::{DecodeMetrics, Growth, LogicalDecoder, ToricDecoder, Workspace};
+use qutric_decoder::{DecodeMetrics, Growth, LogicalDecoder, ShotShape, ToricDecoder, Workspace};
 
-use crate::arrays::{Bits, extract_count, extract_edges, row_count};
+use crate::arguments::{Argument, Bits};
 
 /// Dispatches the few methods on which the Rust decoders have the same signature.
 macro_rules! dispatch {
@@ -29,41 +32,23 @@ enum Kind {
 /// A decoder and the workspace it reuses. Threads that share one session take turns.
 struct Session {
     kind: Kind,
+    shape: ShotShape,
     workspace: Mutex<Workspace>,
     workspace_bytes: usize,
-    syndrome_len: usize,
-    erasure_len: usize,
-    /// Entries in one output row: a correction, or the flips of a logical decoder.
-    correction_len: usize,
 }
 
+/// Conversions between Rust values and their Python names.
+struct Convert;
+
 impl Session {
-    fn toric(decoder: ToricDecoder) -> Self {
-        let lens =
-            [decoder.syndrome_len(), decoder.lattice().qubit_count(), decoder.correction_len()];
-        Self::new(decoder.workspace(), Kind::Toric(decoder), lens)
-    }
-
-    fn graph(decoder: qutric_decoder::UnionFindDecoder) -> Self {
-        let edges = decoder.graph().edge_count();
-        let lens = [decoder.graph().node_count(), edges, edges];
-        Self::new(decoder.workspace(), Kind::Graph(decoder), lens)
-    }
-
-    fn logical(decoder: LogicalDecoder) -> Self {
-        let graph = decoder.graph();
-        let lens = [graph.node_count(), graph.edge_count(), decoder.logical_count()];
-        Self::new(decoder.workspace(), Kind::Logical(decoder), lens)
-    }
-
-    fn new(
-        workspace: Workspace,
-        kind: Kind,
-        [syndrome_len, erasure_len, correction_len]: [usize; 3],
-    ) -> Self {
+    fn new(kind: Kind) -> Self {
+        let (shape, workspace) = match &kind {
+            Kind::Toric(decoder) => (decoder.shape(), decoder.workspace()),
+            Kind::Graph(decoder) => (decoder.shape(), decoder.workspace()),
+            Kind::Logical(decoder) => (decoder.shape(), decoder.workspace()),
+        };
         let workspace_bytes = workspace.heap_bytes();
-        let workspace = Mutex::new(workspace);
-        Self { kind, workspace, workspace_bytes, syndrome_len, erasure_len, correction_len }
+        Self { kind, shape, workspace: Mutex::new(workspace), workspace_bytes }
     }
 
     /// Waits for the workspace without blocking the interpreter.
@@ -76,9 +61,9 @@ impl Session {
         syndrome: &Bound<'py, PyAny>,
         erasure: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<(Bits<'py>, Option<Bits<'py>>)> {
-        let syndrome = Bits::extract("syndrome", syndrome, &[self.syndrome_len])?;
+        let syndrome = Argument::new("syndrome", syndrome).bits(&[self.shape.syndrome_len])?;
         let erasure = erasure
-            .map(|erasure| Bits::extract("erasure", erasure, &[self.erasure_len]))
+            .map(|erasure| Argument::new("erasure", erasure).bits(&[self.shape.erasure_len]))
             .transpose()?;
         Ok((syndrome, erasure))
     }
@@ -92,14 +77,14 @@ impl Session {
         let (syndrome, erasure) = self.inputs(syndrome, erasure)?;
         let (syndrome, erasure) =
             (syndrome.as_row_major(), erasure.as_ref().map(Bits::as_row_major));
-        let correction = PyArray1::zeros(py, self.correction_len, false);
+        let correction = PyArray1::zeros(py, self.shape.output_len, false);
         dispatch!(self, decoder => decoder.decode(
             &mut self.lock(py),
             &syndrome,
             erasure.as_deref(),
             correction.readwrite().as_slice_mut()?,
         ))
-        .map_err(value_error)?;
+        .map_err(Convert::error)?;
         Ok(correction)
     }
 
@@ -112,15 +97,15 @@ impl Session {
         let (syndrome, erasure) = self.inputs(syndrome, erasure)?;
         let (syndrome, erasure) =
             (syndrome.as_row_major(), erasure.as_ref().map(Bits::as_row_major));
-        let correction = PyArray1::zeros(py, self.correction_len, false);
+        let correction = PyArray1::zeros(py, self.shape.output_len, false);
         let metrics = dispatch!(self, decoder => decoder.decode_with_metrics(
             &mut self.lock(py),
             &syndrome,
             erasure.as_deref(),
             correction.readwrite().as_slice_mut()?,
         ))
-        .map_err(value_error)?;
-        Ok((correction, metrics_dict(py, &metrics)?))
+        .map_err(Convert::error)?;
+        Ok((correction, Convert::metrics(py, &metrics)?))
     }
 
     fn decode_batch<'py>(
@@ -129,18 +114,22 @@ impl Session {
         erasures: Option<&Bound<'py, PyAny>>,
     ) -> PyResult<Bound<'py, PyArray2<u8>>> {
         let py = syndromes.py();
-        let shots = row_count("syndromes", syndromes)?;
-        let syndromes = Bits::extract("syndromes", syndromes, &[shots, self.syndrome_len])?;
+        let syndromes = Argument::new("syndromes", syndromes);
+        let shots = syndromes.row_count()?;
+        let syndromes = syndromes.bits(&[shots, self.shape.syndrome_len])?;
         let erasures = erasures
-            .map(|erasures| Bits::extract("erasures", erasures, &[shots, self.erasure_len]))
+            .map(|erasures| {
+                Argument::new("erasures", erasures).bits(&[shots, self.shape.erasure_len])
+            })
             .transpose()?;
         let (syndromes, erasures) =
             (syndromes.as_row_major(), erasures.as_ref().map(Bits::as_row_major));
-        let corrections = PyArray2::zeros(py, [shots, self.correction_len], false);
+        let corrections = PyArray2::zeros(py, [shots, self.shape.output_len], false);
         {
             let mut output = corrections.readwrite();
             let output = output.as_slice_mut()?;
-            // Other Python threads run while the batch decodes, so they must not write to its inputs.
+            // Other Python threads run while the batch decodes, so they must not write to its
+            // inputs.
             py.detach(|| {
                 let mut workspace = self.workspace.lock().expect("an earlier decode panicked");
                 dispatch!(self, decoder => decoder.decode_batch(
@@ -151,12 +140,13 @@ impl Session {
                     output,
                 ))
             })
-            .map_err(value_error)?;
+            .map_err(Convert::error)?;
         }
         Ok(corrections)
     }
 }
 
+/// Decodes both sectors of the toric code.
 #[pyclass(frozen, module = "qutric")]
 pub(crate) struct UnionFindDecoder {
     session: Session,
@@ -169,9 +159,10 @@ impl UnionFindDecoder {
     #[new]
     #[pyo3(signature = (distance, *, growth = "weighted"))]
     fn new(distance: &Bound<'_, PyAny>, growth: &str) -> PyResult<Self> {
-        let distance = extract_count("distance", distance)?;
-        let lattice = ToricLattice::new(distance).map_err(value_error)?;
-        let session = Session::toric(ToricDecoder::new(lattice, parse_growth(growth)?));
+        let distance = Argument::new("distance", distance).count()?;
+        let lattice = ToricLattice::new(distance).map_err(Convert::error)?;
+        let session =
+            Session::new(Kind::Toric(ToricDecoder::new(lattice, Convert::growth(growth)?)));
         Ok(Self { session, distance })
     }
 
@@ -222,20 +213,25 @@ impl GraphUnionFindDecoder {
         edges: &Bound<'_, PyAny>,
         growth: &str,
     ) -> PyResult<Self> {
-        let node_count = extract_count("node_count", node_count)?;
-        let growth = parse_growth(growth)?;
-        let graph = DecodingGraph::new(node_count, extract_edges(edges)?).map_err(value_error)?;
-        Ok(Self { session: Session::graph(qutric_decoder::UnionFindDecoder::new(graph, growth)) })
+        let node_count = Argument::new("node_count", node_count).count()?;
+        let growth = Convert::growth(growth)?;
+        let graph = DecodingGraph::new(node_count, Argument::new("edges", edges).edges()?)
+            .map_err(Convert::error)?;
+        Ok(Self {
+            session: Session::new(Kind::Graph(qutric_decoder::UnionFindDecoder::new(
+                graph, growth,
+            ))),
+        })
     }
 
     #[getter]
     const fn node_count(&self) -> usize {
-        self.session.syndrome_len
+        self.session.shape.syndrome_len
     }
 
     #[getter]
     const fn edge_count(&self) -> usize {
-        self.session.correction_len
+        self.session.shape.output_len
     }
 
     #[getter]
@@ -286,24 +282,26 @@ impl LogicalUnionFindDecoder {
         logicals: &Bound<'_, PyAny>,
         growth: &str,
     ) -> PyResult<Self> {
-        let node_count = extract_count("node_count", node_count)?;
-        let growth = parse_growth(growth)?;
-        let graph = DecodingGraph::new(node_count, extract_edges(edges)?).map_err(value_error)?;
-        let count = row_count("logicals", logicals)?;
-        let logicals = Bits::extract("logicals", logicals, &[count, graph.edge_count()])?;
+        let node_count = Argument::new("node_count", node_count).count()?;
+        let growth = Convert::growth(growth)?;
+        let graph = DecodingGraph::new(node_count, Argument::new("edges", edges).edges()?)
+            .map_err(Convert::error)?;
+        let logicals = Argument::new("logicals", logicals);
+        let count = logicals.row_count()?;
+        let logicals = logicals.bits(&[count, graph.edge_count()])?;
         let decoder = LogicalDecoder::new(graph, growth, count, &logicals.as_row_major())
-            .map_err(value_error)?;
-        Ok(Self { session: Session::logical(decoder) })
+            .map_err(Convert::error)?;
+        Ok(Self { session: Session::new(Kind::Logical(decoder)) })
     }
 
     #[getter]
     const fn node_count(&self) -> usize {
-        self.session.syndrome_len
+        self.session.shape.syndrome_len
     }
 
     #[getter]
     const fn edge_count(&self) -> usize {
-        self.session.erasure_len
+        self.session.shape.erasure_len
     }
 
     #[getter]
@@ -339,31 +337,33 @@ impl LogicalUnionFindDecoder {
     }
 }
 
-fn parse_growth(name: &str) -> PyResult<Growth> {
-    match name {
-        "weighted" => Ok(Growth::Weighted),
-        "weighted-edges" => Ok(Growth::WeightedEdges),
-        "uniform" => Ok(Growth::Uniform),
-        _ => Err(PyValueError::new_err(format!(
-            "growth must be 'weighted', 'weighted-edges' or 'uniform', got {name:?}"
-        ))),
+impl Convert {
+    fn growth(name: &str) -> PyResult<Growth> {
+        match name {
+            "weighted" => Ok(Growth::Weighted),
+            "weighted-edges" => Ok(Growth::WeightedEdges),
+            "uniform" => Ok(Growth::Uniform),
+            _ => Err(PyValueError::new_err(format!(
+                "growth must be 'weighted', 'weighted-edges' or 'uniform', got {name:?}"
+            ))),
+        }
     }
-}
 
-fn metrics_dict<'py>(py: Python<'py>, metrics: &DecodeMetrics) -> PyResult<Bound<'py, PyDict>> {
-    let dict = PyDict::new(py);
-    dict.set_item("defects", metrics.defects)?;
-    dict.set_item("odd_clusters", metrics.odd_clusters)?;
-    dict.set_item("final_clusters", metrics.final_clusters)?;
-    dict.set_item("growth_iterations", metrics.growth_iterations)?;
-    dict.set_item("half_edges_grown", metrics.half_edges_grown)?;
-    dict.set_item("merges", metrics.merges)?;
-    dict.set_item("max_cluster_size", metrics.max_cluster_size)?;
-    dict.set_item("peeled_edges", metrics.peeled_edges)?;
-    dict.set_item("decoding_ns", metrics.decoding_ns)?;
-    Ok(dict)
-}
+    fn metrics<'py>(py: Python<'py>, metrics: &DecodeMetrics) -> PyResult<Bound<'py, PyDict>> {
+        let dict = PyDict::new(py);
+        dict.set_item("defects", metrics.defects)?;
+        dict.set_item("odd_clusters", metrics.odd_clusters)?;
+        dict.set_item("final_clusters", metrics.final_clusters)?;
+        dict.set_item("growth_iterations", metrics.growth_iterations)?;
+        dict.set_item("half_edges_grown", metrics.half_edges_grown)?;
+        dict.set_item("merges", metrics.merges)?;
+        dict.set_item("max_cluster_size", metrics.max_cluster_size)?;
+        dict.set_item("peeled_edges", metrics.peeled_edges)?;
+        dict.set_item("decoding_ns", metrics.decoding_ns)?;
+        Ok(dict)
+    }
 
-fn value_error(error: impl std::error::Error) -> PyErr {
-    PyValueError::new_err(error.to_string())
+    fn error(error: impl std::error::Error) -> PyErr {
+        PyValueError::new_err(error.to_string())
+    }
 }

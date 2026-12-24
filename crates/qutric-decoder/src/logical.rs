@@ -1,16 +1,27 @@
-use std::{error::Error, fmt, time::Instant};
+//! Predicting logical flips without a correction.
+//!
+//! Experiments that count logical failures need only the logical operators that the correction
+//! flips. Each node stores which logical operators the path to its parent crosses. When an odd
+//! cluster is absorbed by another, the crossings on the path between their old roots are added to
+//! the prediction. If a grown edge closes a loop that crosses a logical operator an odd number of
+//! times, the cluster wraps around the torus and the result depends on the forest, so the decoder
+//! peels that shot. `Workspace::decode_flips` has the argument.
 
-use qutric_core::DecodingGraph;
+use std::time::Instant;
 
+use qutric_core::{DecodingGraph, LOGICALS_MAX};
+
+use crate::workspace::Shot;
 use crate::{
-    BatchError, DecodeError, DecodeMetrics, Growth, UnionFindDecoder, Workspace,
-    decoder::{check_inputs, decode_rows},
+    BatchError, DecodeError, DecodeMetrics, Growth, LogicalsError, ShotShape, UnionFindDecoder,
+    Workspace,
 };
 
 /// Predicts which logical operators the error flipped, without writing a correction.
 ///
-/// The prediction always equals the logical flips of the correction that [`UnionFindDecoder`] returns for the
-/// same graph and growth. It is faster because it peels only when a cluster wraps around a logical operator.
+/// The prediction always equals the logical flips of the correction that [`UnionFindDecoder`]
+/// returns for the same graph and growth. It is faster because it peels only when a cluster wraps
+/// around a logical operator.
 #[derive(Clone, Debug)]
 pub struct LogicalDecoder {
     decoder: UnionFindDecoder,
@@ -20,59 +31,63 @@ pub struct LogicalDecoder {
 }
 
 impl LogicalDecoder {
-    /// Largest number of logical operators.
-    pub const MAX_LOGICALS: usize = 8;
-
     /// Creates a decoder that owns its graph.
     ///
-    /// `logicals` has one row per logical operator and one column per edge, stored row by row. An entry is 1
-    /// if an error on that edge flips that logical, and 0 otherwise.
+    /// `logicals` has one row per logical operator and one column per edge, stored row by row. An
+    /// entry is 1 if an error on that edge flips that logical, and 0 otherwise.
+    ///
+    /// # Errors
+    ///
+    /// Fails on more than [`LOGICALS_MAX`] operators, a wrong length, or an entry above 1.
     pub fn new(
         graph: DecodingGraph,
         growth: Growth,
         logical_count: usize,
         logicals: &[u8],
     ) -> Result<Self, LogicalsError> {
-        let edges = graph.edge_count();
-        if logical_count > Self::MAX_LOGICALS {
+        if logical_count > LOGICALS_MAX {
             return Err(LogicalsError::TooMany { logical_count });
         }
-        if logicals.len() != logical_count * edges {
-            return Err(LogicalsError::Length {
-                expected: logical_count * edges,
-                actual: logicals.len(),
-            });
+        let edge_count = graph.edge_count();
+        let expected = logical_count * edge_count;
+        if logicals.len() != expected {
+            return Err(LogicalsError::Length { expected, actual: logicals.len() });
         }
-        let mut crossings = vec![0; edges];
+        let mut crossings = vec![0; edge_count];
         for (index, &value) in logicals.iter().enumerate() {
             if value > 1 {
                 return Err(LogicalsError::NotBinary { index, value });
             }
-            crossings[index % edges] |= value << (index / edges);
+            crossings[index % edge_count] |= value << (index / edge_count);
         }
         Ok(Self { decoder: UnionFindDecoder::new(graph, growth), logical_count, crossings })
     }
 
     /// The decoding graph.
+    #[must_use]
     pub const fn graph(&self) -> &DecodingGraph {
         self.decoder.graph()
     }
 
-    /// Entries in one prediction.
-    pub const fn logical_count(&self) -> usize {
-        self.logical_count
+    /// Array lengths of one shot.
+    #[must_use]
+    pub const fn shape(&self) -> ShotShape {
+        let mut shape = self.decoder.shape();
+        shape.output_len = self.logical_count;
+        shape
     }
 
     /// Allocates a workspace for this decoder.
+    #[must_use]
     pub fn workspace(&self) -> Workspace {
         self.decoder.workspace()
     }
 
-    /// Writes one 0 or 1 per logical operator. On failure `flips` is unchanged.
+    /// Writes one 0 or 1 per logical operator. Panics if `workspace` is too small.
     ///
-    /// # Panics
+    /// # Errors
     ///
-    /// If `workspace` is smaller than the graph.
+    /// Fails on an invalid argument or an unsatisfiable syndrome, and leaves `flips` unchanged.
     pub fn decode(
         &self,
         workspace: &mut Workspace,
@@ -80,11 +95,16 @@ impl LogicalDecoder {
         erasure: Option<&[u8]>,
         flips: &mut [u8],
     ) -> Result<(), DecodeError> {
-        self.decode_flips::<false>(workspace, syndrome, erasure, flips).map(|_| ())
+        self.decode_flips::<false>(workspace, syndrome, erasure, flips)?;
+        Ok(())
     }
 
-    /// Like [`decode`](Self::decode), and also counts and times the work. `peeled_edges` is zero unless a
-    /// cluster wrapped.
+    /// Like [`decode`](Self::decode), and also counts and times the work. `peeled_edges` is zero
+    /// unless a cluster wrapped.
+    ///
+    /// # Errors
+    ///
+    /// As for [`decode`](Self::decode).
     pub fn decode_with_metrics(
         &self,
         workspace: &mut Workspace,
@@ -95,7 +115,11 @@ impl LogicalDecoder {
         self.decode_flips::<true>(workspace, syndrome, erasure, flips)
     }
 
-    /// Decodes `shots` rows stored one after another in each array. Stops at the first failed shot.
+    /// Decodes `shots` rows stored one after another in each array.
+    ///
+    /// # Errors
+    ///
+    /// Stops at the first failed shot.
     pub fn decode_batch(
         &self,
         workspace: &mut Workspace,
@@ -104,14 +128,9 @@ impl LogicalDecoder {
         erasures: Option<&[u8]>,
         flips: &mut [u8],
     ) -> Result<(), BatchError> {
-        let graph = self.graph();
-        decode_rows(
-            shots,
-            (syndromes, graph.node_count()),
-            (erasures, graph.edge_count()),
-            (flips, self.logical_count),
-            |syndrome, erasure, flips| self.decode(workspace, syndrome, erasure, flips),
-        )
+        self.shape().decode_rows(shots, syndromes, erasures, flips, |syndrome, erasure, flips| {
+            self.decode(workspace, syndrome, erasure, flips)
+        })
     }
 
     fn decode_flips<const METRICS: bool>(
@@ -121,66 +140,18 @@ impl LogicalDecoder {
         erasure: Option<&[u8]>,
         flips: &mut [u8],
     ) -> Result<DecodeMetrics, DecodeError> {
-        let graph = self.graph();
-        check_inputs(
-            (syndrome, graph.node_count()),
-            (erasure, graph.edge_count()),
-            (flips, self.logical_count),
-        )?;
+        self.shape().check_inputs(syndrome, erasure, flips)?;
         let start = METRICS.then(Instant::now);
         let growth = self.decoder.growth();
-        let (mask, mut metrics) =
-            workspace.decode_flips::<METRICS>(graph, growth, syndrome, erasure, &self.crossings)?;
-        for (i, flip) in flips.iter_mut().enumerate() {
-            *flip = mask >> i & 1;
+        let shot = Shot { graph: self.graph(), growth, syndrome, erasure };
+        let (mask, metrics) = workspace.decode_flips::<METRICS>(&shot, &self.crossings)?;
+        assert!(u32::from(mask) < 1 << self.logical_count, "a flip belongs to no logical");
+        for (logical, flip) in flips.iter_mut().enumerate() {
+            *flip = (mask >> logical) & 1;
         }
-        if let Some(start) = start {
-            metrics.decoding_ns = u64::try_from(start.elapsed().as_nanos()).unwrap_or(u64::MAX);
-        }
-        Ok(metrics)
+        Ok(match start {
+            Some(start) => metrics.finish(start),
+            None => metrics,
+        })
     }
 }
-
-/// Why the logical operators of a [`LogicalDecoder`] were rejected.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LogicalsError {
-    /// There are more than [`LogicalDecoder::MAX_LOGICALS`].
-    TooMany {
-        /// Requested number of logical operators.
-        logical_count: usize,
-    },
-    /// There is not one entry per logical operator and edge.
-    Length {
-        /// Entries needed.
-        expected: usize,
-        /// Entries given.
-        actual: usize,
-    },
-    /// An entry is neither 0 nor 1.
-    NotBinary {
-        /// Position of the entry.
-        index: usize,
-        /// The entry.
-        value: u8,
-    },
-}
-
-impl fmt::Display for LogicalsError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::TooMany { logical_count } => write!(
-                f,
-                "{logical_count} logical operators; the limit is {}",
-                LogicalDecoder::MAX_LOGICALS
-            ),
-            Self::Length { expected, actual } => {
-                write!(f, "logicals must have {expected} entries, got {actual}")
-            }
-            Self::NotBinary { index, value } => {
-                write!(f, "logicals entry {index} is {value}, not 0 or 1")
-            }
-        }
-    }
-}
-
-impl Error for LogicalsError {}
