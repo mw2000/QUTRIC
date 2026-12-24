@@ -269,6 +269,11 @@ class _SyndromeValidation:
             if check:
                 self.check_invariants()
 
+    def priority(self, root: int) -> tuple[int, int, int]:
+        """Weighted growth picks the smallest: boundary nodes, last growth step, lowest node."""
+        clusters = self.clusters
+        return len(clusters.boundary[root]), clusters.last_grown[root], clusters.lowest_node[root]
+
     def run_weighted(self, check: bool) -> None:
         """Section 5 of the paper: only the odd cluster with the smallest boundary grows.
 
@@ -276,15 +281,7 @@ class _SyndromeValidation:
         cluster goes first, so equal clusters take turns. Preferring the lowest node instead
         lets one cluster run ahead of its equals and does worse than uniform growth.
         """
-        clusters = self.clusters
-
-        def priority(root: int) -> tuple[int, int, int]:
-            return (
-                len(clusters.boundary[root]),
-                clusters.last_grown[root],
-                clusters.lowest_node[root],
-            )
-
+        clusters, priority = self.clusters, self.priority
         # Entries are never removed when a cluster changes, so skip the outdated ones.
         queue = [(priority(root), root) for root in self.odd_roots()]
         heapq.heapify(queue)
