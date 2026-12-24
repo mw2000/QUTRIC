@@ -1,0 +1,17 @@
+[package]
+name = "qutric-native-benchmark"
+description = "Times the Rust decoder without Python"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+qutric-core = { path = "../../crates/qutric-core" }
+qutric-decoder = { path = "../../crates/qutric-decoder" }
+
+# Match the profile that builds the Python extension.
+[profile.release]
+debug = "line-tables-only"
+
+# Keep this driver out of the library workspace.
+[workspace]

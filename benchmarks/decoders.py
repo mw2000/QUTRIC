@@ -72,7 +72,7 @@ class FusionBlossom:
         return self.decode_batch(syndrome[None])[0]
 
 
-class Reference:
+class ReferenceWeighted:
     """The readable Python union-find decoder."""
 
     module = "qutric.reference"
@@ -91,8 +91,32 @@ class Reference:
         self.decode_batch = lambda rows: np.stack([self.decode(row) for row in rows])
 
 
-class ReferenceUniform(Reference):
+class ReferenceUniform(ReferenceWeighted):
     growth = "uniform"
+
+
+class RustWeighted:
+    """The Rust union-find decoder. `reference` is the decoder it must equal bit for bit."""
+
+    module = "qutric._native"
+    output = "correction"
+    growth = "weighted"
+    reference = ReferenceWeighted
+
+    def __init__(self, problem):
+        from qutric import GraphUnionFindDecoder, UnionFindDecoder
+
+        if problem.noise == "code_capacity":
+            decoder = UnionFindDecoder(problem.distance, growth=self.growth)
+        else:
+            decoder = GraphUnionFindDecoder(problem.node_count, problem.edges, growth=self.growth)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+        self.workspace_bytes = decoder.workspace_bytes
+
+
+class RustUniform(RustWeighted):
+    growth = "uniform"
+    reference = ReferenceUniform
 
 
 DECODERS = {
@@ -100,6 +124,8 @@ DECODERS = {
     "pymatching": PyMatching,
     "pymatching-logicals": PyMatchingLogicals,
     "fusion-blossom": FusionBlossom,
-    "reference": Reference,
+    "reference-weighted": ReferenceWeighted,
     "reference-uniform": ReferenceUniform,
+    "rust-weighted": RustWeighted,
+    "rust-uniform": RustUniform,
 }

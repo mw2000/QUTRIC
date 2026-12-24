@@ -24,10 +24,13 @@ Do not compare times between the two: the graphs differ.
 | `pymatching` | The full correction, from the same baseline as the threshold experiments. Compare union-find with this one |
 | `pymatching-logicals` | Only the predicted logical flips, which is less work |
 | `fusion-blossom` | The full correction, from the serial solver. Its Python interface decodes one shot at a time from a list of defects, so its times include that conversion |
-| `reference`, `reference-uniform` | The full correction, from the readable Python union-find with weighted or uniform growth |
+| `reference-weighted`, `reference-uniform` | The full correction, from the readable Python union-find with that growth rule. Its input and output checks always run |
+| `rust-weighted`, `rust-uniform` | The full correction, from the Rust union-find through its Python bindings |
 | `noop` | A zero correction. It shows the cost of the harness, and is not a decoder |
 
 Each decoder and workload pair gets a new process pinned to one CPU. All of them must report the same SHA-256 of the syndromes. A slow decoder that cannot finish every shot in the time limit takes a prefix of the same samples, and `shots` records how many. Logical failures are also counted on the shots that every decoder finished, and only those counts compare.
+
+**A Rust number is published only if the decoder agrees with the reference.** For every workload the suite compares the first 300 corrections, or all of them if fewer were timed, with the Python reference using the same growth rule, and stops if one bit differs. `native/` holds a small Rust program that makes the same calls without Python; its corrections must match too.
 
 ## What each number means
 

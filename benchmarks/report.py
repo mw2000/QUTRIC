@@ -19,8 +19,10 @@ STYLE = {
     "pymatching": ("#1f77b4", "o"),
     "pymatching-logicals": ("#7fb8e0", "s"),
     "fusion-blossom": ("#2ca02c", "^"),
-    "reference": ("#d62728", "v"),
+    "reference-weighted": ("#d62728", "v"),
     "reference-uniform": ("#f0a0a0", "<"),
+    "rust-weighted": ("#ff7f0e", "D"),
+    "rust-uniform": ("#ffc27f", "P"),
 }
 
 
@@ -202,6 +204,33 @@ def summary(report, focus):
                 for e in at_focus
             ],
         ),
+        f"## Rust with and without Python at {workload}\n\nMicroseconds. The native driver makes "
+        "the same calls on the same syndromes from Rust. Python cost is the difference.",
+        table(
+            [
+                "Decoder",
+                "Native batch, per shot",
+                "Python batch, per shot",
+                "Native single call, P50",
+                "Python single call, P50",
+                "Python cost per single call",
+                "Shots equal to the reference",
+            ],
+            [
+                [
+                    e["decoder"],
+                    microseconds(statistics.median(native["batch_ns_per_shot"])),
+                    microseconds(statistics.median(per_shot(e))),
+                    microseconds(native["call_ns_p50"]),
+                    microseconds(e["timing"]["latency_ns"]["p50"]),
+                    microseconds(e["timing"]["latency_ns"]["p50"] - native["call_ns_p50"]),
+                    "{shots} of {shots}".format(**e["timing"]["agreement"]),
+                ]
+                for e in at_focus
+                if "native" in e["timing"]
+                for native in [e["timing"]["native"]]
+            ],
+        ),
         f"## Memory, allocations and CPU at {workload}",
         table(
             [
@@ -209,6 +238,7 @@ def summary(report, focus):
                 "Library MiB",
                 "Decoder MiB",
                 "Peak MiB",
+                "Workspace KiB",
                 "Allocations per single call",
                 "Allocations per batched shot",
                 "CPU use",
@@ -219,6 +249,9 @@ def summary(report, focus):
                     f"{(rss['after_import'] - rss['before_import']) / 1024:.1f}",
                     f"{(rss['after_decode'] - rss['after_import']) / 1024:.1f}",
                     f"{rss['peak'] / 1024:.1f}",
+                    f"{e['timing']['workspace_bytes'] / 1024:.1f}"
+                    if "workspace_bytes" in e["timing"]
+                    else "n/a",
                     f"{e['allocations']['single_calls_per_decode']:.1f}",
                     f"{max(0, e['allocations']['batch_calls_per_extra_shot']):.1f}",
                     f"{e['timing']['cpu_utilization']:.0%}",

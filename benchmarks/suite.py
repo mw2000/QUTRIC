@@ -28,6 +28,8 @@ from decoders import DECODERS
 from workloads import problem_for, sample
 
 HERE = Path(__file__).resolve().parent
+NATIVE = HERE.parent / "target" / "native"
+AGREEMENT_SHOTS = 300
 QUANTILES = {"p50": 0.5, "p95": 0.95, "p99": 0.99, "p99.9": 0.999}
 clock = time.perf_counter_ns
 
@@ -88,6 +90,32 @@ def share_failures(entries):
         outcome["logical_failures"] = len(failed)
         outcome["shared_shots"] = shared
         outcome["shared_logical_failures"] = sum(shot < shared for shot in failed)
+
+
+def check_agreement(build, problem, syndromes, output):
+    """Stop the run unless the Rust corrections equal the reference decoder's."""
+    shots = min(len(output), AGREEMENT_SHOTS)
+    expected = build.reference(problem).decode_batch(syndromes[:shots])
+    different = int((expected != output[:shots]).any(axis=1).sum())
+    if different:
+        raise RuntimeError(f"{different} of {shots} corrections differ from the reference")
+    return {"shots": shots, "different": different}
+
+
+def measure_native(build, problem, syndromes, output, repeats):
+    """Time the same decoder from Rust, on the same syndromes, without Python."""
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [Path(folder) / name for name in ("syndromes", "corrections", "edges")]
+        paths[0].write_bytes(syndromes.tobytes())
+        paths[2].write_bytes(problem.edges.astype("<u4").tobytes())
+        toric = problem.noise == "code_capacity"
+        shape = ["toric", problem.distance] if toric else ["graph", problem.node_count, paths[2]]
+        binary = NATIVE / "release" / "qutric-native-benchmark"
+        command = [binary, build.growth, repeats, paths[0], paths[1], *shape]
+        text = subprocess.run(map(str, command), check=True, stdout=subprocess.PIPE).stdout
+        if paths[1].read_bytes() != output.tobytes():
+            raise RuntimeError("the native and Python calls returned different corrections")
+    return json.loads(text)
 
 
 def measure(job):
@@ -154,6 +182,13 @@ def measure(job):
     rss["peak"] = machine.status_kib("VmHWM")
 
     singles = np.stack([decoder.decode(row) for row in used[:200]])
+    rust = {}
+    if hasattr(build, "reference"):
+        rust = {
+            "agreement": check_agreement(build, problem, used, output),
+            "native": measure_native(build, problem, used, output, job["repeats"]),
+            "workspace_bytes": decoder.workspace_bytes,
+        }
     np.savez_compressed(job["latency_path"], ns=passes.astype(np.uint32))
     return {
         "shots": shots,
@@ -177,6 +212,7 @@ def measure(job):
         "rss_kib": rss,
         "defects_per_shot": float(used.sum() / shots),
         "outcomes": check_outcomes(build.output, problem, samples, output),
+        **rust,
         "single_matches_batch": bool((singles == np.asarray(output)[:200]).all()),
     }
 
@@ -306,6 +342,9 @@ def main():
     parser.add_argument("--decoders", nargs="+", choices=DECODERS, default=list(DECODERS))
     arguments = parser.parse_args()
     config = json.loads((HERE / "configs" / f"{arguments.config}.json").read_text())
+    manifest = HERE / "native" / "Cargo.toml"
+    build = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
+    subprocess.run([*build, "--target-dir", NATIVE], check=True)
     arguments.out.mkdir(parents=True, exist_ok=False)
     report = {"config": config, "machine": machine.describe(), "results": []}
 
