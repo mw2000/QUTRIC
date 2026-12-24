@@ -72,6 +72,16 @@ def test_toric_batches_match_the_reference(distance, rate, growth):
         np.testing.assert_array_equal(corrections, reference.decode_batch(syndromes, erased))
 
 
+def test_growth_order_after_the_first_round_matches_the_reference():
+    """Random shots almost never depend on when each cluster last grew, but this syndrome does."""
+    code = ToricCode(8)
+    syndrome = np.zeros(code.num_vertices, dtype=np.uint8)
+    syndrome[[6, 8, 17, 24, 31, 34, 35, 39, 42, 50, 53, 60, 62, 63]] = 1
+    graph = DecodingGraph(code.num_vertices, code.primal_edges)
+    correction = GraphUnionFindDecoder(code.num_vertices, code.primal_edges).decode(syndrome)
+    np.testing.assert_array_equal(correction, decode_graph(graph, syndrome).correction)
+
+
 def test_array_layouts_give_the_same_corrections():
     code = ToricCode(4)
     rng = np.random.default_rng(0)

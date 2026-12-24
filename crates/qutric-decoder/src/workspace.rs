@@ -173,10 +173,19 @@ impl Workspace {
         erasure: Option<&[u8]>,
     ) {
         debug_assert!(self.touched.is_empty() && self.fused.is_empty());
-        for (node, _) in syndrome.iter().enumerate().filter(|&(_, &bit)| bit != 0) {
-            self.defects.push(node as u32);
-            self.charge[node] = true;
-            self.clusters[node].odd = true;
+        // Most checks are 0, so skip them eight at a time. Entries are 0 or 1, so each set bit of a word is
+        // one defect, and the lowest bit belongs to the first byte.
+        for (i, chunk) in syndrome.chunks(8).enumerate() {
+            let mut bytes = [0; 8];
+            bytes[..chunk.len()].copy_from_slice(chunk);
+            let mut word = u64::from_le_bytes(bytes);
+            while word != 0 {
+                let node = 8 * i + word.trailing_zeros() as usize / 8;
+                word &= word - 1;
+                self.defects.push(node as u32);
+                self.charge[node] = true;
+                self.clusters[node].odd = true;
+            }
         }
         if METRICS {
             self.metrics.defects = self.defects.len() as u64;
@@ -202,10 +211,13 @@ impl Workspace {
         &mut self,
         graph: &DecodingGraph,
     ) -> Result<(), DecodeError> {
+        let mut step = 0;
+        if self.touched.is_empty() {
+            step = self.grow_first_round::<METRICS>(graph)?;
+        }
         for i in 0..self.active.len() {
             self.enqueue(self.active[i]);
         }
-        let mut step = 0;
         while let Some(Reverse(entry)) = self.queue.pop() {
             // Merging a waiting cluster into the growing one leaves its entry behind and advances its
             // step. Each step pops one entry and pushes at most one, so the queue never outgrows the
@@ -232,6 +244,47 @@ impl Workspace {
             self.metrics.growth_iterations = u64::from(step);
         }
         Ok(())
+    }
+
+    /// Grows every defect once, all together, and returns the number of steps this stands for.
+    ///
+    /// Without erasures this is exactly how weighted growth begins. A lone defect that has not grown has the
+    /// smallest key there is, one boundary node and step zero, so all defects grow once, in node order,
+    /// before any cluster grows twice. Each adds a half-edge to its own edges, so the order changes nothing
+    /// but the steps recorded in the clusters. (A cluster without a boundary would go sooner, but it has
+    /// used up its component, so the syndrome is unsatisfiable either way.)
+    fn grow_first_round<const METRICS: bool>(
+        &mut self,
+        graph: &DecodingGraph,
+    ) -> Result<u32, DecodeError> {
+        for &defect in &self.defects {
+            let incidences = graph.incidences(defect);
+            if incidences.is_empty() {
+                return Err(DecodeError::Unsatisfiable {
+                    check: defect as usize,
+                });
+            }
+            for incidence in incidences {
+                let support = &mut self.support[incidence.edge as usize];
+                *support += 1;
+                if *support == FULLY_GROWN {
+                    self.fused.push(incidence.edge);
+                } else {
+                    self.touched.push(incidence.edge);
+                }
+            }
+            if METRICS {
+                self.metrics.half_edges_grown += incidences.len() as u64;
+            }
+        }
+        self.merge_fused::<METRICS>(graph);
+        // A cluster's step is that of its last defect to grow, so later defects overwrite earlier ones.
+        for (i, &defect) in self.defects.iter().enumerate() {
+            let root = self.sets.find(defect);
+            self.clusters[root as usize].last_step = i as u32 + 1;
+        }
+        self.retain_odd_roots();
+        Ok(self.defects.len() as u32)
     }
 
     fn enqueue(&mut self, root: u32) {
