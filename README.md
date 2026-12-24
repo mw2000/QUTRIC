@@ -22,15 +22,22 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | Decoder and noise | Threshold | Full range | Published |
 | --- | --- | --- | --- |
 | Weighted growth, perfect measurement | 10.00% | 9.96% to 10.02% | 9.9% |
+| Weighted growth counting edges, perfect measurement | 9.99% | 9.96% to 10.02% | 9.9% |
 | Uniform growth, perfect measurement | 9.73% | 9.70% to 9.77% | 9.2% |
 | Matching, perfect measurement | 10.31% | 10.24% to 10.35% | 10.3% |
-| Weighted growth, L noisy rounds, periodic time | 2.65% | 2.64% to 2.66% | 2.6% |
-| Weighted growth, L noisy rounds, perfect final round | 2.68% | 2.61% to 2.71% | not stated |
+| Weighted growth, L noisy rounds, periodic time | 2.66% | 2.65% to 2.66% | 2.6% |
+| Weighted growth counting edges, L noisy rounds, periodic time | 2.64% | 2.63% to 2.64% | 2.6% |
+| Weighted growth, L noisy rounds, perfect final round | 2.67% | 2.63% to 2.68% | not stated |
+| Weighted growth counting edges, L noisy rounds, perfect final round | 2.65% | 2.61% to 2.67% | not stated |
 | Uniform growth, L noisy rounds, periodic time | 2.51% | 2.51% to 2.52% | 2.4% |
 | Uniform growth, L noisy rounds, perfect final round | 2.53% | 2.48% to 2.55% | not stated |
 | Matching, L noisy rounds, perfect final round | 2.95% | 2.87% to 2.99% | 2.9% |
 
-The full range covers sampling error and the choice of fit. The weighted runs with noisy rounds fit poorly, and their crossings still fall at L = 18, the largest size. Their true thresholds may lie below the ranges shown.
+The full range covers sampling error and the choice of fit. With noisy rounds, the weighted rows use lattices up to L = 26 and the others up to L = 18.
+
+**Treat every threshold with a perfect final round as an upper estimate**, because the curves still cross at lower error rates as the lattices grow. The weighted estimates with periodic time have settled: their crossings barely move beyond L = 14. All weighted fits with noisy rounds are poor over the full range of p, but narrower ranges give the same periodic thresholds.
+
+"Counting edges" measures a cluster's boundary in edges instead of vertices. The paper does not say which it uses. Counting edges fits its points better but [closes only part of the gap](experiments/README.md#counting-boundary-edges-closes-only-part-of-the-weighted-gap). Our default counts vertices, which fails slightly less often.
 
 ![Failure rates of weighted growth in QUTRIC and in the paper](experiments/figures/published-comparison.svg)
 
