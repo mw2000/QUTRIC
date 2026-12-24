@@ -1,0 +1,255 @@
+"""Turn a results.json into summary.md and figures, next to it.
+
+uv run benchmarks/report.py benchmarks/results/<name>
+"""
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+STYLE = {
+    "noop": ("#888888", "x"),
+    "pymatching": ("#1f77b4", "o"),
+    "pymatching-logicals": ("#7fb8e0", "s"),
+}
+
+
+def microseconds(value):
+    return "n/a" if value is None else f"{value / 1000:,.2f}"
+
+
+def per_shot(entry, size=None):
+    batches = entry["timing"]["batches"]
+    return batches[str(size or max(map(int, batches)))]["ns_per_shot"]
+
+
+def spread(axis, name, points, label=None):
+    """Plot the median of each list of repeats, with bars from its minimum to its maximum."""
+    color, marker = STYLE.get(name, (None, "D"))
+    points = sorted(points)
+    middle = np.array([statistics.median(values) for _, values in points])
+    low = middle - np.array([min(values) for _, values in points])
+    high = np.array([max(values) for _, values in points]) - middle
+    axis.errorbar(
+        [x for x, _ in points],
+        middle,
+        yerr=[low, high],
+        color=color,
+        marker=marker,
+        markersize=5,
+        capsize=2,
+        label=label or name,
+    )
+
+
+def finish(axis, title, x, y, log="xy"):
+    axis.set(title=title, xlabel=x, ylabel=y)
+    if "x" in log:
+        axis.set_xscale("log")
+    if "y" in log:
+        axis.set_yscale("log")
+    axis.grid(True, which="both", alpha=0.25)
+    axis.legend(fontsize=8)
+
+
+def save(figure, path):
+    figure.tight_layout()
+    figure.savefig(path, dpi=160)
+    plt.close(figure)
+
+
+def figures(results, focus, names, folder):
+    distance, probability = focus
+    real = [name for name in names if name != "noop"]
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
+    for name in real:
+        mine = [entry for entry in results if entry["decoder"] == name]
+        micro = lambda entry: [value / 1000 for value in per_shot(entry)]  # noqa: E731
+        same_p = [e for e in mine if e["probability"] == probability]
+        same_d = [e for e in mine if e["distance"] == distance]
+        spread(left, name, [(e["distance"], micro(e)) for e in same_p])
+        spread(right, name, [(e["probability"], micro(e)) for e in same_d])
+    finish(left, f"Batch decoding, p = {probability}", "code distance L", "µs per shot")
+    left.set_xticks(sorted({e["distance"] for e in results}), minor=False)
+    left.set_xticklabels(sorted({e["distance"] for e in results}))
+    left.minorticks_off()
+    finish(right, f"Batch decoding, L = {distance}", "physical error rate p", "µs per shot")
+    save(figure, folder / "scaling.png")
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
+    for name in real:
+        entry = next(
+            e for e in results if (e["decoder"], e["distance"], e["probability"]) == (name, *focus)
+        )
+        batches = entry["timing"]["batches"]
+        spread(
+            left,
+            name,
+            [(int(b), [1e9 / v for v in batches[b]["ns_per_shot"]]) for b in batches],
+        )
+        if "scaling" in entry:
+            scaling = entry["scaling"]
+            spread(right, name, [(int(n), scaling[n]["shots_per_second"]) for n in scaling])
+    title = f"L = {distance}, p = {probability}"
+    finish(left, f"Throughput and batch size, {title}", "shots per batch call", "shots per second")
+    finish(right, f"Independent processes, {title}", "processes", "shots per second", log="")
+    right.set_ylim(bottom=0)
+    save(figure, folder / "throughput.png")
+
+    figure, axis = plt.subplots(figsize=(6.5, 4.2))
+    for name in names:
+        times = np.load(folder / f"latency-{name}-L{distance}-p{probability}.npz")["ns"]
+        color, _ = STYLE.get(name, (None, None))
+        for values, line, suffix in (
+            (times.ravel(), "-", "every call"),
+            (times.min(axis=0), ":", "best of passes"),
+        ):
+            values = np.sort(values) / 1000
+            above = 1 - np.arange(len(values)) / len(values)
+            axis.plot(values, above, line, color=color, label=f"{name}, {suffix}")
+    finish(axis, f"Single-call latency, {title}", "µs", "fraction of calls at least this slow")
+    save(figure, folder / "latency.png")
+
+
+def table(header, rows):
+    lines = ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
+    return "\n".join(lines + ["| " + " | ".join(map(str, row)) + " |" for row in rows])
+
+
+def summary(report, focus):
+    config, host, results = report["config"], report["machine"], report["results"]
+    at_focus = [e for e in results if (e["distance"], e["probability"]) == focus]
+    workload = f"L = {focus[0]}, p = {focus[1]}"
+    packages = ", ".join(f"{k} {v}" for k, v in host["packages"].items() if v)
+    missing = sorted(host["counters_unavailable"])
+    parts = [
+        "# Decoder benchmark results",
+        "Generated by `benchmarks/report.py` from `results.json`. "
+        "[benchmarks/README.md](../../README.md) defines every column.",
+        f"Commit `{host['git_commit']}`{' with uncommitted changes' if host['git_dirty'] else ''}, "
+        f"seed {config['defaults']['seed']}. {host['cpu']}, {host['logical_cpus']} logical CPUs on "
+        f"{host['physical_cores']} reported cores, {host['hypervisor'] or 'no'} hypervisor, "
+        f"kernel {host['kernel']}. Python {host['python']}, {host['rustc']}, {packages}.",
+        "This machine cannot count: " + (", ".join(missing).replace("_", " ") or "nothing") + ".",
+        f"## Stages at {workload}\n\nMicroseconds, medians. The first three columns happen once "
+        "per process or decoder; the rest are per shot.",
+        table(
+            [
+                "Decoder",
+                "Import",
+                "Construct",
+                "First decode",
+                "Simulate",
+                "Decode",
+                "Batch overhead",
+                "Extra in a batch call of one",
+                "Extra in a single call",
+            ],
+            [
+                [
+                    e["decoder"],
+                    microseconds(e["timing"]["import_ns"]),
+                    microseconds(statistics.median(e["timing"]["construction_ns"])),
+                    microseconds(statistics.median(e["timing"]["first_decode_ns"])),
+                    microseconds(sum(e["timing"]["simulation_ns_per_shot"].values())),
+                    microseconds(e["stages"]["decoding_ns"]),
+                    microseconds(e["stages"]["batch_per_shot_overhead_ns"]),
+                    microseconds(e["stages"]["batch_call_overhead_ns"]),
+                    microseconds(e["stages"]["single_call_overhead_ns"]),
+                ]
+                for e in at_focus
+            ],
+        ),
+        f"## Memory, allocations and CPU at {workload}",
+        table(
+            [
+                "Decoder",
+                "Library MiB",
+                "Decoder MiB",
+                "Peak MiB",
+                "Allocations per single call",
+                "Allocations per batched shot",
+                "CPU use",
+            ],
+            [
+                [
+                    e["decoder"],
+                    f"{(rss['after_import'] - rss['before_import']) / 1024:.1f}",
+                    f"{(rss['after_decode'] - rss['after_import']) / 1024:.1f}",
+                    f"{rss['peak'] / 1024:.1f}",
+                    f"{e['allocations']['single_calls_per_decode']:.1f}",
+                    f"{max(0, e['allocations']['batch_calls_per_extra_shot']):.1f}",
+                    f"{e['timing']['cpu_utilization']:.0%}",
+                ]
+                for e in at_focus
+                for rss in [e["timing"]["rss_kib"]]
+            ],
+        ),
+        "## Every workload\n\nLatency is per single call, in microseconds. "
+        "A percentile is n/a when too few samples lie beyond it.",
+        table(
+            [
+                "L",
+                "p",
+                "Decoder",
+                "Shots",
+                "Batched shots/s",
+                "Syndrome Mbit/s",
+                "Mean",
+                "P50",
+                "P95",
+                "P99",
+                "P99.9",
+                "Logical failures",
+                "Wrong syndromes",
+            ],
+            [
+                [
+                    e["distance"],
+                    e["probability"],
+                    e["decoder"],
+                    f"{e['timing']['shots']:,}",
+                    f"{e['stages']['shots_per_second']:,.0f}",
+                    f"{e['stages']['syndrome_bits_per_second'] / 1e6:,.1f}",
+                    *(
+                        microseconds(e["timing"]["latency_ns"][key])
+                        for key in ("mean", "p50", "p95", "p99", "p99.9")
+                    ),
+                    e["timing"]["outcomes"]["logical_failures"],
+                    "n/a"
+                    if e["timing"]["outcomes"]["syndrome_mismatches"] is None
+                    else e["timing"]["outcomes"]["syndrome_mismatches"],
+                ]
+                for e in sorted(results, key=lambda e: (e["distance"], e["probability"]))
+                if e["timing"]["outcomes"]
+            ],
+        ),
+        "![Decoding time by distance and error rate](scaling.png)",
+        "![Throughput by batch size and process count](throughput.png)",
+        "![Single-call latency distribution](latency.png)",
+    ]
+    return "\n\n".join(parts) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path)
+    folder = parser.parse_args().folder
+    report = json.loads((folder / "results.json").read_text())
+    results = report["results"]
+    focus = next((e["distance"], e["probability"]) for e in results if "scaling" in e)
+    names = list(dict.fromkeys(e["decoder"] for e in results))
+    figures(results, focus, names, folder)
+    (folder / "summary.md").write_text(summary(report, focus))
+
+
+if __name__ == "__main__":
+    main()

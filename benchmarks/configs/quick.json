@@ -1,0 +1,14 @@
+{
+  "defaults": {
+    "seed": 20261224,
+    "shots": 2000,
+    "repeats": 3,
+    "seconds": 2,
+    "scaling_seconds": 0.5,
+    "batch_sizes": [1, 32, 1024]
+  },
+  "workloads": [
+    {"distance": 5, "probability": 0.05},
+    {"distance": 9, "probability": 0.05, "scaling": true}
+  ]
+}
