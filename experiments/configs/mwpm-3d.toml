@@ -1,0 +1,8 @@
+# Pipeline check: MWPM with L noisy measurement rounds. Published threshold: 2.9%.
+name = "mwpm-3d"
+noise = "phenomenological"
+decoders = ["pymatching"]
+distances = [6, 10, 14, 18]
+probabilities = [0.027, 0.0275, 0.028, 0.0285, 0.029, 0.0295, 0.030, 0.0305, 0.031]
+shots = 100_000
+seed = 20261224

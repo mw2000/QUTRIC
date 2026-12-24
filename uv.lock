@@ -164,6 +164,18 @@ wheels = [
 ]
 
 [[package]]
+name = "fusion-blossom"
+version = "0.2.13"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/77/99ca9616bcc1f2a75990ce31f5ba9b028cc292b3dfb291cc8d104ff94907/fusion_blossom-0.2.13.tar.gz", hash = "sha256:8bd9464071ee3ba24e354185b0d8607fbfe86c11a0c5c6a576100631b3328014", size = 1753490, upload-time = "2025-02-03T04:10:34.902Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/95/d04db5617cef63f51002fff57c5e8b706465394b8b7305a8fde821257b21/fusion_blossom-0.2.13-cp37-abi3-macosx_10_12_universal2.whl", hash = "sha256:4d09c218b55b0ff96a52b66b8efe3fbc8e798c6bec361da84539a3efbd10545e", size = 2432797, upload-time = "2025-02-03T04:10:14.154Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/df/cad3103554ed2aeea6f3d76707078dc398224d9c3b9ba4d559ba51945cce/fusion_blossom-0.2.13-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4e326ba1a45c4db156390f4a87814473a95e0277a95540ae257b3d6f94de2216", size = 11330211, upload-time = "2025-02-03T04:10:21.207Z" },
+    { url = "https://files.pythonhosted.org/packages/57/03/ec9366a08f7e0e355540a3c30a5edd900c56e6c1002c6cca1e7c9dc3383f/fusion_blossom-0.2.13-cp37-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:7b74839854efecdd72bad443a0f87b3abdc3e1b8f594aee6715d0f01299a075a", size = 10546142, upload-time = "2025-02-03T04:10:29.079Z" },
+    { url = "https://files.pythonhosted.org/packages/79/a6/16d333beff2b00f53eb302aaf6e51799f072cfc665d0f0a1a0324c8e3093/fusion_blossom-0.2.13-cp37-abi3-win_amd64.whl", hash = "sha256:15fba08e8a3eb7884581b1f08ba8a603516dce95f9057ddca4c112ed719c2882", size = 1041705, upload-time = "2025-02-03T04:10:32.274Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -601,9 +613,12 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "fusion-blossom" },
+    { name = "matplotlib" },
     { name = "pymatching" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "scipy" },
 ]
 
 [package.metadata]
@@ -614,9 +629,12 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "fusion-blossom", specifier = ">=0.2.13" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pymatching", specifier = ">=2.4" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "ruff", specifier = ">=0.17" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [[package]]
