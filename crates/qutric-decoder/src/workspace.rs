@@ -284,10 +284,7 @@ impl Workspace {
                 continue;
             }
             debug_assert!(cluster.odd);
-            debug_assert_eq!(
-                self.boundary_size::<EDGES>(graph, root),
-                entry.boundary_size
-            );
+            debug_assert_eq!(self.boundary_size::<EDGES>(graph, root), entry.boundary_size);
             debug_assert_eq!(cluster.min_node, entry.min_node);
 
             step += 1;
@@ -324,9 +321,7 @@ impl Workspace {
         for &defect in &self.defects {
             let incidences = graph.incidences(defect);
             if incidences.is_empty() {
-                return Err(DecodeError::Unsatisfiable {
-                    check: defect as usize,
-                });
+                return Err(DecodeError::Unsatisfiable { check: defect as usize });
             }
             for incidence in incidences {
                 let support = &mut self.support[incidence.edge as usize];
@@ -422,9 +417,7 @@ impl Workspace {
         let cluster = self.clusters[root as usize];
         debug_assert!(cluster.odd);
         if cluster.boundary_len == 0 || graph.degree(cluster.min_node) == 0 {
-            return Err(DecodeError::Unsatisfiable {
-                check: cluster.min_node as usize,
-            });
+            return Err(DecodeError::Unsatisfiable { check: cluster.min_node as usize });
         }
         let mut previous = NONE;
         let mut node = cluster.head;
@@ -456,10 +449,7 @@ impl Workspace {
         }
         // This also bounds the decode: a boundary node always has an edge to grow, so every growth step adds
         // a half-edge, and a graph has at most two per edge.
-        assert_eq!(
-            boundary_len, cluster.boundary_len,
-            "the stored boundary length is stale"
-        );
+        assert_eq!(boundary_len, cluster.boundary_len, "the stored boundary length is stale");
         Ok(())
     }
 
@@ -563,11 +553,7 @@ impl Workspace {
             }
             self.visited[start as usize] = true;
             let mut cursor = self.forest.len();
-            self.forest.push(TreeEntry {
-                node: start,
-                parent: NONE,
-                edge: NONE,
-            });
+            self.forest.push(TreeEntry { node: start, parent: NONE, edge: NONE });
             while cursor < self.forest.len() {
                 let node = self.forest[cursor].node;
                 cursor += 1;
@@ -594,10 +580,7 @@ impl Workspace {
             if entry.edge == NONE {
                 // Every defect has now moved to a root and cancelled there, so the correction reproduces
                 // the syndrome.
-                assert!(
-                    !charged,
-                    "peeling an even cluster left a defect at its root"
-                );
+                assert!(!charged, "peeling an even cluster left a defect at its root");
                 continue;
             }
             if charged {
@@ -646,9 +629,5 @@ impl Workspace {
 /// The root of a node's cluster. Crossing masks are only maintained, and only allowed for, with `FLIPS`.
 #[inline]
 fn find<const FLIPS: bool>(sets: &mut DisjointSet, node: u32) -> u32 {
-    if FLIPS {
-        sets.find_crossing(node).0
-    } else {
-        sets.find(node)
-    }
+    if FLIPS { sets.find_crossing(node).0 } else { sets.find(node) }
 }

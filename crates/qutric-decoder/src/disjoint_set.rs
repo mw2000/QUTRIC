@@ -22,10 +22,7 @@ impl DisjointSet {
     pub fn new(len: usize) -> Self {
         assert!(len <= Self::MAX_LEN, "set elements are 24-bit IDs");
         let len = len as u32;
-        Self {
-            parent: (0..len).collect(),
-            size: vec![1; len as usize],
-        }
+        Self { parent: (0..len).collect(), size: vec![1; len as usize] }
     }
 
     /// The representative of the set that holds `element`.
@@ -72,11 +69,8 @@ impl DisjointSet {
     #[inline]
     pub fn union_roots(&mut self, a: u32, b: u32) -> (u32, u32) {
         debug_assert!(a != b && self.is_root(a) && self.is_root(b));
-        let (root, absorbed) = if self.size[a as usize] >= self.size[b as usize] {
-            (a, b)
-        } else {
-            (b, a)
-        };
+        let (root, absorbed) =
+            if self.size[a as usize] >= self.size[b as usize] { (a, b) } else { (b, a) };
         self.parent[absorbed as usize] = root;
         self.size[root as usize] += self.size[absorbed as usize];
         (root, absorbed)

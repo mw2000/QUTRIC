@@ -65,8 +65,7 @@ impl UnionFindDecoder {
         correction: &mut [u8],
     ) -> Result<(), DecodeError> {
         self.check(syndrome, erasure, correction)?;
-        self.decode_checked::<false>(workspace, syndrome, erasure, correction)
-            .map(|_| ())
+        self.decode_checked::<false>(workspace, syndrome, erasure, correction).map(|_| ())
     }
 
     /// Like [`decode`](Self::decode), and also counts and times the work.
@@ -138,11 +137,7 @@ impl UnionFindDecoder {
         correction: &[u8],
     ) -> Result<(), DecodeError> {
         let edges = self.graph.edge_count();
-        check_inputs(
-            (syndrome, self.graph.node_count()),
-            (erasure, edges),
-            (correction, edges),
-        )
+        check_inputs((syndrome, self.graph.node_count()), (erasure, edges), (correction, edges))
     }
 }
 
@@ -197,11 +192,7 @@ fn check_length(input: Input, array: &[u8], expected: usize) -> Result<(), Decod
     if array.len() == expected {
         Ok(())
     } else {
-        Err(DecodeError::Length {
-            input,
-            expected,
-            actual: array.len(),
-        })
+        Err(DecodeError::Length { input, expected, actual: array.len() })
     }
 }
 
@@ -210,13 +201,6 @@ fn check_binary(input: Input, array: &[u8]) -> Result<(), DecodeError> {
     if array.iter().fold(0, |bits, &value| bits | value) <= 1 {
         return Ok(());
     }
-    let index = array
-        .iter()
-        .position(|&value| value > 1)
-        .expect("some entry exceeds 1");
-    Err(DecodeError::NotBinary {
-        input,
-        index,
-        value: array[index],
-    })
+    let index = array.iter().position(|&value| value > 1).expect("some entry exceeds 1");
+    Err(DecodeError::NotBinary { input, index, value: array[index] })
 }

@@ -17,9 +17,7 @@ impl ToricLattice {
     /// Creates the lattice for code distance L.
     pub fn new(distance: usize) -> Result<Self, LatticeError> {
         if (Self::MIN_DISTANCE..=Self::MAX_DISTANCE).contains(&distance) {
-            Ok(Self {
-                distance: distance as u32,
-            })
+            Ok(Self { distance: distance as u32 })
         } else {
             Err(LatticeError { distance })
         }

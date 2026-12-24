@@ -59,8 +59,7 @@ impl ToricDecoder {
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<(), DecodeError> {
-        self.decode_sectors::<false>(workspace, syndrome, erasure, correction)
-            .map(|_| ())
+        self.decode_sectors::<false>(workspace, syndrome, erasure, correction).map(|_| ())
     }
 
     /// Like [`decode`](Self::decode), and also counts and times the work of both sectors.
@@ -107,18 +106,16 @@ impl ToricDecoder {
         let checks = self.lattice.checks_per_sector();
         let (stars, plaquettes) = syndrome.split_at(checks);
         let (x_correction, z_correction) = correction.split_at_mut(self.lattice.qubit_count());
-        let z = self
-            .primal
-            .decode_checked::<METRICS>(workspace, stars, erasure, z_correction)?;
+        let z = self.primal.decode_checked::<METRICS>(workspace, stars, erasure, z_correction)?;
         let x = self
             .dual
             .decode_checked::<METRICS>(workspace, plaquettes, erasure, x_correction)
             .map_err(|error| match error {
-                DecodeError::Unsatisfiable { check } => DecodeError::Unsatisfiable {
-                    check: check + checks,
-                },
-                other => other,
-            })?;
+            DecodeError::Unsatisfiable { check } => {
+                DecodeError::Unsatisfiable { check: check + checks }
+            }
+            other => other,
+        })?;
         Ok(z.merge(&x))
     }
 }

@@ -39,11 +39,8 @@ struct Session {
 
 impl Session {
     fn toric(decoder: ToricDecoder) -> Self {
-        let lens = [
-            decoder.syndrome_len(),
-            decoder.lattice().qubit_count(),
-            decoder.correction_len(),
-        ];
+        let lens =
+            [decoder.syndrome_len(), decoder.lattice().qubit_count(), decoder.correction_len()];
         Self::new(decoder.workspace(), Kind::Toric(decoder), lens)
     }
 
@@ -55,11 +52,7 @@ impl Session {
 
     fn logical(decoder: LogicalDecoder) -> Self {
         let graph = decoder.graph();
-        let lens = [
-            graph.node_count(),
-            graph.edge_count(),
-            decoder.logical_count(),
-        ];
+        let lens = [graph.node_count(), graph.edge_count(), decoder.logical_count()];
         Self::new(decoder.workspace(), Kind::Logical(decoder), lens)
     }
 
@@ -70,21 +63,12 @@ impl Session {
     ) -> Self {
         let workspace_bytes = workspace.heap_bytes();
         let workspace = Mutex::new(workspace);
-        Self {
-            kind,
-            workspace,
-            workspace_bytes,
-            syndrome_len,
-            erasure_len,
-            correction_len,
-        }
+        Self { kind, workspace, workspace_bytes, syndrome_len, erasure_len, correction_len }
     }
 
     /// Waits for the workspace without blocking the interpreter.
     fn lock(&self, py: Python<'_>) -> MutexGuard<'_, Workspace> {
-        self.workspace
-            .lock_py_attached(py)
-            .expect("an earlier decode panicked")
+        self.workspace.lock_py_attached(py).expect("an earlier decode panicked")
     }
 
     fn inputs<'py>(
@@ -106,10 +90,8 @@ impl Session {
     ) -> PyResult<Bound<'py, PyArray1<u8>>> {
         let py = syndrome.py();
         let (syndrome, erasure) = self.inputs(syndrome, erasure)?;
-        let (syndrome, erasure) = (
-            syndrome.as_row_major(),
-            erasure.as_ref().map(Bits::as_row_major),
-        );
+        let (syndrome, erasure) =
+            (syndrome.as_row_major(), erasure.as_ref().map(Bits::as_row_major));
         let correction = PyArray1::zeros(py, self.correction_len, false);
         dispatch!(self, decoder => decoder.decode(
             &mut self.lock(py),
@@ -128,10 +110,8 @@ impl Session {
     ) -> PyResult<(Bound<'py, PyArray1<u8>>, Bound<'py, PyDict>)> {
         let py = syndrome.py();
         let (syndrome, erasure) = self.inputs(syndrome, erasure)?;
-        let (syndrome, erasure) = (
-            syndrome.as_row_major(),
-            erasure.as_ref().map(Bits::as_row_major),
-        );
+        let (syndrome, erasure) =
+            (syndrome.as_row_major(), erasure.as_ref().map(Bits::as_row_major));
         let correction = PyArray1::zeros(py, self.correction_len, false);
         let metrics = dispatch!(self, decoder => decoder.decode_with_metrics(
             &mut self.lock(py),
@@ -154,10 +134,8 @@ impl Session {
         let erasures = erasures
             .map(|erasures| Bits::extract("erasures", erasures, &[shots, self.erasure_len]))
             .transpose()?;
-        let (syndromes, erasures) = (
-            syndromes.as_row_major(),
-            erasures.as_ref().map(Bits::as_row_major),
-        );
+        let (syndromes, erasures) =
+            (syndromes.as_row_major(), erasures.as_ref().map(Bits::as_row_major));
         let corrections = PyArray2::zeros(py, [shots, self.correction_len], false);
         {
             let mut output = corrections.readwrite();
@@ -247,9 +225,7 @@ impl GraphUnionFindDecoder {
         let node_count = extract_count("node_count", node_count)?;
         let growth = parse_growth(growth)?;
         let graph = DecodingGraph::new(node_count, extract_edges(edges)?).map_err(value_error)?;
-        Ok(Self {
-            session: Session::graph(qutric_decoder::UnionFindDecoder::new(graph, growth)),
-        })
+        Ok(Self { session: Session::graph(qutric_decoder::UnionFindDecoder::new(graph, growth)) })
     }
 
     #[getter]
@@ -317,9 +293,7 @@ impl LogicalUnionFindDecoder {
         let logicals = Bits::extract("logicals", logicals, &[count, graph.edge_count()])?;
         let decoder = LogicalDecoder::new(graph, growth, count, &logicals.as_row_major())
             .map_err(value_error)?;
-        Ok(Self {
-            session: Session::logical(decoder),
-        })
+        Ok(Self { session: Session::logical(decoder) })
     }
 
     #[getter]

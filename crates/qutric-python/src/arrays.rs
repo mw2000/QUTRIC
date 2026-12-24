@@ -103,10 +103,7 @@ fn as_array<'a, 'py>(
     value: &'a Bound<'py, PyAny>,
 ) -> PyResult<&'a Bound<'py, PyUntypedArray>> {
     value.cast::<PyUntypedArray>().map_err(|_| {
-        PyTypeError::new_err(format!(
-            "{name} must be a NumPy array, got {}",
-            value.get_type()
-        ))
+        PyTypeError::new_err(format!("{name} must be a NumPy array, got {}", value.get_type()))
     })
 }
 
@@ -115,8 +112,5 @@ fn has_dtype<T: Element>(array: &Bound<'_, PyUntypedArray>) -> bool {
 }
 
 fn dtype_error(name: &str, expected: &str, array: &Bound<'_, PyUntypedArray>) -> PyErr {
-    PyTypeError::new_err(format!(
-        "{name} must have dtype {expected}, got {}",
-        array.dtype()
-    ))
+    PyTypeError::new_err(format!("{name} must have dtype {expected}, got {}", array.dtype()))
 }

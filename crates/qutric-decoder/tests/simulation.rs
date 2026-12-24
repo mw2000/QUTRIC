@@ -26,9 +26,7 @@ impl Rng {
 
     fn bits(&mut self, len: usize, probability: f64) -> Vec<u8> {
         let threshold = (probability * u64::MAX as f64) as u64;
-        (0..len)
-            .map(|_| u8::from(self.next() < threshold))
-            .collect()
+        (0..len).map(|_| u8::from(self.next() < threshold)).collect()
     }
 }
 
@@ -73,24 +71,12 @@ fn corrections_reproduce_the_syndrome_on_random_graphs() {
             let metrics = decoder
                 .decode_with_metrics(&mut reused, &observed, Some(&erasure), &mut correction)
                 .unwrap_or_else(|error| panic!("{growth:?} seed {seed}: {error}"));
-            assert_eq!(
-                syndrome(graph, &correction),
-                observed,
-                "{growth:?} seed {seed}"
-            );
-            assert_eq!(
-                metrics.defects,
-                observed.iter().map(|&bit| u64::from(bit)).sum::<u64>()
-            );
+            assert_eq!(syndrome(graph, &correction), observed, "{growth:?} seed {seed}");
+            assert_eq!(metrics.defects, observed.iter().map(|&bit| u64::from(bit)).sum::<u64>());
 
             let mut fresh = vec![0; graph.edge_count()];
             decoder
-                .decode(
-                    &mut decoder.workspace(),
-                    &observed,
-                    Some(&erasure),
-                    &mut fresh,
-                )
+                .decode(&mut decoder.workspace(), &observed, Some(&erasure), &mut fresh)
                 .unwrap();
             assert_eq!(fresh, correction, "workspace reuse, {growth:?} seed {seed}");
         }
@@ -127,11 +113,7 @@ fn unsatisfiable_syndromes_are_reported_and_leave_the_workspace_clean() {
             match decoder.decode(&mut reused, &observed, None, &mut correction) {
                 Ok(()) => {
                     assert!(!odd.contains(&true), "{growth:?} seed {seed}");
-                    assert_eq!(
-                        syndrome(graph, &correction),
-                        observed,
-                        "{growth:?} seed {seed}"
-                    );
+                    assert_eq!(syndrome(graph, &correction), observed, "{growth:?} seed {seed}");
                 }
                 Err(DecodeError::Unsatisfiable { check }) => {
                     assert!(odd[check], "{growth:?} seed {seed}: check {check}");
@@ -141,10 +123,7 @@ fn unsatisfiable_syndromes_are_reported_and_leave_the_workspace_clean() {
                 Err(error) => panic!("{growth:?} seed {seed}: {error}"),
             }
         }
-        assert!(
-            (5_000..19_000).contains(&failures),
-            "both outcomes must be common: {failures}"
-        );
+        assert!((5_000..19_000).contains(&failures), "both outcomes must be common: {failures}");
     }
 }
 
@@ -173,10 +152,7 @@ fn every_error_below_half_the_distance_is_corrected() {
     for growth in GROWTHS {
         for l in [2, 3, 4, 5] {
             let lattice = ToricLattice::new(l).unwrap();
-            for (graph, dual) in [
-                (lattice.primal_graph(), false),
-                (lattice.dual_graph(), true),
-            ] {
+            for (graph, dual) in [(lattice.primal_graph(), false), (lattice.dual_graph(), true)] {
                 let decoder = UnionFindDecoder::new(graph, growth);
                 let mut workspace = decoder.workspace();
                 let qubits = lattice.qubit_count();
@@ -191,9 +167,7 @@ fn every_error_below_half_the_distance_is_corrected() {
                     let residual: Vec<u8> =
                         error.iter().zip(&correction).map(|(e, c)| e ^ c).collect();
                     assert!(
-                        syndrome(decoder.graph(), &residual)
-                            .iter()
-                            .all(|&bit| bit == 0)
+                        syndrome(decoder.graph(), &residual).iter().all(|&bit| bit == 0)
                             && !is_logical(l, &residual, dual),
                         "{growth:?} L={l} dual={dual} error={error:?} erasure={erasure:?}"
                     );
@@ -233,28 +207,17 @@ fn toric_batches_match_single_shots_and_each_sector() {
             let mut workspace = decoder.workspace();
             let mut corrections = vec![1; shots * decoder.correction_len()];
             decoder
-                .decode_batch(
-                    &mut workspace,
-                    shots,
-                    &syndromes,
-                    Some(&erasures),
-                    &mut corrections,
-                )
+                .decode_batch(&mut workspace, shots, &syndromes, Some(&erasures), &mut corrections)
                 .unwrap();
             for shot in 0..shots {
                 let observed = &syndromes[shot * 2 * l * l..][..2 * l * l];
                 let row = &corrections[shot * 2 * qubits..][..2 * qubits];
                 let (x, z) = row.split_at(qubits);
-                assert_eq!(
-                    [syndrome(&primal, z), syndrome(&dual, x)].concat(),
-                    observed
-                );
+                assert_eq!([syndrome(&primal, z), syndrome(&dual, x)].concat(), observed);
 
                 let mut single = vec![0; 2 * qubits];
                 let erasure = &erasures[shot * qubits..][..qubits];
-                decoder
-                    .decode(&mut workspace, observed, Some(erasure), &mut single)
-                    .unwrap();
+                decoder.decode(&mut workspace, observed, Some(erasure), &mut single).unwrap();
                 assert_eq!(single, row, "L={l} {growth:?} shot {shot}");
             }
         }
@@ -269,43 +232,24 @@ fn malformed_toric_inputs_are_rejected_by_position() {
     let mut decode = |syndrome: &[u8], erasure: Option<&[u8]>| {
         decoder.decode(&mut workspace, syndrome, erasure, &mut correction)
     };
-    let length = |input, expected, actual| {
-        Err(DecodeError::Length {
-            input,
-            expected,
-            actual,
-        })
-    };
+    let length = |input, expected, actual| Err(DecodeError::Length { input, expected, actual });
     assert_eq!(decode(&[0; 17], None), length(Input::Syndrome, 18, 17));
-    assert_eq!(
-        decode(&[0; 18], Some(&[0; 36])),
-        length(Input::Erasure, 18, 36)
-    );
+    assert_eq!(decode(&[0; 18], Some(&[0; 36])), length(Input::Erasure, 18, 36));
 
     // Index 13 is in the plaquette half.
     let mut syndrome = [0; 18];
     syndrome[13] = 2;
-    let not_binary = DecodeError::NotBinary {
-        input: Input::Syndrome,
-        index: 13,
-        value: 2,
-    };
+    let not_binary = DecodeError::NotBinary { input: Input::Syndrome, index: 13, value: 2 };
     assert_eq!(decode(&syndrome, None), Err(not_binary));
     // One plaquette defect cannot exist on a torus. Its component's lowest check is plaquette 0.
     syndrome[13] = 1;
-    assert_eq!(
-        decode(&syndrome, None),
-        Err(DecodeError::Unsatisfiable { check: 9 })
-    );
+    assert_eq!(decode(&syndrome, None), Err(DecodeError::Unsatisfiable { check: 9 }));
 
     let mut corrections = vec![0; 72];
     let batch = [[0; 18], syndrome].concat();
     assert_eq!(
         decoder.decode_batch(&mut workspace, 2, &batch, None, &mut corrections),
-        Err(BatchError::Shot {
-            shot: 1,
-            source: DecodeError::Unsatisfiable { check: 9 }
-        })
+        Err(BatchError::Shot { shot: 1, source: DecodeError::Unsatisfiable { check: 9 } })
     );
     assert_eq!(
         decoder.decode_batch(&mut workspace, 2, &batch[1..], None, &mut corrections),

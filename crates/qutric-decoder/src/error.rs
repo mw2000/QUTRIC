@@ -53,22 +53,11 @@ pub enum DecodeError {
 impl fmt::Display for DecodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Length {
-                input,
-                expected,
-                actual,
-            } => {
+            Self::Length { input, expected, actual } => {
                 write!(f, "{input} must have {expected} entries, got {actual}")
             }
-            Self::NotBinary {
-                input,
-                index,
-                value,
-            } => {
-                write!(
-                    f,
-                    "{input} entries must be 0 or 1, got {value} at index {index}"
-                )
+            Self::NotBinary { input, index, value } => {
+                write!(f, "{input} entries must be 0 or 1, got {value} at index {index}")
             }
             Self::Unsatisfiable { check } => write!(
                 f,

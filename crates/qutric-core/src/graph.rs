@@ -34,9 +34,7 @@ impl DecodingGraph {
             return Err(GraphError::TooManyNodes { node_count });
         }
         if endpoints.len() > Self::MAX_EDGES {
-            return Err(GraphError::TooManyEdges {
-                edge_count: endpoints.len(),
-            });
+            return Err(GraphError::TooManyEdges { edge_count: endpoints.len() });
         }
 
         // `offsets[v + 1]` first counts the degree of `v`; the prefix sum then turns counts into offsets.
@@ -44,11 +42,7 @@ impl DecodingGraph {
         for (edge, &[a, b]) in endpoints.iter().enumerate() {
             for node in [a, b] {
                 if node as usize >= node_count {
-                    return Err(GraphError::NodeOutOfRange {
-                        edge,
-                        node,
-                        node_count,
-                    });
+                    return Err(GraphError::NodeOutOfRange { edge, node, node_count });
                 }
             }
             if a == b {
@@ -63,28 +57,15 @@ impl DecodingGraph {
 
         // Filling in edge order leaves each node's incidences sorted by edge ID.
         let mut cursor = offsets.clone();
-        let mut incidences = vec![
-            Incidence {
-                edge: 0,
-                neighbor: 0
-            };
-            2 * endpoints.len()
-        ];
+        let mut incidences = vec![Incidence { edge: 0, neighbor: 0 }; 2 * endpoints.len()];
         for (edge, &[a, b]) in endpoints.iter().enumerate() {
             for (node, neighbor) in [(a, b), (b, a)] {
                 let slot = &mut cursor[node as usize];
-                incidences[*slot as usize] = Incidence {
-                    edge: edge as u32,
-                    neighbor,
-                };
+                incidences[*slot as usize] = Incidence { edge: edge as u32, neighbor };
                 *slot += 1;
             }
         }
-        Ok(Self {
-            endpoints,
-            offsets,
-            incidences,
-        })
+        Ok(Self { endpoints, offsets, incidences })
     }
 
     /// Number of nodes.
@@ -152,28 +133,13 @@ impl fmt::Display for GraphError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::TooManyNodes { node_count } => {
-                write!(
-                    f,
-                    "graph has {node_count} nodes; the limit is {}",
-                    DecodingGraph::MAX_NODES
-                )
+                write!(f, "graph has {node_count} nodes; the limit is {}", DecodingGraph::MAX_NODES)
             }
             Self::TooManyEdges { edge_count } => {
-                write!(
-                    f,
-                    "graph has {edge_count} edges; the limit is {}",
-                    DecodingGraph::MAX_EDGES
-                )
+                write!(f, "graph has {edge_count} edges; the limit is {}", DecodingGraph::MAX_EDGES)
             }
-            Self::NodeOutOfRange {
-                edge,
-                node,
-                node_count,
-            } => {
-                write!(
-                    f,
-                    "edge {edge} joins node {node}, but the graph has {node_count} nodes"
-                )
+            Self::NodeOutOfRange { edge, node, node_count } => {
+                write!(f, "edge {edge} joins node {node}, but the graph has {node_count} nodes")
             }
             Self::SelfLoop { edge, node } => write!(f, "edge {edge} joins node {node} to itself"),
         }

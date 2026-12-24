@@ -50,11 +50,7 @@ impl LogicalDecoder {
             }
             crossings[index % edges] |= value << (index / edges);
         }
-        Ok(Self {
-            decoder: UnionFindDecoder::new(graph, growth),
-            logical_count,
-            crossings,
-        })
+        Ok(Self { decoder: UnionFindDecoder::new(graph, growth), logical_count, crossings })
     }
 
     /// The decoding graph.
@@ -84,8 +80,7 @@ impl LogicalDecoder {
         erasure: Option<&[u8]>,
         flips: &mut [u8],
     ) -> Result<(), DecodeError> {
-        self.decode_flips::<false>(workspace, syndrome, erasure, flips)
-            .map(|_| ())
+        self.decode_flips::<false>(workspace, syndrome, erasure, flips).map(|_| ())
     }
 
     /// Like [`decode`](Self::decode), and also counts and times the work. `peeled_edges` is zero unless a

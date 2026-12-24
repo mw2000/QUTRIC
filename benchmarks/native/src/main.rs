@@ -15,15 +15,7 @@ use qutric_decoder::{BatchError, DecodeError, Growth, ToricDecoder, UnionFindDec
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = env::args().skip(1).collect();
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let [
-        mode,
-        growth,
-        repeats,
-        syndromes,
-        corrections,
-        ref problem @ ..,
-    ] = arguments[..]
-    else {
+    let [mode, growth, repeats, syndromes, corrections, ref problem @ ..] = arguments[..] else {
         return Err("see the usage at the top of main.rs".into());
     };
     let growth = match growth {
@@ -46,13 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let workspace = decoder.workspace();
             let construction = start.elapsed().as_nanos();
             measure(
-                Run {
-                    profiling,
-                    repeats,
-                    syndromes,
-                    construction,
-                    workspace,
-                },
+                Run { profiling, repeats, syndromes, construction, workspace },
                 [decoder.syndrome_len(), decoder.correction_len()],
                 |workspace, syndrome, correction| {
                     decoder.decode(workspace, syndrome, None, correction)
@@ -77,13 +63,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let workspace = decoder.workspace();
             let construction = start.elapsed().as_nanos();
             measure(
-                Run {
-                    profiling,
-                    repeats,
-                    syndromes,
-                    construction,
-                    workspace,
-                },
+                Run { profiling, repeats, syndromes, construction, workspace },
                 [decoder.graph().node_count(), decoder.graph().edge_count()],
                 |workspace, syndrome, correction| {
                     decoder.decode(workspace, syndrome, None, correction)
@@ -114,13 +94,7 @@ fn measure(
     decode: impl Fn(&mut Workspace, &[u8], &mut [u8]) -> Result<(), DecodeError>,
     decode_batch: impl Fn(&mut Workspace, usize, &[u8], &mut [u8]) -> Result<(), BatchError>,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
-    let Run {
-        profiling,
-        repeats,
-        syndromes,
-        construction,
-        mut workspace,
-    } = run;
+    let Run { profiling, repeats, syndromes, construction, mut workspace } = run;
     let shots = syndromes.len() / syndrome_len;
     let zeros = vec![0; syndromes.len()];
     let mut corrections = vec![0; shots * correction_len];

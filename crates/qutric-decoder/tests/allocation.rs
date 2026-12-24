@@ -65,24 +65,11 @@ fn decoding_does_not_allocate() {
                 .decode_with_metrics(&mut workspace, &syndrome, Some(&erasure), &mut correction)
                 .unwrap();
             logical_decoder
-                .decode(
-                    &mut workspace,
-                    &syndrome[..checks],
-                    Some(&erasure),
-                    &mut flips,
-                )
+                .decode(&mut workspace, &syndrome[..checks], Some(&erasure), &mut flips)
                 .unwrap();
         }
-        assert_eq!(
-            ALLOCATIONS.load(Ordering::Relaxed) - before,
-            0,
-            "{growth:?}"
-        );
+        assert_eq!(ALLOCATIONS.load(Ordering::Relaxed) - before, 0, "{growth:?}");
         assert_eq!(workspace.heap_bytes(), bytes, "{growth:?}");
     }
-    assert_ne!(
-        ALLOCATIONS.load(Ordering::Relaxed),
-        0,
-        "the counter must be installed"
-    );
+    assert_ne!(ALLOCATIONS.load(Ordering::Relaxed), 0, "the counter must be installed");
 }
