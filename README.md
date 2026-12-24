@@ -9,7 +9,7 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | Toric lattice, stabilizers, logical operators, space-time graph | Done, checked over GF(2) |
 | Stim circuits for code-capacity, phenomenological and circuit-level noise | Done, every single fault checked against the lattice in the first two |
 | [Python reference decoder](docs/reference-decoder.md), with uniform and weighted growth | Done, checked by the [simulator](simulations/), [fuzzer](fuzz/) and [end-to-end tests](tests/e2e/) |
-| [Rust decoder](crates/qutric-decoder/README.md) and Python bindings | Done, returns the same bits as the reference decoder in seeded [comparisons](tests/test_rust_decoder.py) |
+| [Rust decoder](crates/qutric-decoder/README.md) and Python bindings | Done, checked by the same suite. Its corrections match the reference decoder's bit for bit |
 | Threshold study against minimum-weight perfect matching | In progress. No threshold is claimed yet |
 | Benchmarks | Suite in [benchmarks/](benchmarks/README.md). No union-find result yet |
 
@@ -62,6 +62,15 @@ matching = pymatching.Matching.from_detector_error_model(model)
 predicted = matching.decode_batch(samples.syndromes.reshape(2000, -1))
 failures = (predicted != samples.logical_flips).any(axis=1).sum()
 print(f"{failures} logical failures in 2000 shots")
+```
+
+## Check the decoders
+
+The simulator and the fuzzer decode random cases with both decoders. They require identical corrections that explain the syndrome. Cases include erasures and repeated noisy measurement.
+
+```sh
+uv run python -m simulations --target rust-vs-reference --seed 100000 --seconds 240
+uv run python -m fuzz --target rust-vs-reference --seed 100000 --seconds 240
 ```
 
 ## Documentation
