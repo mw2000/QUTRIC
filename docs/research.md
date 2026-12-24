@@ -138,7 +138,7 @@ QUTRIC's [benchmark suite](../benchmarks/README.md) already follows these rules.
 
 ## Shortlist for one new optimization
 
-**Idea 1, the exact first round, is built and makes the Rust decoder 1.2x to 1.6x faster on most workloads.** Ideas 2 to 5 are not implemented, and their speedups are hypotheses.
+**Ideas 1 and 3 are built.** The exact first round makes the Rust decoder 1.2x to 1.6x faster on most workloads. The logical-only decoder is another 1.2x to 1.9x faster when only logical flips are needed. Ideas 2, 4 and 5 are not implemented, and their speedups are hypotheses.
 
 ### Most growth happens in the first round
 
@@ -190,13 +190,65 @@ uv run ../../compare.py rust-weighted --old old1.json old2.json --new new1.json 
 
 Decoding with erasures takes the old path and gains only the faster scan. Uniform growth also gains only the scan.
 
+### Idea 3 measured: logical flips without peeling
+
+**`LogicalUnionFindDecoder` returns only the logical flips, 1.2x to 1.9x faster than the full decoder and 1.7x to 3.3x faster than PyMatching's equivalent mode.** It is a separate decoder. The full correction and its bits did not change.
+
+It fails exactly as often as the full decoder, because its answer is always the logical flips of the full correction. Each node of a cluster stores which logical operators its path to the root crosses. If every grown edge agrees with those paths, all corrections inside the cluster flip the same logical operators, so the flips can be added up while clusters merge. If an edge disagrees, the cluster wraps around a logical operator, and the decoder peels that shot.
+
+[simulations/logical_flips.py](../simulations/logical_flips.py) compares the decoders on identical errors in one sector, with weighted growth. No shot differs. The 1.45 million shots include many where peeling is needed.
+
+| Noise | L | p | Shots | Failures, both union-find modes | Failures, matching | Shots peeled |
+| --- | --- | --- | --- | --- | --- | --- |
+| Code capacity | 17 | 1.0% | 200,000 | 0.000% | 0.000% | 0.00% |
+| Code capacity | 9 | 5.0% | 400,000 | 1.369% | 0.823% | 1.68% |
+| Code capacity | 17 | 5.0% | 400,000 | 0.111% | 0.050% | 0.14% |
+| Code capacity | 17 | 8.0% | 200,000 | 7.334% | 4.792% | 7.31% |
+| Code capacity | 17 | 10.0% | 100,000 | 27.329% | 21.834% | 24.40% |
+| Phenomenological | 9 | 1.0% | 100,000 | 0.009% | 0.002% | 0.02% |
+| Phenomenological | 9 | 2.5% | 50,000 | 6.168% | 2.284% | 9.31% |
+
+The speed comes with union-find's lower accuracy: matching still fails less often. Times are µs per shot in batches, on the same syndromes.
+
+| Noise | L | p | Full correction | PyMatching, logicals only | Logicals only | Over full correction | Lowest to highest | Over PyMatching | Lowest to highest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Code capacity | 5 | 5.0% | 1.44 | 2.13 | 1.22 | 1.18x | 0.88x to 1.61x | 1.75x | 1.31x to 2.60x |
+| Code capacity | 9 | 5.0% | 5.04 | 7.22 | 3.30 | 1.53x | 1.38x to 2.01x | 2.19x | 2.05x to 2.56x |
+| Code capacity | 13 | 5.0% | 9.41 | 16.44 | 6.72 | 1.40x | 0.97x to 1.53x | 2.45x | 1.66x to 2.95x |
+| Code capacity | 17 | 5.0% | 18.47 | 27.26 | 11.68 | 1.58x | 1.18x to 1.88x | 2.33x | 1.86x to 2.50x |
+| Code capacity | 25 | 5.0% | 35.94 | 56.14 | 26.57 | 1.35x | 1.19x to 1.54x | 2.11x | 1.87x to 2.32x |
+| Code capacity | 33 | 5.0% | 64.15 | 99.86 | 48.60 | 1.32x | 1.15x to 1.53x | 2.05x | 1.86x to 2.37x |
+| Code capacity | 17 | 0.1% | 0.53 | 0.60 | 0.28 | 1.88x | 1.28x to 2.44x | 2.11x | 1.93x to 2.38x |
+| Code capacity | 17 | 1.0% | 2.53 | 3.44 | 1.88 | 1.35x | 0.86x to 1.89x | 1.83x | 1.15x to 2.11x |
+| Code capacity | 17 | 3.0% | 8.58 | 12.42 | 6.03 | 1.42x | 1.38x to 1.52x | 2.06x | 1.99x to 3.00x |
+| Code capacity | 17 | 8.0% | 30.46 | 66.57 | 23.24 | 1.31x | 1.18x to 1.42x | 2.86x | 2.64x to 3.23x |
+| Code capacity | 17 | 10.0% | 40.87 | 113.50 | 34.48 | 1.19x | 1.08x to 1.24x | 3.29x | 3.09x to 3.54x |
+| Phenomenological | 5 | 1.0% | 1.33 | 1.70 | 0.90 | 1.48x | 1.27x to 1.75x | 1.90x | 1.80x to 2.08x |
+| Phenomenological | 9 | 1.0% | 6.97 | 9.33 | 4.52 | 1.54x | 1.38x to 1.84x | 2.06x | 1.84x to 2.37x |
+| Phenomenological | 13 | 1.0% | 22.33 | 32.11 | 14.55 | 1.54x | 1.44x to 2.05x | 2.21x | 1.93x to 2.74x |
+| Phenomenological | 9 | 0.1% | 0.95 | 1.22 | 0.55 | 1.73x | 0.43x to 2.75x | 2.21x | 0.63x to 2.42x |
+| Phenomenological | 9 | 2.5% | 23.92 | 44.06 | 16.62 | 1.44x | 1.32x to 1.82x | 2.65x | 2.34x to 3.13x |
+
+Times come from two runs of `benchmarks/suite.py --config full` on one CPU of a shared virtual machine, five repeats each, alternating with two runs of the previous commit. Code-capacity rows decode both sectors. "Lowest to highest" divides the extreme repeats, and noise could explain a row whose range reaches below 1.00x. The gain shrinks near threshold, where more clusters wrap: at p = 8% and 10% the 99th percentile of single-call latency is 2% to 5% worse than for the full decoder.
+
+The full decoder showed no clear change against the previous commit: its median ratios are 0.89x to 1.15x, and at p = 0.1%, L = 17 they are too noisy to read. Raw results are in [benchmarks/results/logical-flips](../benchmarks/results/logical-flips). `old` files are commit 4996ed0. `new` files say d860db8, which became the commit that added this decoder after a rebase that left the decoder and benchmark code unchanged. To print the comparisons:
+
+```sh
+cd benchmarks/results/logical-flips
+uv run ../../compare.py rust-logicals --old-decoder rust-weighted --old new1.json new2.json --new new1.json new2.json
+uv run ../../compare.py rust-logicals --old-decoder pymatching-logicals --old new1.json new2.json --new new1.json new2.json
+uv run ../../compare.py rust-weighted --old old1.json old2.json --new new1.json new2.json
+```
+
+Higgott and Gidney describe union-find without full peeling in Appendix A of Sparse Blossom, using compressed cluster trees. Detecting wraps, and peeling only then, is what makes our answer equal to the full correction's. We have not searched for prior art on that step.
+
 ### Ranking
 
 | Rank | Idea | Hypothesis | Same corrections? |
 | --- | --- | --- | --- |
 | 1 (built) | Exact parallel first round | Computing round one with word operations on a bit-packed lattice, then queueing only the clusters that are still odd, cuts decode time most below p = 5% | Yes, bit for bit |
 | 2 | Bit-sliced first round over 64 shots | One word per node, one bit per shot, makes round one cheaper per shot than idea 1 in large batches at low p, and loses at high p | Yes, bit for bit |
-| 3 | Logical flips without peeling | Tracking logical crossings during merges removes the forest and the correction array when only logical flips are needed | No. The forest changes, so accuracy must be measured again |
+| 3 (built) | Logical flips without peeling | Tracking logical crossings during merges removes the forest and the correction array when only logical flips are needed | Same logical flips, by falling back to peeling when a cluster wraps |
 | 4 | Bucket queue | First-in-first-out buckets indexed by boundary size replace the binary heap in constant time per step | Yes, bit for bit |
 | 5 | Streaming windows | Decoding overlapping time windows bounds latency and memory for long experiments at a small accuracy cost | No |
 
@@ -205,8 +257,7 @@ Decoding with erasures takes the old path and gains only the faster scan. Unifor
 **2. Bit-sliced first round.** Stim samples many shots per word this way (Gidney, Section 5.1). Our searches found no CPU union-find decoder that does it, which does not prove that none exists. The gain depends on shots finishing early: 85.0% do at p = 1%, L = 17, but 3.0% at p = 5%.
 - Measure throughput against batch size, including the transposition into bit slices. Single-shot latency cannot improve.
 
-**3. Logical flips without peeling.** Higgott and Gidney describe this for union-find in Appendix A, so it would be a reproduction unless combined with idea 1.
-- Measure against `pymatching-logicals`, which returns the same output. Compare logical error rates with the current decoder on the same shots, with a paired confidence interval.
+**3. Logical flips without peeling.** Built and measured [above](#idea-3-measured-logical-flips-without-peeling). It mostly reproduces Higgott and Gidney, Appendix A.
 
 **4. Bucket queue.** [qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) already grows clusters from buckets. Clusters enter in the order in which they last grew, so each bucket keeps our tie rule without sorting. At least 99.3% of growth steps in the profile involve a boundary of 16 nodes or fewer, so few buckets are needed. Idea 1 now empties most of the queue, so little gain is left.
 - Measure queue time first. If it is under 5% of decode time, stop.
