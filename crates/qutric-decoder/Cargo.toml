@@ -1,0 +1,19 @@
+[package]
+name = "qutric-decoder"
+description = "Allocation-free union-find decoder for toric codes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+qutric-core = { path = "../qutric-core" }
+tracing = { version = "0.1", optional = true, default-features = false }
+
+[features]
+# Emits one structured event per decode that records metrics, and one span per batch.
+tracing = ["dep:tracing"]
+
+[lints]
+workspace = true

@@ -1,0 +1,69 @@
+# qutric-decoder
+
+Union-find decoder for toric codes, after Delfosse and Nickerson,
+[arXiv:1709.06218](https://arxiv.org/abs/1709.06218). It has no Python dependency and allocates nothing
+after setup.
+
+```rust
+use qutric_core::ToricLattice;
+use qutric_decoder::{Growth, ToricDecoder};
+
+let decoder = ToricDecoder::new(ToricLattice::new(5)?, Growth::Weighted);
+let mut workspace = decoder.workspace();
+let mut correction = vec![0; decoder.correction_len()];
+
+let mut syndrome = vec![0; decoder.syndrome_len()];
+syndrome[0] = 1; // Stars 0 and 1 share horizontal edge 0,
+syndrome[1] = 1; // so a Z error on qubit 0 explains both.
+decoder.decode(&mut workspace, &syndrome, None, &mut correction)?;
+assert_eq!(correction.iter().position(|&bit| bit == 1), Some(2 * 5 * 5));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`ToricDecoder` decodes both sectors under perfect measurement. `UnionFindDecoder` decodes one sector on any
+`DecodingGraph`, which covers the space-time graph for repeated measurements.
+
+## The algorithm follows the paper, with its open choices fixed
+
+1. Erased edges start fully grown, and their ends are merged.
+2. While a cluster holds an odd number of defects, clusters grow by half-edges. A cluster grows from its
+   boundary nodes, which are the nodes with an incident edge that is not fully grown. Clusters joined by a
+   newly completed edge merge after the growth step.
+3. A spanning forest of the grown edges is peeled from its leaves (arXiv:1703.01517), which gives the
+   correction.
+
+`Growth::Uniform` is Algorithm 2: each round grows every odd cluster. `Growth::Weighted` is section 5: each
+step grows the odd cluster with the fewest boundary nodes. The paper does not say how to break ties. Here
+the cluster that has waited longest goes first, then the one with the lowest node ID. The forest is a
+breadth-first search from each cluster's lowest node, taking edges in increasing ID.
+
+None of these rules depends on the order of unions, so the decoder returns the same bits as
+`python/qutric/reference.py`. `tests/test_rust_decoder.py` checks that on seeded shots.
+
+## Working memory is allocated once
+
+A `Workspace` holds flat arrays indexed by `u32` node and edge IDs.
+
+- Each cluster keeps its boundary as a linked list threaded through one `next` array, so merging two
+  boundaries takes constant time. An exact boundary count sits beside the list, and nodes that have left the
+  boundary are unlinked the next time the cluster grows.
+- Edge growth is an integer count of half-edges, 0 to 2.
+- Every list has a fixed bound: at most one entry per node or per edge. The queue of odd clusters never
+  exceeds the number it starts with.
+- A decode undoes only the entries it touched, so a sparse shot does not pay to clear the whole lattice.
+  Reading the syndrome and clearing the correction still take time linear in the lattice size.
+
+`tests/allocation.rs` counts allocations and expects none.
+
+## Metrics are compiled out unless requested
+
+`decode_with_metrics` returns `DecodeMetrics`. The counters are behind a constant generic parameter, so
+`decode` and `decode_batch` contain no counting or timing code. With the `tracing` feature, each measured
+decode also emits a `TRACE` event with the same fields, and each batch runs in a `DEBUG` span.
+
+## Limits
+
+- Every edge is equally likely. There are no edge weights, so a circuit-level graph loses its probabilities.
+- There are no open boundaries. A component with an odd number of defects is an error.
+- The two sectors are decoded separately, which ignores the X-Z correlation of Y errors.
+- Decoding uses one thread. Give each thread its own workspace to run several.
