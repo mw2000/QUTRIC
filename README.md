@@ -46,21 +46,23 @@ The method, raw data and seeds are in [experiments/](experiments/README.md).
 
 ## Speed
 
-**With weighted growth, the Rust decoder is 1.6x to 3.2x faster than PyMatching on all 16 workloads when both return the full correction, but it fails more often.** This is the L = 17, p = 5% workload with perfect measurement, decoding both sectors:
+**With weighted growth, the Rust decoders are faster than PyMatching on all 16 workloads, but they fail more often.** They are 1.5x to 3.0x faster when both return the full correction, and 1.8x to 2.9x faster when both return only the logical flips. One full-correction gain, at L = 17 and p = 0.1%, is within noise.
+
+This is the L = 17, p = 5% workload with perfect measurement, decoding both sectors:
 
 | Decoder | Returns | Time per shot | Logical failures in the same 10,000 shots |
 | --- | --- | --- | --- |
-| Rust union-find, weighted growth | Full correction | 15.45 µs | 29 |
-| PyMatching | Full correction | 39.83 µs | 11 |
-| PyMatching | Logical flips only | 27.35 µs | 11 |
+| Rust union-find, weighted growth | Full correction | 15.75 µs | 29 |
+| Rust union-find, uniform growth | Full correction | 15.65 µs | 33 |
+| PyMatching | Full correction | 32.41 µs | 11 |
+| Rust union-find, weighted growth | Logical flips only | 11.07 µs | 29 |
+| PyMatching | Logical flips only | 26.68 µs | 11 |
 
-The Python reference takes 1.65 ms per shot on this workload. When PyMatching returns only logical flips, which is less work, the Rust decoder is up to 2.9x faster. On three workloads that difference is within noise: both at p = 0.1%, and L = 5 with faulty measurement.
+`LogicalUnionFindDecoder` returns only the logical flips. It [gives the same flips as the full decoder](docs/research.md#idea-3-measured-logical-flips-without-peeling), so it fails on exactly the same shots. On this workload the weighted Python reference takes 1.60 ms per shot.
 
-If you need only the logical flips, `LogicalUnionFindDecoder` is [1.2x to 1.9x faster than the full Rust decoder](docs/research.md#idea-3-measured-logical-flips-without-peeling) and 1.7x to 3.3x faster than PyMatching's logicals-only mode. It fails on exactly the same shots as the full decoder, so matching still fails less often. These ratios come from a separate run, and a few of the smaller gains are within noise.
+![Decoding time by distance and error rate](benchmarks/results/2026-12-24-4bda5c5/scaling.png)
 
-![Decoding time by distance and error rate](benchmarks/results/2026-12-24/scaling.png)
-
-Times are medians per shot in large batches, on one CPU of a shared virtual machine (Intel Xeon, 2.60 GHz) at commit `b43128f`. The machine has no hardware counters, so cache misses were not measured. The [full tables](benchmarks/results/2026-12-24/summary.md) include latency percentiles, memory and Fusion Blossom.
+Times are medians per shot in large batches, on one CPU of a shared virtual machine (Intel Xeon, 2.60 GHz), all from one run at commit `4bda5c5`. The machine has no hardware counters, so cache misses were not measured. The [full tables](benchmarks/results/2026-12-24-4bda5c5/summary.md) include every workload, latency percentiles, memory and Fusion Blossom.
 
 An earlier change, growing all defects in one first pass, made the Rust decoder [1.2x to 1.6x faster on most workloads](docs/research.md#result-the-first-round-in-one-pass) without changing its corrections.
 
