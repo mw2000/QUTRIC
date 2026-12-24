@@ -1,58 +1,11 @@
 """The decoders under test, behind one call shape.
 
-`build(code)` returns an object with `decode(syndrome)` and
-`decode_batch(syndromes)`. `module` names the library a decoder needs. The suite
-imports it on its own clock, so that time never counts as initialization.
+A class builds from a `Problem` and offers `decode(syndrome)` and `decode_batch(syndromes)`.
+`module` names the library it needs. The suite imports it on its own clock, so that time never
+counts as initialization. `output` says what a decode returns.
 """
 
 import numpy as np
-
-
-def sector_block(top, bottom, x_first=False):
-    """Stack two sector matrices over the X-then-Z error columns.
-
-    Stars come first in a syndrome but act on Z errors, so `top` takes the Z
-    columns unless `x_first`, which is the order of the logical flips.
-    """
-    from scipy.sparse import block_array
-
-    blocks = [[top, None], [None, bottom]] if x_first else [[None, top], [bottom, None]]
-    return block_array(blocks, format="csr", dtype=np.uint8)
-
-
-class PyMatching:
-    """Minimum-weight perfect matching that returns the full correction."""
-
-    module = "pymatching"
-    output = "correction"
-
-    def __init__(self, code):
-        from pymatching import Matching
-
-        # One graph holds both sectors as separate components, so one call
-        # takes a QUTRIC syndrome and returns a QUTRIC correction.
-        self._matching = Matching.from_check_matrix(
-            sector_block(code.star_matrix, code.plaquette_matrix)
-        )
-        self.decode = self._matching.decode
-        self.decode_batch = self._matching.decode_batch
-
-
-class PyMatchingLogicals:
-    """The same matching, returning only the four predicted logical flips."""
-
-    module = "pymatching"
-    output = "logicals"
-
-    def __init__(self, code):
-        from pymatching import Matching
-
-        self._matching = Matching.from_check_matrix(
-            sector_block(code.star_matrix, code.plaquette_matrix),
-            faults_matrix=sector_block(code.logical_z, code.logical_x, x_first=True),
-        )
-        self.decode = self._matching.decode
-        self.decode_batch = self._matching.decode_batch
 
 
 class Noop:
@@ -61,18 +14,92 @@ class Noop:
     module = "numpy"
     output = "none"
 
-    def __init__(self, code):
-        self._qubits = 2 * code.num_qubits
+    def __init__(self, problem):
+        self._edges = len(problem.edges)
 
     def decode(self, syndrome):
-        return np.zeros(self._qubits, dtype=np.uint8)
+        return np.zeros(self._edges, dtype=np.uint8)
 
     def decode_batch(self, syndromes):
-        return np.zeros((len(syndromes), self._qubits), dtype=np.uint8)
+        return np.zeros((len(syndromes), self._edges), dtype=np.uint8)
+
+
+class PyMatching:
+    """The matching baseline of the threshold experiments, returning the full correction."""
+
+    module = "pymatching"
+    output = "correction"
+
+    def __init__(self, problem):
+        from qutric.baselines import PyMatchingDecoder
+
+        # Time PyMatching's own calls, not the input checks of our adapter around them.
+        matching = PyMatchingDecoder(problem.node_count, problem.edges)._matching
+        self.decode = matching.decode
+        self.decode_batch = matching.decode_batch
+
+
+class PyMatchingLogicals:
+    """The same matching, returning only the predicted logical flips."""
+
+    module = "pymatching"
+    output = "logicals"
+
+    def __init__(self, problem):
+        from pymatching import Matching
+
+        matching = Matching()
+        flips = problem.logicals.tocsc()
+        for edge, (a, b) in enumerate(problem.edges.tolist()):
+            faults = set(flips.indices[flips.indptr[edge] : flips.indptr[edge + 1]].tolist())
+            matching.add_edge(a, b, fault_ids=faults, weight=1.0)
+        self.decode = matching.decode
+        self.decode_batch = matching.decode_batch
+
+
+class FusionBlossom:
+    """Fusion Blossom's serial solver. Its Python interface takes one shot at a time."""
+
+    module = "fusion_blossom"
+    output = "correction"
+
+    def __init__(self, problem):
+        from qutric.baselines import FusionBlossomDecoder
+
+        self.decode_batch = FusionBlossomDecoder(problem.node_count, problem.edges).decode_batch
+
+    def decode(self, syndrome):
+        return self.decode_batch(syndrome[None])[0]
+
+
+class Reference:
+    """The readable Python union-find decoder."""
+
+    module = "qutric.reference"
+    output = "correction"
+    growth = "weighted"
+
+    def __init__(self, problem):
+        from qutric.reference import DecodingGraph, ReferenceDecoder, decode_graph
+
+        if problem.noise == "code_capacity":
+            decoder = ReferenceDecoder(problem.distance, self.growth)
+            self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+            return
+        graph = DecodingGraph(problem.node_count, problem.edges)
+        self.decode = lambda row: decode_graph(graph, row, growth=self.growth).correction
+        self.decode_batch = lambda rows: np.stack([self.decode(row) for row in rows])
+
+
+class ReferenceUniform(Reference):
+    growth = "uniform"
 
 
 DECODERS = {
     "noop": Noop,
     "pymatching": PyMatching,
     "pymatching-logicals": PyMatchingLogicals,
+    "fusion-blossom": FusionBlossom,
+    "reference": Reference,
+    "reference-uniform": ReferenceUniform,
 }

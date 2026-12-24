@@ -25,9 +25,7 @@ from pathlib import Path
 import machine
 import numpy as np
 from decoders import DECODERS
-from workloads import sample
-
-from qutric import ToricCode
+from workloads import problem_for, sample
 
 HERE = Path(__file__).resolve().parent
 QUANTILES = {"p50": 0.5, "p95": 0.95, "p99": 0.99, "p99.9": 0.999}
@@ -44,11 +42,11 @@ def calls_ns(decode, rows):
     return times
 
 
-def summarize(times):
-    """Mean and quantiles, omitting any quantile with under ten shots beyond it."""
+def summarize(times, shots):
+    """Mean and quantiles, omitting any quantile with under ten distinct shots beyond it."""
     summary = {"samples": len(times), "mean": float(times.mean())}
     for name, quantile in QUANTILES.items():
-        enough = len(times) * (1 - quantile) >= 10 - 1e-9
+        enough = shots * (1 - quantile) >= 10 - 1e-9
         summary[name] = float(np.quantile(times, quantile)) if enough else None
     return summary
 
@@ -65,7 +63,7 @@ def batch_ns_per_shot(decode_batch, syndromes, size, repeats):
     return walls
 
 
-def check_outcomes(kind, code, samples, output):
+def check_outcomes(kind, problem, samples, output):
     """Count corrections that miss the syndrome separately from logical failures."""
     if kind == "none":
         return None
@@ -75,16 +73,27 @@ def check_outcomes(kind, code, samples, output):
     mismatches = None
     predicted = output
     if kind == "correction":
-        mismatches = int((code.syndrome(output) != syndromes).any(axis=1).sum())
-        predicted = code.logical_flips(output)
-    failures = int((predicted != flips).any(axis=1).sum())
-    return {"shots": shots, "syndrome_mismatches": mismatches, "logical_failures": failures}
+        mismatches = int((problem.syndromes(output) != syndromes).any(axis=1).sum())
+        predicted = problem.logical_flips(output)
+    failed = np.flatnonzero((predicted != flips).any(axis=1)).tolist()
+    return {"syndrome_mismatches": mismatches, "failed_shots": failed}
+
+
+def share_failures(entries):
+    """Count failures on the shots that every decoder finished, so the counts compare."""
+    outcomes = [e["timing"]["outcomes"] for e in entries if e["timing"]["outcomes"]]
+    shared = min(e["timing"]["shots"] for e in entries)
+    for outcome in outcomes:
+        failed = outcome.pop("failed_shots")
+        outcome["logical_failures"] = len(failed)
+        outcome["shared_shots"] = shared
+        outcome["shared_logical_failures"] = sum(shot < shared for shot in failed)
 
 
 def measure(job):
     """Run every timing for one decoder on one workload, inside its own process."""
-    code = ToricCode(job["distance"])
-    samples = sample(code, job["probability"], job["shots"], job["seed"])
+    problem = problem_for(job["noise"], job["distance"])
+    samples = sample(problem, job["probability"], job["shots"], job["seed"])
     syndromes = samples.syndromes
     build = DECODERS[job["decoder"]]
 
@@ -97,7 +106,7 @@ def measure(job):
     constructions, first_decodes = [], []
     for _ in range(job["repeats"]):
         start = clock()
-        decoder = build(code)
+        decoder = build(problem)
         built = clock()
         # Some decoders finish building their graph on the first decode.
         decoder.decode(syndromes[0])
@@ -111,7 +120,8 @@ def measure(job):
     for row in syndromes[:trial]:
         decoder.decode(row)
     per_shot = (clock() - start) / trial
-    affordable = int(job["seconds"] * 1e9 / per_shot / job["repeats"])
+    passes = job["repeats"] * (1 + len(job["batch_sizes"]))
+    affordable = int(job["seconds"] * 1e9 / per_shot / passes)
     shots = max(trial, min(len(syndromes), affordable))
     used = syndromes[:shots]
     zeros = np.zeros_like(used)
@@ -147,6 +157,7 @@ def measure(job):
     np.savez_compressed(job["latency_path"], ns=passes.astype(np.uint32))
     return {
         "shots": shots,
+        "syndrome_bits": problem.node_count,
         "simulation_ns_per_shot": {
             "errors": samples.error_ns / job["shots"],
             "syndromes": samples.syndrome_ns / job["shots"],
@@ -155,9 +166,9 @@ def measure(job):
         "import_ns": import_ns,
         "construction_ns": constructions,
         "first_decode_ns": first_decodes,
-        "latency_ns": summarize(passes.ravel()),
-        "best_of_passes_ns": summarize(passes.min(axis=0)),
-        "zero_syndrome_call_ns": summarize(zero_calls),
+        "latency_ns": summarize(passes.ravel(), shots),
+        "best_of_passes_ns": summarize(passes.min(axis=0), shots),
+        "zero_syndrome_call_ns": summarize(zero_calls, shots),
         "batches": batches,
         "cpu_utilization": cpu / wall,
         "events_per_shot": {k: v / shots for k, v in counters.counts.items()},
@@ -165,7 +176,7 @@ def measure(job):
         "steal_ms": machine.steal_ms() - steal,
         "rss_kib": rss,
         "defects_per_shot": float(used.sum() / shots),
-        "outcomes": check_outcomes(build.output, code, samples, output),
+        "outcomes": check_outcomes(build.output, problem, samples, output),
         "single_matches_batch": bool((singles == np.asarray(output)[:200]).all()),
     }
 
@@ -175,10 +186,10 @@ def measure_allocations(job):
     libc = ctypes.CDLL(None)
     calls, size = libc.qutric_alloc_calls, libc.qutric_alloc_bytes
     calls.restype = size.restype = ctypes.c_ulong
-    code = ToricCode(job["distance"])
+    problem = problem_for(job["noise"], job["distance"])
     shots = min(job["shots"], 200)
-    syndromes = sample(code, job["probability"], shots, job["seed"]).syndromes
-    decoder = DECODERS[job["decoder"]](code)
+    syndromes = sample(problem, job["probability"], shots, job["seed"]).syndromes
+    decoder = DECODERS[job["decoder"]](problem)
     rows = list(syndromes)
 
     def count(work):
@@ -207,9 +218,9 @@ def measure_allocations(job):
 
 def _scaling_worker(job, cpu, barrier, queue):
     os.sched_setaffinity(0, {cpu})
-    code = ToricCode(job["distance"])
-    syndromes = sample(code, job["probability"], 1024, job["seed"]).syndromes
-    decoder = DECODERS[job["decoder"]](code)
+    problem = problem_for(job["noise"], job["distance"])
+    syndromes = sample(problem, job["probability"], 1024, job["seed"]).syndromes
+    decoder = DECODERS[job["decoder"]](problem)
     start = clock()
     decoder.decode_batch(syndromes[:16])
     chunk = max(1, min(1024, int(16 * 0.05e9 / (clock() - start))))
@@ -268,7 +279,7 @@ def child(mode, job):
     print(json.dumps(MODES[mode](json.loads(job))))
 
 
-def derive(timing, distance):
+def derive(timing, bits):
     """Split the measured times into the stages the report compares."""
     batches = timing["batches"]
     largest = str(max(map(int, batches)))
@@ -276,7 +287,7 @@ def derive(timing, distance):
     zero = statistics.median(batches[largest]["zero_ns_per_shot"])
     stages = {
         "shots_per_second": 1e9 / per_shot,
-        "syndrome_bits_per_second": 2 * distance**2 * 1e9 / per_shot,
+        "syndrome_bits_per_second": bits * 1e9 / per_shot,
         "decoding_ns": per_shot - zero,
         "batch_per_shot_overhead_ns": zero,
         "single_call_overhead_ns": timing["zero_syndrome_call_ns"]["p50"] - zero,
@@ -307,7 +318,7 @@ def main():
             hashes = set()
             for name in arguments.decoders:
                 job = {**config["defaults"], **workload, "decoder": name}
-                label = f"{name}-L{job['distance']}-p{job['probability']}"
+                label = f"{name}-{job['noise']}-L{job['distance']}-p{job['probability']}"
                 latency_path = arguments.out / f"latency-{label}.npz"
                 print(label, file=sys.stderr, flush=True)
                 timing = run_child("timing", {**job, "latency_path": str(latency_path)})
@@ -315,16 +326,18 @@ def main():
                 entry = {
                     "decoder": name,
                     "output": DECODERS[name].output,
+                    "noise": job["noise"],
                     "distance": job["distance"],
                     "probability": job["probability"],
                     "seed": job["seed"],
                     "timing": timing,
-                    "stages": derive(timing, job["distance"]),
+                    "stages": derive(timing, timing["syndrome_bits"]),
                     "allocations": run_child("allocations", job, preload=shim),
                 }
                 if job.get("scaling"):
                     entry["scaling"] = run_child("scaling", job)
                 report["results"].append(entry)
+            share_failures(report["results"][-len(arguments.decoders) :])
             assert len(hashes) == 1, "decoders saw different samples"
     (arguments.out / "results.json").write_text(json.dumps(report, indent=1) + "\n")
 

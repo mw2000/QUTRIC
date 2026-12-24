@@ -18,6 +18,9 @@ STYLE = {
     "noop": ("#888888", "x"),
     "pymatching": ("#1f77b4", "o"),
     "pymatching-logicals": ("#7fb8e0", "s"),
+    "fusion-blossom": ("#2ca02c", "^"),
+    "reference": ("#d62728", "v"),
+    "reference-uniform": ("#f0a0a0", "<"),
 }
 
 
@@ -25,14 +28,18 @@ def microseconds(value):
     return "n/a" if value is None else f"{value / 1000:,.2f}"
 
 
-def per_shot(entry, size=None):
+def per_shot(entry):
     batches = entry["timing"]["batches"]
-    return batches[str(size or max(map(int, batches)))]["ns_per_shot"]
+    return batches[max(batches, key=int)]["ns_per_shot"]
 
 
-def spread(axis, name, points, label=None):
+def point(entry):
+    return entry["noise"], entry["distance"], entry["probability"]
+
+
+def spread(axis, name, points):
     """Plot the median of each list of repeats, with bars from its minimum to its maximum."""
-    color, marker = STYLE.get(name, (None, "D"))
+    color, marker = STYLE[name]
     points = sorted(points)
     middle = np.array([statistics.median(values) for _, values in points])
     low = middle - np.array([min(values) for _, values in points])
@@ -45,7 +52,7 @@ def spread(axis, name, points, label=None):
         marker=marker,
         markersize=5,
         capsize=2,
-        label=label or name,
+        label=name,
     )
 
 
@@ -66,56 +73,83 @@ def save(figure, path):
 
 
 def figures(results, focus, names, folder):
-    distance, probability = focus
+    noise, distance, probability = focus
     real = [name for name in names if name != "noop"]
+    faulty = [entry for entry in results if entry["noise"] == "phenomenological"]
+    rate = min((e["probability"] for e in faulty), key=lambda p: abs(p - 0.01), default=None)
 
-    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
-    for name in real:
-        mine = [entry for entry in results if entry["decoder"] == name]
-        micro = lambda entry: [value / 1000 for value in per_shot(entry)]  # noqa: E731
-        same_p = [e for e in mine if e["probability"] == probability]
-        same_d = [e for e in mine if e["distance"] == distance]
-        spread(left, name, [(e["distance"], micro(e)) for e in same_p])
-        spread(right, name, [(e["probability"], micro(e)) for e in same_d])
-    finish(left, f"Batch decoding, p = {probability}", "code distance L", "µs per shot")
-    left.set_xticks(sorted({e["distance"] for e in results}), minor=False)
-    left.set_xticklabels(sorted({e["distance"] for e in results}))
-    left.minorticks_off()
-    finish(right, f"Batch decoding, L = {distance}", "physical error rate p", "µs per shot")
+    figure, axes = plt.subplots(1, 3, figsize=(15, 4.4))
+    panels = (
+        (
+            axes[0],
+            f"Perfect measurement, p = {probability}",
+            [e for e in results if e["noise"] == noise and e["probability"] == probability],
+            "distance",
+        ),
+        (
+            axes[1],
+            f"Perfect measurement, L = {distance}",
+            [e for e in results if e["noise"] == noise and e["distance"] == distance],
+            "probability",
+        ),
+        (
+            axes[2],
+            f"L noisy rounds, one sector, p = {rate}",
+            [e for e in faulty if e["probability"] == rate],
+            "distance",
+        ),
+    )
+    for axis, title, entries, key in panels:
+        for name in real:
+            points = [
+                (e[key], [value / 1000 for value in per_shot(e)])
+                for e in entries
+                if e["decoder"] == name
+            ]
+            if points:
+                spread(axis, name, points)
+        label = "code distance L" if key == "distance" else "physical error rate p"
+        finish(axis, title, label, "µs per shot, batched")
+        ticks = sorted({e[key] for e in entries})
+        axis.set_xticks(ticks, [str(tick) for tick in ticks])
+        axis.minorticks_off()
     save(figure, folder / "scaling.png")
 
-    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2))
+    figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4))
     for name in real:
-        entry = next(
-            e for e in results if (e["decoder"], e["distance"], e["probability"]) == (name, *focus)
-        )
+        entry = next(e for e in results if e["decoder"] == name and point(e) == focus)
         batches = entry["timing"]["batches"]
-        spread(
-            left,
-            name,
-            [(int(b), [1e9 / v for v in batches[b]["ns_per_shot"]]) for b in batches],
-        )
-        if "scaling" in entry:
-            scaling = entry["scaling"]
-            spread(right, name, [(int(n), scaling[n]["shots_per_second"]) for n in scaling])
+        rates = [(int(b), [1e9 / v for v in batches[b]["ns_per_shot"]]) for b in batches]
+        spread(left, name, rates)
+        scaling = entry["scaling"]
+        spread(right, name, [(int(n), scaling[n]["shots_per_second"]) for n in scaling])
+        counts = sorted(map(int, scaling))
     title = f"L = {distance}, p = {probability}"
     finish(left, f"Throughput and batch size, {title}", "shots per batch call", "shots per second")
-    finish(right, f"Independent processes, {title}", "processes", "shots per second", log="")
-    right.set_ylim(bottom=0)
+    finish(right, f"Independent processes, {title}", "processes", "shots per second")
+    right.set_xticks(counts, [str(count) for count in counts])
+    right.minorticks_off()
     save(figure, folder / "throughput.png")
 
-    figure, axis = plt.subplots(figsize=(6.5, 4.2))
+    figure, axis = plt.subplots(figsize=(9, 4.4))
     for name in names:
-        times = np.load(folder / f"latency-{name}-L{distance}-p{probability}.npz")["ns"]
-        color, _ = STYLE.get(name, (None, None))
-        for values, line, suffix in (
-            (times.ravel(), "-", "every call"),
-            (times.min(axis=0), ":", "best of passes"),
+        path = folder / f"latency-{name}-{noise}-L{distance}-p{probability}.npz"
+        times = np.load(path)["ns"]
+        color, _ = STYLE[name]
+        for values, line, label in (
+            (times.ravel(), "-", name),
+            (times.min(axis=0), ":", None),
         ):
             values = np.sort(values) / 1000
             above = 1 - np.arange(len(values)) / len(values)
-            axis.plot(values, above, line, color=color, label=f"{name}, {suffix}")
-    finish(axis, f"Single-call latency, {title}", "µs", "fraction of calls at least this slow")
+            axis.plot(values, above, line, color=color, label=label)
+    finish(
+        axis,
+        f"Single-call latency, {title}\nSolid: every call. Dotted: best of the passes per shot",
+        "µs",
+        "fraction of calls at least this slow",
+    )
+    axis.legend(loc="center left", bbox_to_anchor=(1, 0.5), fontsize=8)
     save(figure, folder / "latency.png")
 
 
@@ -126,8 +160,8 @@ def table(header, rows):
 
 def summary(report, focus):
     config, host, results = report["config"], report["machine"], report["results"]
-    at_focus = [e for e in results if (e["distance"], e["probability"]) == focus]
-    workload = f"L = {focus[0]}, p = {focus[1]}"
+    at_focus = [e for e in results if point(e) == focus]
+    workload = f"L = {focus[1]}, p = {focus[2]}, perfect measurement"
     packages = ", ".join(f"{k} {v}" for k, v in host["packages"].items() if v)
     missing = sorted(host["counters_unavailable"])
     parts = [
@@ -193,10 +227,13 @@ def summary(report, focus):
                 for rss in [e["timing"]["rss_kib"]]
             ],
         ),
-        "## Every workload\n\nLatency is per single call, in microseconds. "
-        "A percentile is n/a when too few samples lie beyond it.",
+        "## Every workload\n\nPerfect workloads measure without errors and decode both sectors. "
+        "Faulty ones decode the Z-error sector over L noisy rounds and a perfect one. Latency is "
+        "per single call, in microseconds. A percentile is n/a when too few shots lie beyond it. "
+        "Shared shots are the ones every decoder finished, so compare failures there.",
         table(
             [
+                "Noise",
                 "L",
                 "p",
                 "Decoder",
@@ -209,10 +246,12 @@ def summary(report, focus):
                 "P99",
                 "P99.9",
                 "Logical failures",
+                "On shared shots",
                 "Wrong syndromes",
             ],
             [
                 [
+                    "perfect" if e["noise"] == "code_capacity" else "faulty",
                     e["distance"],
                     e["probability"],
                     e["decoder"],
@@ -224,11 +263,12 @@ def summary(report, focus):
                         for key in ("mean", "p50", "p95", "p99", "p99.9")
                     ),
                     e["timing"]["outcomes"]["logical_failures"],
+                    "{shared_logical_failures} of {shared_shots}".format(**e["timing"]["outcomes"]),
                     "n/a"
                     if e["timing"]["outcomes"]["syndrome_mismatches"] is None
                     else e["timing"]["outcomes"]["syndrome_mismatches"],
                 ]
-                for e in sorted(results, key=lambda e: (e["distance"], e["probability"]))
+                for e in sorted(results, key=point)
                 if e["timing"]["outcomes"]
             ],
         ),
@@ -245,7 +285,7 @@ def main():
     folder = parser.parse_args().folder
     report = json.loads((folder / "results.json").read_text())
     results = report["results"]
-    focus = next((e["distance"], e["probability"]) for e in results if "scaling" in e)
+    focus = next(point(e) for e in results if "scaling" in e)
     names = list(dict.fromkeys(e["decoder"] for e in results))
     figures(results, focus, names, folder)
     (folder / "summary.md").write_text(summary(report, focus))
