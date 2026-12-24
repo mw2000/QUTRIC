@@ -54,6 +54,8 @@ The method, raw data and seeds are in [experiments/](experiments/README.md).
 
 The Python reference takes 1.65 ms per shot on this workload. When PyMatching returns only logical flips, which is less work, the Rust decoder is up to 2.9x faster. On three workloads that difference is within noise: both at p = 0.1%, and L = 5 with faulty measurement.
 
+If you need only the logical flips, `LogicalUnionFindDecoder` is [1.2x to 1.9x faster than the full Rust decoder](docs/research.md#idea-3-measured-logical-flips-without-peeling) and 1.7x to 3.3x faster than PyMatching's logicals-only mode. It fails on exactly the same shots as the full decoder, so matching still fails less often. These ratios come from a separate run, and a few of the smaller gains are within noise.
+
 ![Decoding time by distance and error rate](benchmarks/results/2026-12-24/scaling.png)
 
 Times are medians per shot in large batches, on one CPU of a shared virtual machine (Intel Xeon, 2.60 GHz) at commit `b43128f`. The machine has no hardware counters, so cache misses were not measured. The [full tables](benchmarks/results/2026-12-24/summary.md) include latency percentiles, memory and Fusion Blossom.
@@ -89,7 +91,7 @@ failures = (code.logical_flips(corrections) != samples.logical_flips).any(axis=1
 print(f"{failures} logical failures in 1000 shots")
 ```
 
-`growth` is `"weighted"` or `"uniform"`. `decode` takes one syndrome, and both methods accept erased qubits. `qutric.reference.ReferenceDecoder` is the Python counterpart. For any other graph, such as one sector of `space_time_edges`, use `GraphUnionFindDecoder(node_count, edges)`. The full interface is in [_native.pyi](python/qutric/_native.pyi).
+`growth` is `"weighted"`, `"uniform"` or `"weighted-edges"`, which measures a cluster's boundary in [edges instead of nodes](docs/reference-decoder.md#how-weighted-edges-counts-edges). `decode` takes one syndrome, and both methods accept erased qubits. `qutric.reference.ReferenceDecoder` is the Python counterpart. For any other graph, such as one sector of `space_time_edges`, use `GraphUnionFindDecoder(node_count, edges)`. `LogicalUnionFindDecoder(node_count, edges, logicals)` also works on any graph. The full interface is in [_native.pyi](python/qutric/_native.pyi).
 
 Sample a circuit-level memory experiment and decode it with matching:
 
