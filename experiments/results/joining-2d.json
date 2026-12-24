@@ -1,0 +1,51 @@
+{
+  "experiment": {
+    "name": "joining-2d",
+    "noise": "code_capacity",
+    "decoders": [
+      "joining",
+      "rust_weighted",
+      "pymatching"
+    ],
+    "distances": [
+      10,
+      18,
+      26,
+      34
+    ],
+    "probabilities": [
+      0.095,
+      0.097,
+      0.099,
+      0.1,
+      0.101,
+      0.102,
+      0.103,
+      0.104,
+      0.105,
+      0.107
+    ],
+    "shots": 200000,
+    "seed": 20261225
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "481b6e5417b3818c380405212a74150269f845bd",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T21:46:36Z"
+    }
+  ]
+}
