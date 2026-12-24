@@ -17,7 +17,7 @@ from qutric.reference import (
 )
 
 # Toric code: both sectors at once.
-decoder = ReferenceDecoder(distance=5, growth="weighted")  # or "uniform"
+decoder = ReferenceDecoder(distance=5, growth="weighted")  # or "weighted-edges", "uniform"
 code = decoder.code
 error = (np.random.default_rng(1).random(4 * 5**2) < 0.05).astype(np.uint8)
 metrics = DecodeMetrics()
@@ -59,10 +59,27 @@ The published 9.9% and 2.6% thresholds belong to weighted growth, which is the d
 Another decoder that follows these rules returns the same bits.
 
 1. An edge holds 0, 1 or 2 half-edges. A growing cluster adds one to every incomplete edge at each of its boundary nodes, so an edge with both ends on the growing boundary gains two. Merging waits until every growing cluster has grown.
-2. Boundary size is the number of nodes with at least one incomplete edge. It does not count edges. Section 4.2 of the paper stores boundary vertices, which is why we count nodes, but [counting edges fits the paper's Fig. 6 more closely](research.md#which-unstated-choices-fit-fig-6).
+2. Boundary size depends on the growth rule. A boundary node is a node of the cluster with at least one incomplete edge, that is, an edge holding 0 or 1 half-edges.
+   - `"weighted"`, the default, counts boundary nodes, because Section 4.2 of the paper stores boundary vertices.
+   - `"weighted-edges"` counts [boundary edges](#how-weighted-edges-counts-edges).
 3. Uniform growth grows every odd cluster in each round.
-4. Weighted growth grows one odd cluster per step: the smallest by boundary size, then by the step in which it last grew (0 if never), then by lowest node ID. A merged cluster counts as grown in the step that merged it.
+4. Both weighted rules grow one odd cluster per step: the smallest by boundary size, then by the step in which it last grew (0 if never), then by lowest node ID. A merged cluster counts as grown in the step that merged it.
 5. The forest is breadth-first from the lowest node of each component and takes edges in increasing ID. Peeling runs in reverse order of discovery.
+
+### How `weighted-edges` counts edges
+
+For each boundary node of the cluster, count its incident incomplete edges, and add up the counts.
+
+| Edge | Adds to the cluster's size |
+| --- | --- |
+| Untouched or half-grown, with one end in the cluster | 1. Which cluster grew the half does not matter |
+| Untouched or half-grown, with both ends in the cluster | 2, once from each end |
+| Complete, whether grown or erased | 0 |
+| Parallel edges | Each counts separately, by edge ID |
+
+The size is taken after a step's growth and merges are finished. An edge that completes merges its two ends, so a cluster's size changes only in a step that grows or merges it. Sizes already in a priority queue therefore stay correct. This would fail if half-grown edges counted for less than untouched ones.
+
+Only the choice of the next cluster changes. Growth steps, ties, merging and peeling follow the rules above. The definition is the one in [papers/infer_choices.cpp](../papers/infer_choices.cpp), whose results [fit the paper's Fig. 6 more closely](research.md#which-unstated-choices-fit-fig-6) than counting nodes does.
 
 ### Ties decide whether weighted growth helps
 

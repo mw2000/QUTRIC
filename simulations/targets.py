@@ -116,6 +116,7 @@ def _identical(growth: Growth) -> Target:
 TARGETS: dict[str, Callable[[], Target]] = {
     "pymatching": _pymatching,
     "reference": lambda: _reference("weighted"),
+    "reference-weighted-edges": lambda: _reference("weighted-edges"),
     "reference-uniform": lambda: _reference("uniform"),
     "rust": lambda: _rust("weighted"),
     "rust-uniform": lambda: _rust("uniform"),

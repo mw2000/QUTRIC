@@ -29,7 +29,9 @@ from numpy.typing import ArrayLike
 
 from qutric.lattice import Bits, ToricCode, as_bits
 
-Growth = Literal["weighted", "uniform"]
+Growth = Literal["weighted", "weighted-edges", "uniform"]
+"""Which odd clusters grow: the one with the fewest boundary nodes, the one with the fewest
+boundary edges, or all of them. docs/reference-decoder.md defines both counts."""
 
 FULLY_GROWN = 2
 """Half-edges in a complete edge."""
@@ -216,8 +218,11 @@ class _Clusters:
 class _SyndromeValidation:
     """Stage 1: grow and merge clusters until none of them is odd."""
 
-    def __init__(self, graph: DecodingGraph, defects: Bits, erasure: Bits) -> None:
+    def __init__(
+        self, graph: DecodingGraph, defects: Bits, erasure: Bits, *, count_edges: bool = False
+    ) -> None:
         self.graph = graph
+        self.count_edges = count_edges  # Weighted growth compares boundary edges, not nodes.
         self.defects = defects
         self.clusters = _Clusters(defects)
         # Half-edges grown so far on each edge. Erased edges start complete.
@@ -279,10 +284,25 @@ class _SyndromeValidation:
             if check:
                 self.check_invariants()
 
+    def boundary_size(self, root: int) -> int:
+        """Boundary nodes, or the incomplete edges around them.
+
+        An incomplete edge counts once per end in the cluster, however much of it has grown. So
+        only growth or a merge changes a cluster's size, and other sizes in the queue stay valid.
+        """
+        boundary = self.clusters.boundary[root]
+        if not self.count_edges:
+            return len(boundary)
+        return sum(
+            self.support[edge] < FULLY_GROWN
+            for node in boundary
+            for edge in self.graph.incident[node]
+        )
+
     def priority(self, root: int) -> tuple[int, int, int]:
-        """Weighted growth picks the smallest: boundary nodes, last growth step, lowest node."""
+        """Weighted growth picks the smallest: boundary size, last growth step, lowest node."""
         clusters = self.clusters
-        return len(clusters.boundary[root]), clusters.last_grown[root], clusters.lowest_node[root]
+        return self.boundary_size(root), clusters.last_grown[root], clusters.lowest_node[root]
 
     def run_weighted(self, check: bool) -> None:
         """Section 5 of the paper: only the odd cluster with the smallest boundary grows.
@@ -406,7 +426,7 @@ def decode_graph(
     )
     started_ns = time.perf_counter_ns() if metrics is not None else 0
 
-    validation = _SyndromeValidation(graph, defects, erased)
+    validation = _SyndromeValidation(graph, defects, erased, count_edges=growth == "weighted-edges")
     if check_invariants:
         validation.check_invariants()
     if growth == "uniform":

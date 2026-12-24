@@ -16,7 +16,7 @@ from qutric.reference import (
     evaluate_toric_correction,
 )
 
-GROWTHS = ["weighted", "uniform"]
+GROWTHS = ["weighted", "weighted-edges", "uniform"]
 
 
 def sectors(code):
@@ -69,11 +69,15 @@ def grow_from_scratch(graph, defects, erasure, growth):
         for cluster in clusters:
             if sum(int(defects[n]) for n in cluster) % 2:
                 boundary = [n for n in cluster if any(support[e] < 2 for e in graph.incident[n])]
-                odd.append((len(boundary), last_grown[cluster[0]], min(cluster), boundary))
+                size = len(boundary)
+                if growth == "weighted-edges":
+                    ends = [n for e, s in enumerate(support) if s < 2 for n in graph.endpoints[e]]
+                    size = sum(n in cluster for n in ends)
+                odd.append((size, last_grown[cluster[0]], min(cluster), boundary))
         if not odd:
             return bits(graph.edge_count, [e for e, s in enumerate(support) if s == 2])
         step += 1
-        for _, _, _, boundary in [min(odd)] if growth == "weighted" else odd:
+        for _, _, _, boundary in odd if growth == "uniform" else [min(odd)]:
             for node in boundary:
                 last_grown[node] = step
                 for edge in graph.incident[node]:
