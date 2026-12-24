@@ -55,4 +55,6 @@ An all-zero syndrome needs no decoding, so its time is overhead. Subtracting it 
 - **Hardware counters** come from `perf_event_open`. Events the kernel refuses are listed under `counters_unavailable` with the reason. Many virtual machines, including Amp orbs, offer none.
 - **Steal** (`steal_ms`) is time the hypervisor gave to other machines. Distrust a run where it is large.
 
+The suite stops if the machine is suspended during a run, because a virtual machine can resume on another host. In an Amp orb, keep the orb active until the run ends.
+
 A wrong syndrome is a decoder bug. A logical failure is not, and different decoders can fail on different shots. Two exact matchers also differ: when several corrections have the same weight, each breaks the tie in its own way, most often at even L.

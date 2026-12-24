@@ -346,6 +346,7 @@ def main():
     build = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
     subprocess.run([*build, "--target-dir", NATIVE], check=True)
     arguments.out.mkdir(parents=True, exist_ok=False)
+    offset = machine.clock_offset()
     report = {"config": config, "machine": machine.describe(), "results": []}
 
     with tempfile.TemporaryDirectory() as scratch:
@@ -375,6 +376,12 @@ def main():
                 }
                 if job.get("scaling"):
                     entry["scaling"] = run_child("scaling", job)
+                # A paused machine may resume on another host, so its results would not compare.
+                shift = machine.clock_offset() - offset
+                if abs(shift) > 1:
+                    raise RuntimeError(
+                        f"the machine was suspended or its clock moved {shift:.0f} s"
+                    )
                 report["results"].append(entry)
             share_failures(report["results"][-len(arguments.decoders) :])
             assert len(hashes) == 1, "decoders saw different samples"

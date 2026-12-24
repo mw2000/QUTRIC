@@ -5,6 +5,7 @@ import os
 import platform
 import struct
 import subprocess
+import time
 from importlib import metadata
 from pathlib import Path
 
@@ -68,6 +69,11 @@ def status_kib(field):
         if line.startswith(field + ":"):
             return int(line.split()[1])
     raise KeyError(field)
+
+
+def clock_offset():
+    """Wall time minus monotonic time, in seconds. It jumps when a virtual machine is paused."""
+    return time.time() - time.monotonic()
 
 
 def steal_ms():
