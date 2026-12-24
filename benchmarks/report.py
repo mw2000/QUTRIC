@@ -169,22 +169,30 @@ def speedup(slow, fast):
 
 
 def compare_with_matching(results):
-    """Rust union-find against both forms of PyMatching, one row per workload."""
+    """Rust union-find against PyMatching, one row per workload.
+
+    Like is compared with like: full corrections, then logical flips. Runs from before
+    `rust-logicals` existed compare the full Rust correction with PyMatching's flips instead.
+    """
     by_key = {(*point(e), e["decoder"]): e for e in results}
+    flips = any(e["decoder"] == "rust-logicals" for e in results)
+    names = ["pymatching", "pymatching-logicals", "rust-weighted"]
+    header = ["Noise", "L", "p", "PyMatching", "PyMatching, logicals only", "Rust weighted"]
+    if flips:
+        names.append("rust-logicals")
+        header += ["Rust, logicals only", "Speedup, full correction", "Speedup, logicals only"]
+    else:
+        header += ["Rust speedup", "Speedup over logicals only"]
     rows = []
     for workload in sorted({point(e) for e in results}):
-        rust, *matching = (
-            by_key.get((*workload, name))
-            for name in ("rust-weighted", "pymatching", "pymatching-logicals")
-        )
-        if rust and all(matching):
+        entries = [by_key.get((*workload, name)) for name in names]
+        if all(entries):
             noise = "perfect" if workload[0] == "code_capacity" else "faulty"
-            times = [per_shot(entry) for entry in (*matching, rust)]
+            times = [per_shot(entry) for entry in entries]
             medians = [microseconds(statistics.median(values)) for values in times]
-            gains = [speedup(values, times[-1]) for values in times[:-1]]
+            gains = [speedup(times[0], times[2]), speedup(times[1], times[-1])]
             rows.append([noise, *workload[1:], *medians, *gains])
-    header = ["Noise", "L", "p", "PyMatching", "PyMatching, logicals only", "Rust weighted"]
-    return table([*header, "Rust speedup", "Speedup over logicals only"], rows)
+    return table(header, rows)
 
 
 def summary(report, focus):
