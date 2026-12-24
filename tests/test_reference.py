@@ -54,8 +54,8 @@ def grow_from_scratch(graph, defects, erasure, growth):
     """Grow as the paper describes, recomputing every cluster from the edges at every step."""
     support = [2 * int(bit) for bit in erasure]
     last_grown = [0] * graph.node_count  # per node: the step that last grew its cluster
-    step = 0
-    while True:
+    # Every step but the last adds a half-edge, and an edge holds two.
+    for step in range(1, 2 * graph.edge_count + 2):
         label = list(range(graph.node_count))
         for _ in range(graph.node_count):
             for edge, (u, v) in enumerate(graph.endpoints):
@@ -76,12 +76,12 @@ def grow_from_scratch(graph, defects, erasure, growth):
                 odd.append((size, last_grown[cluster[0]], min(cluster), boundary))
         if not odd:
             return bits(graph.edge_count, [e for e, s in enumerate(support) if s == 2])
-        step += 1
         for _, _, _, boundary in odd if growth == "uniform" else [min(odd)]:
             for node in boundary:
                 last_grown[node] = step
                 for edge in graph.incident[node]:
                     support[edge] = min(2, support[edge] + 1)
+    raise AssertionError("growth did not stop")
 
 
 @pytest.mark.parametrize("growth", GROWTHS)

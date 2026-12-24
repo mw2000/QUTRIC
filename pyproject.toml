@@ -48,7 +48,12 @@ testpaths = ["tests"]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "NPY", "RUF"]
+select = ["E", "F", "I", "UP", "B", "NPY", "RUF", "ANN", "PT018", "PLW1510"]
+ignore = ["ANN401"]  # Decoders from other libraries have no common type.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+"python/qutric/thresholds.py" = ["ANN202"]  # Until the file is restyled.
 
 [tool.ruff.lint.isort]
 known-first-party = ["qutric"]

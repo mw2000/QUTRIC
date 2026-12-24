@@ -13,7 +13,9 @@ def rank(matrix):
     pivots = {}
     for row in matrix:
         value = int("".join(map(str, row)), 2)
-        while value and value.bit_length() in pivots:
+        for _ in range(len(row)):  # Each step clears the highest bit.
+            if value.bit_length() not in pivots:
+                break
             value ^= pivots[value.bit_length()]
         if value:
             pivots[value.bit_length()] = value

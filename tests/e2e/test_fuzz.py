@@ -76,7 +76,12 @@ except (ValueError, TypeError, OverflowError) as error:
     print("rejected:", error)
 """
     child = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, timeout=60, cwd=ROOT
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=ROOT,
+        check=False,
     )
     assert child.stdout.startswith("rejected:"), child.stderr[-500:] or "accepted"
 
@@ -117,7 +122,12 @@ for label, node_count, edges in invalid_graphs():
 print("done")
 """
     child = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, timeout=60, cwd=ROOT
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=ROOT,
+        check=False,
     )
     *wrong, last = child.stdout.splitlines() or [""]
     assert last == "done", child.stderr[-500:]
