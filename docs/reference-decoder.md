@@ -59,7 +59,7 @@ The published 9.9% and 2.6% thresholds belong to weighted growth, which is the d
 Another decoder that follows these rules returns the same bits.
 
 1. An edge holds 0, 1 or 2 half-edges. A growing cluster adds one to every incomplete edge at each of its boundary nodes, so an edge with both ends on the growing boundary gains two. Merging waits until every growing cluster has grown.
-2. Boundary size is the number of nodes with at least one incomplete edge. It does not count edges.
+2. Boundary size is the number of nodes with at least one incomplete edge. It does not count edges. Section 4.2 of the paper stores boundary vertices, which is why we count nodes, but [counting edges fits the paper's Fig. 6 more closely](research.md#which-unstated-choices-fit-fig-6).
 3. Uniform growth grows every odd cluster in each round.
 4. Weighted growth grows one odd cluster per step: the smallest by boundary size, then by the step in which it last grew (0 if never), then by lowest node ID. A merged cluster counts as grown in the step that merged it.
 5. The forest is breadth-first from the lowest node of each component and takes edges in increasing ID. Peeling runs in reverse order of discovery.
@@ -111,4 +111,4 @@ Pass a `DecodeMetrics` to count defects, clusters before and after growth, growt
 - All edges count the same. Unequal error rates need the weighted edges of [arXiv:2004.04693](https://arxiv.org/abs/2004.04693), which is a different meaning of "weighted".
 - A graph has at most 2^24 nodes and 2^26 edges, the same limits as the Rust decoder.
 - The graph has no open boundaries, so every component needs an even number of defects. A space-time graph must end with a perfect round.
-- **Uniform growth fails less often here than the paper's 9.2% threshold implies.** At p = 9.5% the logical error rate still falls from L = 16 (24.1% ± 0.8%) to L = 32 (22.7% ± 0.8%). The cause is unknown.
+- **Uniform growth fails less often here than the paper's 9.2% threshold implies.** At p = 9.5% the logical error rate still falls from L = 16 (24.1% ± 0.8%) to L = 32 (22.7% ± 0.8%). A separately written decoder [shows the same gap](research.md#which-unstated-choices-fit-fig-6). The cause is unknown.
