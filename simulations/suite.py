@@ -20,19 +20,23 @@ from simulations.targets import Target
 
 REGRESSIONS = Path(__file__).parent / "regressions"
 SCENARIOS = [*GENERATORS, *SPACE_TIME_GENERATORS]
+assert len(set(SCENARIOS)) == len(SCENARIOS), "a scenario's name decides its generator"
 HANG_SECONDS = 60
 
 AnyCase = Case | SpaceTimeCase
 
 
 def generate_case(scenario: str, distance: int, seed: int) -> AnyCase:
-    maker = generate if scenario in GENERATORS else generate_space_time
-    return maker(scenario, distance, seed)
+    if scenario in GENERATORS:
+        return generate(scenario, distance, seed)
+    assert scenario in SPACE_TIME_GENERATORS
+    return generate_space_time(scenario, distance, seed)
 
 
 def check_case(case: AnyCase, target: Target) -> Outcome:
     if isinstance(case, Case):
         return check(case, target.toric)
+    assert isinstance(case, SpaceTimeCase)
     return check_space_time(case, target.graph)
 
 

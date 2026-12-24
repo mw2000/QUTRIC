@@ -49,6 +49,7 @@ class Case:
 
 def _mask(distance: int, qubits: tuple[int, ...]) -> np.ndarray:
     mask = np.zeros(2 * distance**2, dtype=np.uint8)
+    assert all(0 <= qubit < len(mask) for qubit in qubits)
     mask[list(qubits)] = 1
     return mask
 
@@ -56,16 +57,20 @@ def _mask(distance: int, qubits: tuple[int, ...]) -> np.ndarray:
 class Random:
     """Draws from raw PCG64 words, which NumPy keeps stable across releases."""
 
-    def __init__(self, *seed: int):
+    def __init__(self, *seed: int) -> None:
         self._bits = np.random.PCG64(np.random.SeedSequence(seed))
 
     def uniform(self, count: int) -> np.ndarray:
         return (self._bits.random_raw(count) >> np.uint64(11)) * 2.0**-53
 
     def below(self, limit: int) -> int:
+        """An integer in [0, limit)."""
+        assert limit > 0
         return int(self.uniform(1)[0] * limit)
 
     def subset(self, items: np.ndarray, size: int) -> np.ndarray:
+        """`size` distinct items in random order."""
+        assert size <= len(items)
         return items[np.argsort(self.uniform(len(items)), kind="stable")[:size]]
 
 
@@ -117,6 +122,7 @@ def guaranteed_line(rng: Random, distance: int) -> Masks:
         # The other pair of loops: columns, then rows, of vertical edges.
         loops = {"z": loops["x"] + distance**2, "x": loops["z"] + distance**2}
     kind = ("x", "z")[rng.below(2)]
+    assert guaranteed(distance, erased=erased_count, errors=error_count)
     chosen = rng.subset(loops[kind], erased_count + error_count)
     erased, wrong = chosen[:erased_count], chosen[erased_count:]
     target = masks[0] if kind == "x" else masks[1]
@@ -187,7 +193,7 @@ def check(case: Case, decode: Decode) -> Outcome:
         failed[name] = code.logical_class(error ^ part) != 0
         erased = np.zeros(qubits, np.uint8) if erasure_mask is None else erasure_mask
         outside = int((error & ~erased.astype(bool)).sum())
-        if failed[name] and guaranteed(case.distance, int(erased.sum()), outside):
+        if failed[name] and guaranteed(case.distance, erased=int(erased.sum()), errors=outside):
             return Outcome(
                 f"{name} sector failed on {outside} errors and {erased.sum()} erasures, "
                 f"which distance {case.distance} must correct",
@@ -241,8 +247,8 @@ def chosen_classes(decode: Decode, distance: int) -> dict[str, np.ndarray]:
 def shrink[AnyCase](case: AnyCase, still_fails: Callable[[AnyCase], bool]) -> AnyCase:
     """Drop errors and erasures one at a time while the case keeps failing."""
     lists = [field.name for field in fields(case) if isinstance(getattr(case, field.name), tuple)]
-    changed = True
-    while changed:
+    passes_max = 1 + sum(len(getattr(case, name)) for name in lists)
+    for _ in range(passes_max):
         changed = False
         for name in lists:
             for item in getattr(case, name):
@@ -250,4 +256,6 @@ def shrink[AnyCase](case: AnyCase, still_fails: Callable[[AnyCase], bool]) -> An
                 smaller = replace(case, **{name: kept})
                 if still_fails(smaller):
                     case, changed = smaller, True
-    return case
+        if not changed:
+            return case
+    raise AssertionError("every pass but the last drops an item, so this is unreachable")

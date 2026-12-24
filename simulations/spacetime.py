@@ -36,6 +36,7 @@ class SpaceTimeCase:
 
 
 def edges(distance: int, layers: int, name: str) -> np.ndarray:
+    assert layers >= 1
     checks = sector(distance, name).checks
     ends = np.array([np.flatnonzero(column) for column in checks.T])
     nodes = distance**2
@@ -47,6 +48,7 @@ def edges(distance: int, layers: int, name: str) -> np.ndarray:
 def split(distance: int, layers: int, bits: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Data errors per layer, and wrong outcomes per layer (none in the last)."""
     data, checks = 2 * distance**2, distance**2
+    assert bits.shape == (layers * data + (layers - 1) * checks,)
     wrong = np.zeros((layers, checks), dtype=np.uint8)
     wrong[:-1] = bits[layers * data :].reshape(layers - 1, checks)
     return bits[: layers * data].reshape(layers, data), wrong
@@ -84,7 +86,9 @@ def guaranteed_line(
     loop = lane * distance + lanes if along_row else lanes * distance + lane
     loop = loop + vertical * distance**2 + data * (rng.uniform(distance) * layers).astype(int)
     erased_count = rng.below(distance)
-    chosen = rng.subset(loop, erased_count + (distance - 1 - erased_count) // 2)
+    fault_count = (distance - 1 - erased_count) // 2
+    assert guaranteed(distance, erased=erased_count, errors=fault_count)
+    chosen = rng.subset(loop, erased_count + fault_count)
     erased = np.zeros(layers * data + (layers - 1) * distance**2, dtype=bool)
     faults = erased.copy()
     erased[chosen[:erased_count]] = True
@@ -145,7 +149,7 @@ def check_space_time(case: SpaceTimeCase, decode: DecodeGraph) -> Outcome:
     residual = np.bitwise_xor.reduce(residual_layers)
     failed = sector(distance, name).logical_class(residual) != 0
     outside = int((faults & (1 - erased)).sum())
-    if failed and guaranteed(distance, int(erased.sum()), outside):
+    if failed and guaranteed(distance, erased=int(erased.sum()), errors=outside):
         return Outcome(
             f"failed on {outside} faults and {erased.sum()} erasures, "
             f"which distance {distance} must correct",

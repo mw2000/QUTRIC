@@ -56,7 +56,7 @@ def test_every_guaranteed_error_is_corrected(target, distance):
     decode = TARGETS[target]().toric
     qubits = range(2 * distance**2)
     for size in range(distance):
-        if not guaranteed(distance, 0, size):
+        if not guaranteed(distance, erased=0, errors=size):
             break
         for errors in combinations(qubits, size):
             for case in (Case(distance, errors, ()), Case(distance, (), errors)):

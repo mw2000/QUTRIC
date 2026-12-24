@@ -34,9 +34,14 @@ class Sector:
     def syndrome(self, error: np.ndarray) -> np.ndarray:
         return (self.checks @ error.astype(np.int64) % 2).astype(np.uint8)
 
-    def logical_class(self, cycle: np.ndarray) -> int:
-        """Homology class 0..3 of a cycle; 0 means it is a stabilizer."""
-        flips = self.logicals @ cycle.astype(np.int64) % 2
+    def logical_class(self, error: np.ndarray) -> int:
+        """Homology class 0..3; 0 means that a cycle is a stabilizer.
+
+        The class of an error with a syndrome depends on the choice of `logicals`. Compare it only
+        between errors that share the syndrome.
+        """
+        assert error.shape == (self.checks.shape[1],)
+        flips = self.logicals @ error.astype(np.int64) % 2
         return int(flips[0] + 2 * flips[1])
 
 
@@ -88,20 +93,26 @@ def rank(matrix: np.ndarray) -> int:
     """Rank over GF(2)."""
     rows = [int("".join(map(str, row)), 2) for row in matrix.astype(int) if row.any()]
     found = 0
-    while rows:
+    for _ in range(len(rows)):  # Each pass removes at least the pivot.
+        if not rows:
+            break
         pivot = rows.pop()
         found += 1
         low_bit = pivot & -pivot
         rows = [reduced for row in rows if (reduced := row ^ pivot if row & low_bit else row)]
+    assert not rows
+    assert found <= min(matrix.shape)
     return found
 
 
-def guaranteed(distance: int, erased: int, errors: int) -> bool:
+def guaranteed(distance: int, *, erased: int, errors: int) -> bool:
     """Theorem 1 of arXiv:1709.06218: t erasures and s errors with t + 2s < d.
 
     `errors` counts errors outside the erasure. Minimum-weight matching with
     zero-weight erased edges satisfies the same bound.
     """
+    assert erased >= 0
+    assert errors >= 0
     return erased + 2 * errors < distance
 
 
@@ -111,6 +122,7 @@ def erasure_is_ambiguous(code: Sector, erased: np.ndarray) -> bool:
     When they do not, every correction inside the erasure is equivalent, so any
     decoder that stays inside it must succeed.
     """
+    assert erased.shape == (code.checks.shape[1],)
     columns = np.flatnonzero(erased)
     checks = code.checks[:, columns]
     return rank(np.vstack([checks, code.logicals[:, columns]])) > rank(checks)
@@ -151,6 +163,7 @@ class Exhaustive:
 
 @cache
 def exhaustive(distance: int, name: str) -> Exhaustive:
+    assert distance >= 2
     assert distance <= EXHAUSTIVE_MAX_DISTANCE
     code = sector(distance, name)
     bits = 1 << np.arange(distance**2)
@@ -165,8 +178,11 @@ def exhaustive(distance: int, name: str) -> Exhaustive:
         weights = np.concatenate([weights, weights + 1])
     counts = np.zeros((2**distance**2, 4, 2 * distance**2 + 1), dtype=np.int64)
     np.add.at(counts, (syndromes, classes, weights), 1)
+    assert counts.sum() == 2 ** (2 * distance**2), "every error is counted once"
     return Exhaustive(counts)
 
 
 def unpack_syndrome(value: int, distance: int) -> np.ndarray:
+    """Bit i of `value` is check i."""
+    assert 0 <= value < 2 ** (distance**2)
     return ((value >> np.arange(distance**2)) & 1).astype(np.uint8)

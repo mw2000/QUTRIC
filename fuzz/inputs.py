@@ -40,10 +40,11 @@ def _far_pair(rng: Random, distance: int) -> np.ndarray:
 def _doubling_gaps(rng: Random, distance: int) -> np.ndarray:
     """Defects on one line with gaps 1, 2, 4, ...: each merge leaves an odd cluster."""
     defects = np.zeros((distance, distance), dtype=bool)
-    position, gap = 0, 1
-    while position < distance:
-        defects[0, position] = True
-        position, gap = position + gap, gap * 2
+    # The columns are 0, 1, 3, 7, ..., one less than each power of two.
+    for exponent in range(distance.bit_length()):
+        column = 2**exponent - 1
+        assert column < distance
+        defects[0, column] = True
     return (defects if rng.below(2) else defects.T).ravel()
 
 
@@ -86,6 +87,8 @@ def valid_input(distance: int, seed: int) -> tuple[np.ndarray, np.ndarray | None
         defects = DEFECTS[rng.below(len(DEFECTS))](rng, distance)
         if defects.sum() % 2:
             defects[rng.below(len(defects))] ^= True
+        assert defects.shape == (distance**2,)
+        assert defects.sum() % 2 == 0, "an odd sector has no solution"
         sectors.append(defects)
     return np.concatenate(sectors).astype(np.uint8), _erasure(rng, distance)
 
@@ -95,7 +98,7 @@ def invalid_syndromes(distance: int) -> Iterator[tuple[str, object]]:
     size = 2 * distance**2
     good = np.zeros(size, dtype=np.uint8)
 
-    def pair(first, second, dtype) -> np.ndarray:
+    def pair(first: float, second: float, dtype: type[np.generic]) -> np.ndarray:
         syndrome = np.zeros(size, dtype=dtype)
         syndrome[0], syndrome[1] = first, second
         return syndrome

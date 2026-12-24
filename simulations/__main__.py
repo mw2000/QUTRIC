@@ -36,28 +36,33 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, default=30)
     parser.add_argument("--seed", type=int, default=0, help="first seed to run")
     parser.add_argument("--distances", type=int, nargs="+", default=[2, 3, 4, 5, 7, 8, 11, 16])
-    args = parser.parse_args()
-    target = TARGETS[args.target]()
+    arguments = parser.parse_args()
 
-    if args.replay:
-        outcome = check_case(load_case(args.replay), target)
+    if arguments.replay:
+        outcome = check_case(load_case(arguments.replay), TARGETS[arguments.target]())
         print(outcome.violation or f"no violation; logical failures: {outcome.failed}")
         return int(outcome.violation is not None)
+    return search(arguments.target, arguments.distances, arguments.seed, arguments.seconds)
 
-    deadline = time.monotonic() + args.seconds
+
+def search(name: str, distances: list[int], seed_first: int, seconds: float) -> int:
+    """Run every scenario at every distance, seed after seed, until the time is up."""
+    assert len(distances) > 0
+    target = TARGETS[name]()
+    deadline = time.monotonic() + seconds
     cases = 0
-    for seed in count(args.seed):
-        for distance in args.distances:
+    for seed in count(seed_first):  # The deadline bounds this loop.
+        for distance in distances:
             for scenario in SCENARIOS:
                 with hang_guard(f"{scenario} distance={distance} seed={seed}"):
                     case = generate_case(scenario, distance, seed)
                     outcome = check_case(case, target)
                 if outcome.violation:
-                    return report(case, outcome.violation, args.target)
+                    return report(case, outcome.violation, name)
                 cases += 1
         if time.monotonic() >= deadline:
             break
-    print(f"{args.target}: {cases} cases, seeds {args.seed}..{seed}, no violation")
+    print(f"{name}: {cases} cases, seeds {seed_first}..{seed}, no violation")
     return 0
 
 

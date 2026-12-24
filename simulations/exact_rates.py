@@ -9,7 +9,7 @@ the best rate any decoder can reach. Distance 4 covers 2**32 errors and 2**15 sy
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
+from functools import cache, partial
 
 import numpy as np
 import pymatching
@@ -18,6 +18,22 @@ from qutric.reference import DecodingGraph, decode_graph
 from simulations.oracle import Exhaustive, sector, unpack_syndrome
 
 RATES = (0.01, 0.05, 0.10)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max-distance", type=int, choices=(2, 3, 4), default=4)
+    arguments = parser.parse_args()
+    print(
+        "| L | Errors | Decoder | Lightest failures | "
+        + " | ".join(f"p = {p}" for p in RATES)
+        + " |"
+    )
+    print("| --- | --- | --- | --- | " + " | ".join("---" for _ in RATES) + " |")
+    with ProcessPoolExecutor() as pool:
+        for distance in range(2, arguments.max_distance + 1):
+            for name in "zx":
+                report(distance, name, pool)
 
 
 def count_errors(distance: int, name: str) -> Exhaustive:
@@ -38,21 +54,16 @@ def count_errors(distance: int, name: str) -> Exhaustive:
 
 def union_find_class(distance: int, name: str, growth: str, value: int) -> int:
     code = sector(distance, name)
-    correction = decode_graph(
-        _graph(distance, name), unpack_syndrome(value, distance), growth=growth
-    )
-    return code.logical_class(correction.correction)
+    syndrome = unpack_syndrome(value, distance)
+    decoding = decode_graph(_graph(distance, name), syndrome, growth=growth)
+    return code.logical_class(decoding.correction)
 
 
-_graphs: dict[tuple[int, str], DecodingGraph] = {}
-
-
+@cache
 def _graph(distance: int, name: str) -> DecodingGraph:
     """The oracle's checks as a graph, so the numbering here is independent of lattice.py."""
-    if (distance, name) not in _graphs:
-        edges = [np.flatnonzero(column) for column in sector(distance, name).checks.T]
-        _graphs[distance, name] = DecodingGraph(distance**2, np.array(edges))
-    return _graphs[distance, name]
+    edges = [np.flatnonzero(column) for column in sector(distance, name).checks.T]
+    return DecodingGraph(distance**2, np.array(edges))
 
 
 def report(distance: int, name: str, pool: ProcessPoolExecutor) -> None:
@@ -86,22 +97,6 @@ def report(distance: int, name: str, pool: ProcessPoolExecutor) -> None:
         assert all(rate >= best - 1e-12 for rate, best in zip(rates, optimal, strict=True))
         label = f"| {distance} | {name.upper()} | {decoder} | {failures[lightest]} of weight "
         print(f"{label}{lightest} | " + " | ".join(f"{r:.3e}" for r in rates) + " |")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--max-distance", type=int, choices=(2, 3, 4), default=4)
-    arguments = parser.parse_args()
-    print(
-        "| L | Errors | Decoder | Lightest failures | "
-        + " | ".join(f"p = {p}" for p in RATES)
-        + " |"
-    )
-    print("| --- | --- | --- | --- | " + " | ".join("---" for _ in RATES) + " |")
-    with ProcessPoolExecutor() as pool:
-        for distance in range(2, arguments.max_distance + 1):
-            for name in "zx":
-                report(distance, name, pool)
 
 
 if __name__ == "__main__":

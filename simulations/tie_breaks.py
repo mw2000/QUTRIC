@@ -7,6 +7,7 @@ rounds and one perfect round, with data and measurement errors at the same rate.
 """
 
 import argparse
+import math
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -24,6 +25,24 @@ from qutric.reference import (
 BATCH = 100
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dimension", type=int, choices=(2, 3), required=True)
+    parser.add_argument("--distance", type=int, required=True)
+    parser.add_argument("--rate", type=float, required=True)
+    parser.add_argument("--shots", type=int, default=4800)
+    parser.add_argument("--seed", type=int, default=20261224)
+    options = parser.parse_args()
+    run = partial(failures, options.dimension, options.distance, options.rate, options.seed)
+    with ProcessPoolExecutor() as pool:
+        failed = np.hstack(list(pool.map(run, range(math.ceil(options.shots / BATCH)))))
+    shots = failed.shape[1]
+    print(f"{options.dimension}D, L = {options.distance}, p = {options.rate}, {shots} shots")
+    for name, row in zip(RULES, failed, strict=True):
+        error = 1.96 * (row.mean() * (1 - row.mean()) / shots) ** 0.5
+        print(f"  {name}: {row.mean():.4f} ± {error:.4f}")
+
+
 class _LowestNodeFirst(_SyndromeValidation):
     def priority(self, root: int) -> tuple[int, int, int]:
         size, _, lowest_node = super().priority(root)
@@ -39,6 +58,8 @@ RULES = {
 
 def failures(dimension: int, distance: int, rate: float, seed: int, batch: int) -> np.ndarray:
     """Shape (rules, BATCH): which shots each rule fails."""
+    assert dimension in (2, 3)
+    assert 0 < rate < 1
     code = ToricCode(distance)
     nodes, edges, logicals = code.num_vertices, code.primal_edges, code.logical_x
     # Edges that can fail. The perfect last round adds no data errors of its own.
@@ -59,31 +80,13 @@ def failures(dimension: int, distance: int, rate: float, seed: int, batch: int) 
         defects = graph.syndrome_of(error)
         for row, (validation_type, run) in enumerate(RULES.values()):
             validation = validation_type(graph, defects, np.zeros_like(error))
-            run(validation, False)
+            run(validation, check=False)
             grown = [support == FULLY_GROWN for support in validation.support]
             correction, _ = _peel(graph, grown, defects)
             outcome = evaluate_correction(graph, logicals, error, correction)
             assert outcome.syndrome_consistent
             failed[row, shot] = outcome.logical_failure
     return failed
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dimension", type=int, choices=(2, 3), required=True)
-    parser.add_argument("--distance", type=int, required=True)
-    parser.add_argument("--rate", type=float, required=True)
-    parser.add_argument("--shots", type=int, default=4800)
-    parser.add_argument("--seed", type=int, default=20261224)
-    options = parser.parse_args()
-    run = partial(failures, options.dimension, options.distance, options.rate, options.seed)
-    with ProcessPoolExecutor() as pool:
-        failed = np.hstack(list(pool.map(run, range(-(-options.shots // BATCH)))))
-    shots = failed.shape[1]
-    print(f"{options.dimension}D, L = {options.distance}, p = {options.rate}, {shots} shots")
-    for name, row in zip(RULES, failed, strict=True):
-        error = 1.96 * (row.mean() * (1 - row.mean()) / shots) ** 0.5
-        print(f"  {name}: {row.mean():.4f} ± {error:.4f}")
 
 
 if __name__ == "__main__":
