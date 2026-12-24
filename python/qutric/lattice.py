@@ -9,12 +9,16 @@ from numpy.typing import NDArray
 Bits = NDArray[np.uint8]
 Ids = NDArray[np.int64]
 
+MAX_DISTANCE = 1024
+"""Largest accepted distance: about two million data qubits."""
+
 
 @dataclass(frozen=True)
 class ToricCode:
     """Lattice, stabilizers and logical operators of the distance-L toric code.
 
-    Arrays are built on first use, cached, and read-only.
+    Arrays are built on first use, cached, and read-only. `star_matrix` and `plaquette_matrix` are
+    dense, 2L⁴ bytes each, and meant for checks on small codes. Everything else grows as L².
     """
 
     distance: int
@@ -24,6 +28,8 @@ class ToricCode:
             raise TypeError(f"distance must be an int, got {type(self.distance).__name__}")
         if self.distance < 2:
             raise ValueError(f"distance must be at least 2, got {self.distance}")
+        if self.distance > MAX_DISTANCE:
+            raise ValueError(f"distance must be at most {MAX_DISTANCE}, got {self.distance}")
 
     @property
     def num_qubits(self) -> int:

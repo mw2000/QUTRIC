@@ -4,7 +4,7 @@ This file is the source of truth for numbering, signs and array layouts. `python
 
 ## The lattice has 2L² edges, numbered by row and column
 
-L ≥ 2, and all row and column arithmetic is modulo L. At L = 2 some node pairs share two distinct edges, so identify edges by ID, never by endpoints.
+2 ≤ L ≤ 1024, and all row and column arithmetic is modulo L. At L = 2 some node pairs share two distinct edges, so identify edges by ID, never by endpoints. The upper limit bounds memory, and `ToricCode` rejects anything outside the range.
 
 | Object | ID | Meaning |
 | --- | --- | --- |

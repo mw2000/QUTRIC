@@ -8,7 +8,7 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | --- | --- |
 | Toric lattice, stabilizers, logical operators, space-time graph | Done, checked over GF(2) |
 | Stim circuits for code-capacity, phenomenological and circuit-level noise | Done, every single fault checked against the lattice in the first two |
-| Python reference decoder | In progress |
+| Python reference decoder, with uniform and weighted growth | Done, checked by the [simulator](simulations/), [fuzzer](fuzz/) and [end-to-end tests](tests/e2e/) |
 | Rust decoder and Python bindings | In progress |
 | Threshold study against minimum-weight perfect matching | In progress. No threshold is claimed yet |
 | Benchmarks | Suite in [benchmarks/](benchmarks/README.md). No union-find result yet |
@@ -55,7 +55,7 @@ print(f"{failures} logical failures in 2000 shots")
 
 ## Limitations
 
-- Only the square toric code with periodic boundaries is supported.
+- Only the square toric code with periodic boundaries is supported, for distances 2 to 1024.
 - The sectors are decoded separately, which ignores the correlation that Y errors create.
 - Crosstalk, leakage and coherent errors are not modeled.
 

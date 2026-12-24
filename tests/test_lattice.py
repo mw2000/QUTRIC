@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from qutric.lattice import ToricCode, project_space_time, space_time_edges
+from qutric.lattice import MAX_DISTANCE, ToricCode, project_space_time, space_time_edges
 
 DISTANCES = [2, 3, 4, 5, 8]
 
@@ -97,8 +97,8 @@ def test_space_time_projection_keeps_the_total_syndrome():
     assert (code.star_matrix.astype(int) @ projected % 2 == total).all()
 
 
-@pytest.mark.parametrize("distance", [1, 0, -3])
-def test_rejects_small_distance(distance):
+@pytest.mark.parametrize("distance", [1, 0, -3, MAX_DISTANCE + 1])
+def test_rejects_distance_out_of_range(distance):
     with pytest.raises(ValueError):
         ToricCode(distance)
 
