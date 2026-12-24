@@ -64,11 +64,12 @@ def simulate_all(jobs: list[tuple], output: Path) -> None:
         def simulate(job: tuple) -> list:
             time, growth, boundary, ties, size, p, seed, shots = job
             arguments = [size, time, growth, boundary, ties, p / 100, shots, seed]
-            output = subprocess.run(
+            counts = subprocess.run(
                 [binary, *map(str, arguments)], capture_output=True, text=True, check=True
             ).stdout
-            return [*job[:-1], *output.strip().split(",")]
+            return [*job[:-1], *counts.strip().split(",")]
 
+        # Threads suffice, because each one only waits for its own process.
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             rows = list(pool.map(simulate, jobs))
     with output.open("w", newline="") as file:

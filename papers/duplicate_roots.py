@@ -15,6 +15,7 @@ Needs g++. `run` rewrites papers/duplicate_roots.csv; docs/research.md quotes `r
 import csv
 import math
 import sys
+from typing import NamedTuple
 
 import numpy as np
 from infer_choices import FIELDS, HERE, simulate_all
@@ -92,53 +93,85 @@ def report() -> None:
             for r in paper
             if (r["lattice"], r["growth"]) == (lattice, figure_growth)
         }
-        rates = {key: float(r["logical_error_percent"]) / 100 for key, r in curve.items()}
-        # Sampling error, and the rounding of the CSV to 0.01%, which matters at low rates.
-        spread = {
-            key: math.sqrt(v**2 * (1 - v) / FAILURES_PER_POINT + 1e-8 / 12)
-            for key, v in rates.items()
-        }
-        points = np.array([(p, size, rates[size, p], spread[size, p]) for size, p in curve])
+        points = np.array([paper_point(row) for row in curve.values()])
         fits = [threshold(points, centre, half_width, smallest) for smallest in sizes[:2]]
         print(
             f"{lattice} {figure_growth}: published points fit {fits[0]}, no L={sizes[0]} {fits[1]}"
         )
-        own = [f"L={size} {scatter(points[points[:, 1] == size])}" for size in sizes]
-        print(f"  scatter of its points around smooth curves: {', '.join(own)}")
+        print(f"  scatter of its points around smooth curves: {scatters(points, sizes)}")
         for growth, boundary, _ in READINGS:
             if rule(growth) != figure_growth:
                 continue
             chosen = [
                 r for r in rows if tuple(r[f] for f in FIELDS[:3]) == (time, growth, boundary)
             ]
-            ours, terms = [], []  # terms: L, inside the axes, gap, squared deviation, ratio
-            for r in chosen:
-                size, p, shots = int(r["L"]), float(r["p_z_percent"]), int(r["shots"])
-                rate = int(r["failures"]) / shots
-                variance = rate * (1 - rate) / shots
-                ours.append((p, size, rate, math.sqrt(variance)))
-                gap = rate - rates[size, p]
-                inside = curve[size, p]["inside_plotted_range"] == "1"
-                deviation = gap**2 / (variance + spread[size, p] ** 2)
-                terms.append((size, inside, gap, deviation, rate / rates[size, p]))
-            fits = [threshold(np.array(ours), centre, half_width, s) for s in sizes[:2]]
+            ours = np.array([our_point(row) for row in chosen])
+            fits = [threshold(ours, centre, half_width, s) for s in sizes[:2]]
             print(f"  {growth} {boundary}: fit {fits[0]}, no L={sizes[0]} {fits[1]}")
-            for name, group in (
-                ("inside the axes", [t for t in terms if t[1]]),
-                ("cut off by them", [t for t in terms if not t[1]]),
-                *((f"L={size}", [t for t in terms if t[0] == size and t[1]]) for size in sizes),
-            ):
-                total = sum(t[3] for t in group)
-                print(
-                    f"    {name:15s} {len(group):2d} points, chi2 {total:6.0f}, "
-                    f"tail {chi2_distribution.sf(total, len(group)):.1g}, "
-                    f"largest term {max(t[3] for t in group):.0f}, "
-                    f"mean gap {100 * np.mean([t[2] for t in group]):+.2f} pp, "
-                    f"mean ratio {np.mean([t[4] for t in group]):.3f}"
-                )
-            curves = np.array(ours)
-            own = [f"L={n} {scatter(curves[curves[:, 1] == n])}" for n in sizes]
-            print(f"    scatter of our points around smooth curves: {', '.join(own)}")
+            print_gaps([compare(point, curve) for point in ours], sizes)
+            print(f"    scatter of our points around smooth curves: {scatters(ours, sizes)}")
+
+
+def paper_point(row: dict) -> tuple[float, int, float, float]:
+    """p, L, rate and sigma of a published point."""
+    rate = float(row["logical_error_percent"]) / 100
+    # Sampling error, and the rounding of the CSV to 0.01%, which matters at low rates.
+    sigma = math.sqrt(rate**2 * (1 - rate) / FAILURES_PER_POINT + 1e-8 / 12)
+    return float(row["p_z_percent"]), int(row["L"]), rate, sigma
+
+
+def our_point(row: dict) -> tuple[float, int, float, float]:
+    """p, L, rate and sigma of a simulated point."""
+    shots = int(row["shots"])
+    assert shots > 0
+    rate = int(row["failures"]) / shots
+    return float(row["p_z_percent"]), int(row["L"]), rate, math.sqrt(rate * (1 - rate) / shots)
+
+
+class Gap(NamedTuple):
+    """One simulated point against the published point at the same L and p."""
+
+    size: int
+    inside_axes: bool
+    gap: float
+    chi2: float
+    ratio: float
+
+
+def compare(point: np.ndarray, curve: dict[tuple[int, float], dict]) -> Gap:
+    p, size, rate, sigma = point
+    row = curve[int(size), float(p)]
+    _, _, paper_rate, paper_sigma = paper_point(row)
+    gap = rate - paper_rate
+    return Gap(
+        size=int(size),
+        inside_axes=row["inside_plotted_range"] == "1",
+        gap=gap,
+        chi2=gap**2 / (sigma**2 + paper_sigma**2),
+        ratio=rate / paper_rate,
+    )
+
+
+def print_gaps(gaps: list[Gap], sizes: list[int]) -> None:
+    """Summarize inside the plot's axes, outside them, and per size inside them."""
+    inside = [g for g in gaps if g.inside_axes]
+    for name, group in (
+        ("inside the axes", inside),
+        ("cut off by them", [g for g in gaps if not g.inside_axes]),
+        *((f"L={size}", [g for g in inside if g.size == size]) for size in sizes),
+    ):
+        total = sum(g.chi2 for g in group)
+        print(
+            f"    {name:15s} {len(group):2d} points, chi2 {total:6.0f}, "
+            f"tail {chi2_distribution.sf(total, len(group)):.1g}, "
+            f"largest term {max(g.chi2 for g in group):.0f}, "
+            f"mean gap {100 * np.mean([g.gap for g in group]):+.2f} pp, "
+            f"mean ratio {np.mean([g.ratio for g in group]):.3f}"
+        )
+
+
+def scatters(points: np.ndarray, sizes: list[int]) -> str:
+    return ", ".join(f"L={size} {scatter(points[points[:, 1] == size])}" for size in sizes)
 
 
 if __name__ == "__main__":

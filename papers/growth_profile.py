@@ -18,36 +18,6 @@ WORKLOADS = [(17, 1, p) for p in (0.001, 0.01, 0.03, 0.05, 0.08, 0.1)]
 WORKLOADS += [(9, 10, p) for p in (0.001, 0.01, 0.025)] + [(13, 14, 0.01)]
 
 
-class Recorder(_SyndromeValidation):
-    """Notes the boundary size of each cluster that grows, and the state after round one."""
-
-    def __init__(self, graph: DecodingGraph, defects: np.ndarray) -> None:
-        super().__init__(graph, defects, np.zeros(graph.edge_count, dtype=np.uint8))
-        self.nodes = np.flatnonzero(defects).tolist()
-        self.boundary_sizes: list[int] = []
-
-    def grow(self, roots: list[int]) -> list[int]:
-        self.boundary_sizes += [len(self.clusters.boundary[root]) for root in roots]
-        grown = super().grow(roots)
-        if self.iterations == len(self.nodes):
-            self.check_round_one()
-            roots_now = [self.clusters.find(node) for node in self.nodes]
-            self.size_after_round_one = [self.clusters.size[root] for root in roots_now]
-            self.odd_after_round_one = [self.clusters.odd[root] for root in roots_now]
-        return grown
-
-    def check_round_one(self) -> None:
-        defects = self.defects
-        expected = [int(defects[u]) + int(defects[v]) for u, v in self.graph.endpoints]
-        assert self.support == expected, "round one is not one parallel round"
-
-    def settled_defects(self) -> int:
-        """Defects whose cluster was even after round one and never changed again."""
-        final = [self.clusters.size[self.clusters.find(node)] for node in self.nodes]
-        states = zip(self.odd_after_round_one, self.size_after_round_one, final, strict=True)
-        return sum(not odd and before == after for odd, before, after in states)
-
-
 def main() -> None:
     print("  L layers      p  defects  settled  shots done  steps/defect  size<=16  edges/defect")
     for distance, layers, p in WORKLOADS:
@@ -74,6 +44,38 @@ def main() -> None:
             f"{done / SHOTS:11.1%} {steps / defects:13.2f} {small / steps:9.2%} "
             f"{grown_edges / defects:13.2f}"
         )
+
+
+class Recorder(_SyndromeValidation):
+    """Notes the boundary size of each cluster that grows, and the state after round one."""
+
+    def __init__(self, graph: DecodingGraph, defects: np.ndarray) -> None:
+        super().__init__(graph, defects, np.zeros(graph.edge_count, dtype=np.uint8))
+        self.nodes = np.flatnonzero(defects).tolist()
+        self.boundary_sizes: list[int] = []
+
+    def grow(self, roots: list[int]) -> list[int]:
+        self.boundary_sizes += [len(self.clusters.boundary[root]) for root in roots]
+        grown = super().grow(roots)
+        if self.iterations == len(self.nodes):
+            self.check_round_one()
+            roots_now = [self.clusters.find(node) for node in self.nodes]
+            self.size_after_round_one = [self.clusters.size[root] for root in roots_now]
+            self.odd_after_round_one = [self.clusters.odd[root] for root in roots_now]
+        return grown
+
+    def check_round_one(self) -> None:
+        defects = self.defects
+        expected = [int(defects[u]) + int(defects[v]) for u, v in self.graph.endpoints]
+        assert len(self.nodes) == int(defects.sum())
+        assert self.support == expected, "round one is not one parallel round"
+
+    def settled_defects(self) -> int:
+        """Defects whose cluster was even after round one and never changed again."""
+        assert self.iterations >= len(self.nodes), "round one is not over"
+        final = [self.clusters.size[self.clusters.find(node)] for node in self.nodes]
+        states = zip(self.odd_after_round_one, self.size_after_round_one, final, strict=True)
+        return sum(not odd and before == after for odd, before, after in states)
 
 
 if __name__ == "__main__":
