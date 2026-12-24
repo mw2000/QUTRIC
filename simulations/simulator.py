@@ -8,14 +8,17 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
-from pathlib import Path
+from dataclasses import asdict, dataclass, fields, replace
 
 import numpy as np
 
-from simulations.oracle import erasure_is_ambiguous, guaranteed, sector
-
-REGRESSIONS = Path(__file__).parent / "regressions"
+from simulations.oracle import (
+    erasure_is_ambiguous,
+    exhaustive,
+    guaranteed,
+    sector,
+    unpack_syndrome,
+)
 
 
 @dataclass(frozen=True)
@@ -42,14 +45,6 @@ class Case:
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2) + "\n"
-
-    @staticmethod
-    def from_json(text: str) -> Case:
-        raw = json.loads(text)
-        for key in ("x_errors", "z_errors", "erased"):
-            if raw[key] is not None:
-                raw[key] = tuple(raw[key])
-        return Case(**raw)
 
 
 def _mask(distance: int, qubits: tuple[int, ...]) -> np.ndarray:
@@ -226,15 +221,33 @@ def check_correction(distance: int, syndrome: np.ndarray, correction: object) ->
     return None
 
 
-def shrink(case: Case, still_fails: Callable[[Case], bool]) -> Case:
+def chosen_classes(decode: Decode, distance: int) -> dict[str, np.ndarray]:
+    """Logical class of the decoder's correction for every syndrome of each sector."""
+    checks, qubits = distance**2, 2 * distance**2
+    chosen = {name: np.zeros(2**checks, dtype=np.int64) for name in "xz"}
+    reachable = exhaustive(distance, "x").syndromes()
+    # Pair each syndrome with a different one in the other sector to expose mixing.
+    for x_value, z_value in zip(reachable, np.roll(reachable, 1), strict=True):
+        parts = {"z": unpack_syndrome(z_value, distance), "x": unpack_syndrome(x_value, distance)}
+        correction = decode(distance, np.concatenate([parts["z"], parts["x"]]), None)
+        halves = {"x": correction[:qubits], "z": correction[qubits:]}
+        for name, value in (("x", x_value), ("z", z_value)):
+            code = sector(distance, name)
+            np.testing.assert_array_equal(code.syndrome(halves[name]), parts[name])
+            chosen[name][value] = code.logical_class(halves[name])
+    return chosen
+
+
+def shrink[AnyCase](case: AnyCase, still_fails: Callable[[AnyCase], bool]) -> AnyCase:
     """Drop errors and erasures one at a time while the case keeps failing."""
+    lists = [field.name for field in fields(case) if isinstance(getattr(case, field.name), tuple)]
     changed = True
     while changed:
         changed = False
-        for field in ("x_errors", "z_errors", "erased"):
-            for qubit in getattr(case, field) or ():
-                kept = tuple(q for q in getattr(case, field) if q != qubit)
-                smaller = replace(case, **{field: kept})
+        for name in lists:
+            for item in getattr(case, name):
+                kept = tuple(other for other in getattr(case, name) if other != item)
+                smaller = replace(case, **{name: kept})
                 if still_fails(smaller):
                     case, changed = smaller, True
     return case

@@ -5,27 +5,9 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from simulations.oracle import exhaustive, guaranteed, sector, unpack_syndrome
-from simulations.simulator import Case, Random, check
+from simulations.oracle import exhaustive, guaranteed, unpack_syndrome
+from simulations.simulator import Case, Random, check, chosen_classes
 from simulations.targets import TARGETS
-
-
-def chosen_classes(target: str, distance: int) -> dict[str, np.ndarray]:
-    """Logical class of the decoder's correction for every syndrome of each sector."""
-    decode = TARGETS[target]()
-    checks, qubits = distance**2, 2 * distance**2
-    chosen = {name: np.zeros(2**checks, dtype=np.int64) for name in "xz"}
-    reachable = exhaustive(distance, "x").syndromes()
-    # Pair each syndrome with a different one in the other sector to expose mixing.
-    for x_value, z_value in zip(reachable, np.roll(reachable, 1), strict=True):
-        parts = {"z": unpack_syndrome(z_value, distance), "x": unpack_syndrome(x_value, distance)}
-        correction = decode(distance, np.concatenate([parts["z"], parts["x"]]), None)
-        halves = {"x": correction[:qubits], "z": correction[qubits:]}
-        for name, value in (("x", x_value), ("z", z_value)):
-            code = sector(distance, name)
-            np.testing.assert_array_equal(code.syndrome(halves[name]), parts[name])
-            chosen[name][value] = code.logical_class(halves[name])
-    return chosen
 
 
 @pytest.mark.parametrize("name", ["x", "z"])
@@ -44,8 +26,8 @@ def test_oracle_agrees_with_known_code_properties(distance, name):
 def test_monte_carlo_matches_exact_failure_rate(target, distance):
     """Sampling, decoding and failure counting together reproduce the exact rate."""
     p, shots = 0.08, 4000
-    chosen = chosen_classes(target, distance)
-    decode, rng = TARGETS[target](), Random(20261224, distance)
+    chosen = chosen_classes(TARGETS[target]().toric, distance)
+    decode, rng = TARGETS[target]().toric, Random(20261224, distance)
     failures = dict.fromkeys("xz", 0)
     for _ in range(shots):
         x, z = (rng.uniform(4 * distance**2) < p).reshape(2, -1)
@@ -62,7 +44,7 @@ def test_monte_carlo_matches_exact_failure_rate(target, distance):
 def test_matching_corrections_have_minimum_weight():
     """The baseline finds the lightest correction, so distance loses nothing to rounding."""
     distance, table = 3, exhaustive(3, "z")
-    decode = TARGETS["pymatching"]()
+    decode = TARGETS["pymatching"]().toric
     for value in table.syndromes():
         syndrome = np.concatenate([unpack_syndrome(value, 3), np.zeros(9, np.uint8)])
         assert decode(distance, syndrome, None).sum() == table.minimum_weight(value)
@@ -71,7 +53,7 @@ def test_matching_corrections_have_minimum_weight():
 @pytest.mark.parametrize("distance", [3, 4, 5])
 def test_every_guaranteed_error_is_corrected(target, distance):
     """Every error set with 2s < d, one sector at a time."""
-    decode = TARGETS[target]()
+    decode = TARGETS[target]().toric
     qubits = range(2 * distance**2)
     for size in range(distance):
         if not guaranteed(distance, 0, size):

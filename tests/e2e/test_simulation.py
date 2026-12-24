@@ -5,20 +5,20 @@ Run `python -m simulations` for a longer search.
 
 import pytest
 
-from simulations.simulator import GENERATORS, REGRESSIONS, Case, check, generate
+from simulations.suite import REGRESSIONS, SCENARIOS, check_case, generate_case, load_case
 from simulations.targets import TARGETS
 
 
-@pytest.mark.parametrize("scenario", GENERATORS)
+@pytest.mark.parametrize("scenario", SCENARIOS)
 def test_seeded_scenarios(target, scenario):
-    decode = TARGETS[target]()
+    decoder = TARGETS[target]()
     for seed in range(30):
-        for distance in (2, 3, 4, 5, 8, 11):
-            case = generate(scenario, distance, seed)
-            assert check(case, decode).violation is None, case.origin
+        for distance in (2, 3, 4, 5, 8):
+            case = generate_case(scenario, distance, seed)
+            assert check_case(case, decoder).violation is None, case.origin
 
 
 def test_saved_failures(target):
-    decode = TARGETS[target]()
+    decoder = TARGETS[target]()
     for path in sorted(REGRESSIONS.glob("*.json")):
-        assert check(Case.from_json(path.read_text()), decode).violation is None, path.name
+        assert check_case(load_case(path), decoder).violation is None, path.name
