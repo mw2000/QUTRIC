@@ -1,8 +1,9 @@
-# Sizes and error rates of Fig. 6(b) of arXiv:1709.06218, ending in a perfect round.
+# Sizes and error rates of Fig. 6(b) of arXiv:1709.06218, ending in a perfect round. An experiment
+# can do this, but the published points fit periodic time instead (uf-3d-periodic).
 name = "uf-3d"
 noise = "phenomenological"
 decoders = ["rust_weighted", "rust_uniform", "pymatching"]
 distances = [6, 10, 14, 18]
 probabilities = [0.024, 0.0245, 0.025, 0.0255, 0.026, 0.0265, 0.027, 0.0275, 0.028]
-shots = 400_000
+shots = 200_000
 seed = 20261224

@@ -68,6 +68,11 @@ def _analyze(path: Path, figures_dir: Path) -> None:
             for small, large in pairwise(sorted(experiment["distances"]))
         }
         fit, interval, full = estimate.main.fit, estimate.main.interval, estimate.range
+        if not _is_resolved(points, estimate):
+            # Fitting a crossing that was not sampled is extrapolation, however tight it looks.
+            summary[decoder] = {"p_th": None, "crossings_95": crossings}
+            print(f"{experiment['name']} {decoder}: the curves do not cross in the sampled range")
+            continue
         summary[decoder] = {
             "p_th": fit.p_th,
             "statistical_95": interval,
@@ -88,6 +93,11 @@ def _analyze(path: Path, figures_dir: Path) -> None:
             print(f"  L = {sizes} cross at {text}")
     path.with_suffix(".thresholds.json").write_text(json.dumps(summary, indent=2) + "\n")
     _plot(experiment, rows, estimates, figures_dir)
+
+
+def _is_resolved(points: Points, estimate: Estimate) -> bool:
+    low, high = estimate.range
+    return points.p.min() <= low and high <= points.p.max()
 
 
 def _plot(
@@ -142,12 +152,12 @@ def _plot(
                     color=color,
                     linewidth=1,
                 )
-            low, high = estimate.range
-            axis.axvspan(100 * low, 100 * high, color="0.8", linewidth=0)
-            axis.set_title(
-                f"{decoder}\n$p_{{th}}$ = {estimate.main.fit.p_th:.2%} [{low:.2%}, {high:.2%}]",
-                fontsize=9,
-            )
+            title = "no crossing in the sampled range"
+            if _is_resolved(points, estimate):
+                low, high = estimate.range
+                axis.axvspan(100 * low, 100 * high, color="0.8", linewidth=0)
+                title = f"$p_{{th}}$ = {estimate.main.fit.p_th:.2%} [{low:.2%}, {high:.2%}]"
+            axis.set_title(f"{decoder}\n{title}", fontsize=9)
             axis.set_xlabel("Physical Z error rate p (%)")
         axes[0][0].set_ylabel("Logical failure rate (either qubit)")
         axes[0][0].legend(frameon=False)

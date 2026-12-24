@@ -1,0 +1,47 @@
+{
+  "experiment": {
+    "name": "uniform-3d-periodic",
+    "noise": "phenomenological_periodic",
+    "decoders": [
+      "rust_uniform",
+      "rust_weighted"
+    ],
+    "distances": [
+      6,
+      10,
+      14,
+      18
+    ],
+    "probabilities": [
+      0.02,
+      0.021,
+      0.022,
+      0.023,
+      0.024,
+      0.025,
+      0.026
+    ],
+    "shots": 200000,
+    "seed": 20261224
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "c5dd60b9e9e299edcb82b853fb604a6cff547172",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T17:39:59Z"
+    }
+  ]
+}

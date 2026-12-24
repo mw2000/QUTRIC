@@ -1,0 +1,9 @@
+# Sizes and rates of the uniform-growth plot in the arXiv source of 1709.06218 (not in the paper).
+# For comparison point by point only: the range of p is too wide for the threshold fit.
+name = "uniform-2d"
+noise = "code_capacity"
+decoders = ["rust_uniform", "rust_weighted"]
+distances = [6, 10, 14, 18, 22]
+probabilities = [0.088, 0.090, 0.092, 0.094, 0.096, 0.098]
+shots = 100_000
+seed = 20261224

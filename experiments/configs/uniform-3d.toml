@@ -1,0 +1,9 @@
+# As uniform-3d-periodic, but ending in a perfect round.
+# For comparison point by point only: the range of p is too wide for the threshold fit.
+name = "uniform-3d"
+noise = "phenomenological"
+decoders = ["rust_uniform", "rust_weighted"]
+distances = [6, 10, 14, 18]
+probabilities = [0.020, 0.021, 0.022, 0.023, 0.024, 0.025, 0.026]
+shots = 200_000
+seed = 20261224
