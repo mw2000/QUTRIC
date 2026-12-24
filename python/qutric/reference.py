@@ -16,6 +16,7 @@ listed in docs/reference-decoder.md, so another implementation can match it bit 
 from __future__ import annotations
 
 import heapq
+import operator
 import sys
 import time
 from collections import deque
@@ -55,14 +56,23 @@ def _vector(name: str, values: Bits, length: int) -> Bits:
 
 
 class DecodingGraph:
-    """An undirected multigraph. Edges are identified by ID, so parallel edges are allowed."""
+    """An undirected multigraph. Edges are identified by ID, so parallel edges are allowed.
+
+    Sizes are limited to MAX_NODES and MAX_EDGES, the same limits as the Rust decoder.
+    """
+
+    MAX_NODES = 2**24
+    MAX_EDGES = 2**26
 
     def __init__(self, node_count: int, edges: ArrayLike) -> None:
+        node_count = operator.index(node_count)  # Raises TypeError unless it is an integer.
+        if not 1 <= node_count <= self.MAX_NODES:
+            raise ValueError(f"node_count must lie in [1, {self.MAX_NODES}], got {node_count}")
         endpoints = np.asarray(edges)
-        if node_count < 1:
-            raise ValueError(f"node_count must be positive, got {node_count}")
         if endpoints.ndim != 2 or endpoints.shape[1] != 2:
             raise ValueError(f"edges must have shape (edge_count, 2), got {endpoints.shape}")
+        if len(endpoints) > self.MAX_EDGES:
+            raise ValueError(f"at most {self.MAX_EDGES} edges are allowed, got {len(endpoints)}")
         if not np.issubdtype(endpoints.dtype, np.integer):
             raise ValueError(f"edges must hold integers, got dtype {endpoints.dtype}")
         if endpoints.size and (endpoints.min() < 0 or endpoints.max() >= node_count):
@@ -70,7 +80,7 @@ class DecodingGraph:
         if np.any(endpoints[:, 0] == endpoints[:, 1]):
             raise ValueError("self-loops are not allowed: they never change a syndrome")
 
-        self.node_count = int(node_count)
+        self.node_count = node_count
         self.edge_count = len(endpoints)
         self.endpoints: list[tuple[int, int]] = [(int(u), int(v)) for u, v in endpoints]
         # Edge IDs around each node, in increasing order.

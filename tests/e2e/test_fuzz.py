@@ -121,11 +121,6 @@ print("done")
     )
     *wrong, last = child.stdout.splitlines() or [""]
     assert last == "done", child.stderr[-500:]
-    if name == "qutric.reference.DecodingGraph" and wrong == [
-        "node count over 64 bits raised MemoryError",
-        "fractional node count raised IndexError",
-    ]:
-        pytest.xfail("node_count is not validated; reported to the reference decoder's owner")
     assert not wrong
 
 

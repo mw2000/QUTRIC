@@ -109,5 +109,6 @@ Pass a `DecodeMetrics` to count defects, clusters before and after growth, growt
 
 - The two sectors are decoded separately. A Y error triggers both, and the decoder ignores that correlation, so it is not the best use of a depolarizing syndrome.
 - All edges count the same. Unequal error rates need the weighted edges of [arXiv:2004.04693](https://arxiv.org/abs/2004.04693), which is a different meaning of "weighted".
+- A graph has at most 2^24 nodes and 2^26 edges, the same limits as the Rust decoder.
 - The graph has no open boundaries, so every component needs an even number of defects. A space-time graph must end with a perfect round.
 - **Uniform growth fails less often here than the paper's 9.2% threshold implies.** At p = 9.5% the logical error rate still falls from L = 16 (24.1% ± 0.8%) to L = 32 (22.7% ± 0.8%). The cause is unknown.
