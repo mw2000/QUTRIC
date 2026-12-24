@@ -111,6 +111,7 @@ class RustWeighted:
         else:
             decoder = GraphUnionFindDecoder(problem.node_count, problem.edges, growth=self.growth)
         self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+        self.decode_with_metrics = decoder.decode_with_metrics
         self.workspace_bytes = decoder.workspace_bytes
 
 

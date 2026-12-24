@@ -1,8 +1,11 @@
 //! Times the Rust decoder without Python, on syndromes that `suite.py` wrote.
 //!
-//! Usage: `qutric-native-benchmark GROWTH REPEATS SYNDROMES CORRECTIONS toric DISTANCE`, or
+//! Usage: `qutric-native-benchmark MODE GROWTH REPEATS SYNDROMES CORRECTIONS toric DISTANCE`, or
 //! `... graph NODES EDGES`, where EDGES is a file of little-endian u32 endpoint pairs. Writes the
 //! corrections to CORRECTIONS and prints JSON.
+//!
+//! MODE `time` measures batches and single calls. MODE `loop` only decodes the batch REPEATS times, so
+//! that a profiler sees nothing else.
 
 use std::{env, error::Error, fs, time::Instant};
 
@@ -12,13 +15,26 @@ use qutric_decoder::{BatchError, DecodeError, Growth, ToricDecoder, UnionFindDec
 fn main() -> Result<(), Box<dyn Error>> {
     let arguments: Vec<String> = env::args().skip(1).collect();
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
-    let [growth, repeats, syndromes, corrections, ref problem @ ..] = arguments[..] else {
+    let [
+        mode,
+        growth,
+        repeats,
+        syndromes,
+        corrections,
+        ref problem @ ..,
+    ] = arguments[..]
+    else {
         return Err("see the usage at the top of main.rs".into());
     };
     let growth = match growth {
         "weighted" => Growth::Weighted,
         "uniform" => Growth::Uniform,
         _ => return Err("growth must be weighted or uniform".into()),
+    };
+    let profiling = match mode {
+        "time" => false,
+        "loop" => true,
+        _ => return Err("mode must be time or loop".into()),
     };
     let repeats: usize = repeats.parse()?;
     let syndromes = fs::read(syndromes)?;
@@ -31,6 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let construction = start.elapsed().as_nanos();
             measure(
                 Run {
+                    profiling,
                     repeats,
                     syndromes,
                     construction,
@@ -61,6 +78,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             let construction = start.elapsed().as_nanos();
             measure(
                 Run {
+                    profiling,
                     repeats,
                     syndromes,
                     construction,
@@ -82,6 +100,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 struct Run {
+    profiling: bool,
     repeats: usize,
     syndromes: Vec<u8>,
     construction: u128,
@@ -96,6 +115,7 @@ fn measure(
     decode_batch: impl Fn(&mut Workspace, usize, &[u8], &mut [u8]) -> Result<(), BatchError>,
 ) -> Result<Vec<u8>, Box<dyn Error>> {
     let Run {
+        profiling,
         repeats,
         syndromes,
         construction,
@@ -104,6 +124,15 @@ fn measure(
     let shots = syndromes.len() / syndrome_len;
     let zeros = vec![0; syndromes.len()];
     let mut corrections = vec![0; shots * correction_len];
+    if profiling {
+        let start = Instant::now();
+        for _ in 0..repeats {
+            decode_batch(&mut workspace, shots, &syndromes, &mut corrections)?;
+        }
+        let ns = start.elapsed().as_nanos() as f64 / (shots * repeats) as f64;
+        println!("{{\"batch_ns_per_shot\": {ns}}}");
+        return Ok(corrections);
+    }
     print!("{{\"construction_ns\": {construction}");
     for (prefix, rows) in [("zero_", &zeros), ("", &syndromes)] {
         // The first pass warms the caches and is not reported.

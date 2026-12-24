@@ -10,6 +10,8 @@ uv run benchmarks/report.py benchmarks/results/<name>                     # summ
 
 Run the full configuration from a clean commit on an idle machine. `configs/` holds the seeds, distances, error rates and repeat counts.
 
+`uv run benchmarks/profile_rust.py --distance 17 --probability 0.05` shows where the Rust decoder spends its time, by phase and by source line. It samples the CPU clock with `perf`, so it works without hardware counters. On Debian, install `linux-perf` and `binutils`.
+
 ## What runs
 
 | Noise | Problem |
@@ -39,7 +41,7 @@ An all-zero syndrome needs no decoding, so its time is overhead. Subtracting it 
 | Stage | Definition |
 | --- | --- |
 | Simulate | Sampling errors and computing syndromes, before any decoder runs |
-| Import | Loading the decoder's library |
+| Import | Loading the decoder's library in a fresh interpreter that already holds NumPy |
 | Construct | Building the decoder from the lattice |
 | First decode | One decode on a new decoder. PyMatching finishes its graph here |
 | Batch overhead | Time per all-zero shot in the largest batch |

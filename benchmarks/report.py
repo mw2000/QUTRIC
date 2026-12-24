@@ -65,12 +65,14 @@ def finish(axis, title, x, y, log="xy"):
     if "y" in log:
         axis.set_yscale("log")
     axis.grid(True, which="both", alpha=0.25)
-    axis.legend(fontsize=8)
 
 
 def save(figure, path):
+    """Save with one legend, outside the axes, so that it never covers data."""
+    handles, labels = figure.axes[0].get_legend_handles_labels()
     figure.tight_layout()
-    figure.savefig(path, dpi=160)
+    figure.legend(handles, labels, loc="center left", bbox_to_anchor=(1, 0.5), fontsize=9)
+    figure.savefig(path, dpi=160, bbox_inches="tight")
     plt.close(figure)
 
 
@@ -113,7 +115,7 @@ def figures(results, focus, names, folder):
         label = "code distance L" if key == "distance" else "physical error rate p"
         finish(axis, title, label, "µs per shot, batched")
         ticks = sorted({e[key] for e in entries})
-        axis.set_xticks(ticks, [str(tick) for tick in ticks])
+        axis.set_xticks(ticks, [str(tick) for tick in ticks], fontsize=8, rotation=45)
         axis.minorticks_off()
     save(figure, folder / "scaling.png")
 
@@ -151,7 +153,6 @@ def figures(results, focus, names, folder):
         "µs",
         "fraction of calls at least this slow",
     )
-    axis.legend(loc="center left", bbox_to_anchor=(1, 0.5), fontsize=8)
     save(figure, folder / "latency.png")
 
 
@@ -192,7 +193,7 @@ def summary(report, focus):
             [
                 [
                     e["decoder"],
-                    microseconds(e["timing"]["import_ns"]),
+                    microseconds(statistics.median(i["ns"] for i in e["timing"]["imports"])),
                     microseconds(statistics.median(e["timing"]["construction_ns"])),
                     microseconds(statistics.median(e["timing"]["first_decode_ns"])),
                     microseconds(sum(e["timing"]["simulation_ns_per_shot"].values())),
@@ -246,8 +247,8 @@ def summary(report, focus):
             [
                 [
                     e["decoder"],
-                    f"{(rss['after_import'] - rss['before_import']) / 1024:.1f}",
-                    f"{(rss['after_decode'] - rss['after_import']) / 1024:.1f}",
+                    f"{statistics.median(i['rss_kib'] for i in e['timing']['imports']) / 1024:.1f}",
+                    f"{(rss['after_decode'] - rss['before_build']) / 1024:.1f}",
                     f"{rss['peak'] / 1024:.1f}",
                     f"{e['timing']['workspace_bytes'] / 1024:.1f}"
                     if "workspace_bytes" in e["timing"]

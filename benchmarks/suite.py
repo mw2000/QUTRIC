@@ -92,6 +92,20 @@ def share_failures(entries):
         outcome["shared_logical_failures"] = sum(shot < shared for shot in failed)
 
 
+def measure_import(module):
+    """Load a library in a fresh interpreter that holds NumPy but nothing else of ours."""
+    code = (
+        "import importlib, json, sys, time, numpy, machine\n"
+        "kib, start = machine.status_kib('VmRSS'), time.perf_counter_ns()\n"
+        "importlib.import_module(sys.argv[1])\n"
+        "ns = time.perf_counter_ns() - start\n"
+        "print(json.dumps({'ns': ns, 'rss_kib': machine.status_kib('VmRSS') - kib}))"
+    )
+    command = [sys.executable, "-c", code, module]
+    result = subprocess.run(command, cwd=HERE, check=True, stdout=subprocess.PIPE)
+    return json.loads(result.stdout)
+
+
 def check_agreement(build, problem, syndromes, output):
     """Stop the run unless the Rust corrections equal the reference decoder's."""
     shots = min(len(output), AGREEMENT_SHOTS)
@@ -100,6 +114,12 @@ def check_agreement(build, problem, syndromes, output):
     if different:
         raise RuntimeError(f"{different} of {shots} corrections differ from the reference")
     return {"shots": shots, "different": different}
+
+
+def build_native():
+    manifest = HERE / "native" / "Cargo.toml"
+    build = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
+    subprocess.run([*build, "--target-dir", NATIVE], check=True)
 
 
 def measure_native(build, problem, syndromes, output, repeats):
@@ -111,7 +131,7 @@ def measure_native(build, problem, syndromes, output, repeats):
         toric = problem.noise == "code_capacity"
         shape = ["toric", problem.distance] if toric else ["graph", problem.node_count, paths[2]]
         binary = NATIVE / "release" / "qutric-native-benchmark"
-        command = [binary, build.growth, repeats, paths[0], paths[1], *shape]
+        command = [binary, "time", build.growth, repeats, paths[0], paths[1], *shape]
         text = subprocess.run(map(str, command), check=True, stdout=subprocess.PIPE).stdout
         if paths[1].read_bytes() != output.tobytes():
             raise RuntimeError("the native and Python calls returned different corrections")
@@ -126,11 +146,9 @@ def measure(job):
     build = DECODERS[job["decoder"]]
 
     steal = machine.steal_ms()
-    rss = {"before_import": machine.status_kib("VmRSS")}
-    start = clock()
+    imports = [measure_import(build.module) for _ in range(job["repeats"])]
     importlib.import_module(build.module)
-    import_ns = clock() - start
-    rss["after_import"] = machine.status_kib("VmRSS")
+    rss = {"before_build": machine.status_kib("VmRSS")}
     constructions, first_decodes = [], []
     for _ in range(job["repeats"]):
         start = clock()
@@ -198,7 +216,7 @@ def measure(job):
             "syndromes": samples.syndrome_ns / job["shots"],
         },
         "syndrome_sha256": samples.sha256,
-        "import_ns": import_ns,
+        "imports": imports,
         "construction_ns": constructions,
         "first_decode_ns": first_decodes,
         "latency_ns": summarize(passes.ravel(), shots),
@@ -342,9 +360,7 @@ def main():
     parser.add_argument("--decoders", nargs="+", choices=DECODERS, default=list(DECODERS))
     arguments = parser.parse_args()
     config = json.loads((HERE / "configs" / f"{arguments.config}.json").read_text())
-    manifest = HERE / "native" / "Cargo.toml"
-    build = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
-    subprocess.run([*build, "--target-dir", NATIVE], check=True)
+    build_native()
     arguments.out.mkdir(parents=True, exist_ok=False)
     offset = machine.clock_offset()
     report = {"config": config, "machine": machine.describe(), "results": []}
