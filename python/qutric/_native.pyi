@@ -1,0 +1,99 @@
+"""The Rust union-find decoders.
+
+Syndromes, erasures and corrections are uint8 arrays of 0s and 1s, laid out as in
+docs/conventions.md. Bool inputs are accepted too. A wrong dtype raises TypeError. A wrong shape, a
+value other than 0 and 1, or a syndrome that no error can produce raises ValueError.
+
+`growth` is "weighted" (default: the odd cluster with the fewest boundary nodes grows first) or
+"uniform" (every odd cluster grows in each round). Corrections are deterministic and bit-identical
+to `qutric.reference`.
+
+A decoder allocates its working memory once. Threads may share a decoder, but its decodes then run
+one at a time, so give each thread its own. `decode_batch` releases the GIL: do not write to its
+inputs while it runs.
+"""
+
+from typing import Literal, TypedDict
+
+import numpy as np
+from numpy.typing import NDArray
+
+Bits = NDArray[np.uint8] | NDArray[np.bool_]
+Growth = Literal["weighted", "uniform"]
+
+__version__: str
+
+class DecodeMetrics(TypedDict):
+    """Work done by one decode. The toric decoder adds its two sectors together."""
+
+    defects: int
+    odd_clusters: int
+    """Before growth, with erased edges merged."""
+    final_clusters: int
+    """Clusters that hold a defect when growth ends."""
+    growth_iterations: int
+    """Single-cluster steps when weighted, rounds when uniform."""
+    half_edges_grown: int
+    merges: int
+    max_cluster_size: int
+    """Largest cluster in nodes, a maximum over sectors. 0 without defects or erased edges."""
+    peeled_edges: int
+    """Spanning-forest edges in clusters that hold a defect."""
+    decoding_ns: int
+    """Excludes input checks and Python overhead."""
+
+class UnionFindDecoder:
+    """Toric code with perfect syndrome measurement. Decodes the two sectors separately."""
+
+    def __init__(self, distance: int, *, growth: Growth = "weighted") -> None:
+        """`distance` is from 2 to 1024."""
+
+    @property
+    def distance(self) -> int: ...
+    @property
+    def workspace_bytes(self) -> int:
+        """Working memory in bytes, excluding the graphs."""
+
+    def decode(self, syndrome: Bits, erasure: Bits | None = None) -> NDArray[np.uint8]:
+        """Map a syndrome (2L²) and optional erased qubits (2L²) to a correction (4L²)."""
+
+    def decode_with_metrics(
+        self, syndrome: Bits, erasure: Bits | None = None
+    ) -> tuple[NDArray[np.uint8], DecodeMetrics]:
+        """Like `decode`, and also count and time the work."""
+
+    def decode_batch(self, syndromes: Bits, erasures: Bits | None = None) -> NDArray[np.uint8]:
+        """Decode one shot per row: (shots, 2L²) and optional (shots, 2L²) to (shots, 4L²)."""
+
+class GraphUnionFindDecoder:
+    """One sector on any graph, such as `space_time_edges` or a graph from a Stim error model.
+
+    Every edge counts as equally likely: there are no edge weights and no open-boundary nodes.
+    """
+
+    def __init__(
+        self, node_count: int, edges: NDArray[np.int64], *, growth: Growth = "weighted"
+    ) -> None:
+        """`edges` has shape (edge_count, 2). Parallel edges are allowed and self-loops are not.
+
+        The limits are 2**24 nodes and 2**26 edges.
+        """
+
+    @property
+    def node_count(self) -> int: ...
+    @property
+    def edge_count(self) -> int: ...
+    @property
+    def workspace_bytes(self) -> int:
+        """Working memory in bytes, excluding the graph."""
+
+    def decode(self, syndrome: Bits, erasure: Bits | None = None) -> NDArray[np.uint8]:
+        """Map a syndrome (nodes) and optional erased edges (edges) to a correction (edges)."""
+
+    def decode_with_metrics(
+        self, syndrome: Bits, erasure: Bits | None = None
+    ) -> tuple[NDArray[np.uint8], DecodeMetrics]:
+        """Like `decode`, and also count and time the work."""
+
+    def decode_batch(self, syndromes: Bits, erasures: Bits | None = None) -> NDArray[np.uint8]:
+        """Decode one shot per row: (shots, nodes) and optional (shots, edges) to (shots, edges)."""

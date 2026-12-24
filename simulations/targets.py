@@ -16,6 +16,7 @@ from functools import cache
 import numpy as np
 import pymatching
 
+from qutric import GraphUnionFindDecoder, UnionFindDecoder
 from qutric.reference import DecodingGraph, Growth, ReferenceDecoder, decode_graph
 from simulations.oracle import sector
 from simulations.simulator import Decode
@@ -82,11 +83,27 @@ def _reference(growth: Growth) -> Target:
     return Target(toric, graph)
 
 
+def _rust(growth: Growth) -> Target:
+    decoder = cache(UnionFindDecoder)
+
+    def toric(distance: int, syndrome: np.ndarray, erasure: np.ndarray | None) -> np.ndarray:
+        return decoder(distance, growth=growth).decode(syndrome, erasure)
+
+    def graph(
+        num_nodes: int, edges: np.ndarray, syndrome: np.ndarray, erasure: np.ndarray | None
+    ) -> np.ndarray:
+        return GraphUnionFindDecoder(num_nodes, edges, growth=growth).decode(syndrome, erasure)
+
+    return Target(toric, graph)
+
+
 TARGETS: dict[str, Callable[[], Target]] = {
     "pymatching": _pymatching,
     "reference": lambda: _reference("weighted"),
     "reference-uniform": lambda: _reference("uniform"),
+    "rust": lambda: _rust("weighted"),
+    "rust-uniform": lambda: _rust("uniform"),
 }
 
 # QUTRIC's public decoder classes, called directly to test how they treat bad input.
-DECODERS = {"reference": ReferenceDecoder}
+DECODERS = {"reference": ReferenceDecoder, "rust": UnionFindDecoder}
