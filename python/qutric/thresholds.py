@@ -2,19 +2,24 @@
 
 The model is the finite-size scaling form of Wang, Harrington and Preskill (quant-ph/0207088):
 
-    P(p, L) = a0 + a1 x + ... + ad x^d,   x = (p - p_th) L^(1/nu)
+    P(p, L) = a0 + a1 x + ... + ad x^d + b L^(-omega),   x = (p - p_th) L^(1/nu)
 
-fitted by binomial maximum likelihood. It drops corrections that vanish as L grows, so on small
-lattices the fit can be precise and still wrong. Two numbers expose that: the goodness of fit, and
-the spread of the estimate over other reasonable choices of window, sizes and degree.
+fitted by binomial maximum likelihood. The last term is the leading correction for small lattices.
+Without it, a fit to L = 10 to 34 puts the matching threshold too high by several times its
+statistical error. A size range that narrow cannot determine omega, so it is fixed, and the
+estimate is repeated for every value in `OMEGAS`. The quoted range covers all of them.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.stats import beta, chi2
+
+# Decay exponents of the finite-size correction, chosen on matching data before any union-find run.
+OMEGA = 2.0
+OMEGAS = (1.0, 2.0, 3.0)
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,9 @@ class Fit:
     p_th: float
     nu: float
     coefficients: tuple[float, ...]
+    # The correction term is `correction * (L / 10)^-omega`.
+    correction: float
+    omega: float
     chi_squared: float
     degrees_of_freedom: int
 
@@ -56,19 +64,40 @@ class Fit:
 
     def predict(self, distance: np.ndarray, p: np.ndarray) -> np.ndarray:
         x = (np.asarray(p) - self.p_th) * np.asarray(distance, dtype=float) ** (1 / self.nu)
-        return np.polynomial.polynomial.polyval(x, self.coefficients)
+        scaling = np.polynomial.polynomial.polyval(x, self.coefficients)
+        return scaling + self.correction * _decay(distance, self.omega)
+
+
+@dataclass(frozen=True)
+class Variant:
+    """One way to analyse the data, with its 95% parametric bootstrap interval."""
+
+    label: str
+    fit: Fit
+    interval: tuple[float, float]
 
 
 @dataclass(frozen=True)
 class Estimate:
-    """A threshold with its statistical interval and its sensitivity to analysis choices."""
+    """The main fit first, then the same data analysed in other defensible ways."""
 
-    fit: Fit
-    # 95% parametric bootstrap interval: sampling error only.
-    interval: tuple[float, float]
-    # Lowest and highest estimate over the alternative fits, including the main one.
-    systematic: tuple[float, float]
-    alternatives: tuple[tuple[str, Fit], ...]
+    variants: tuple[Variant, ...]
+
+    @property
+    def main(self) -> Variant:
+        return self.variants[0]
+
+    @property
+    def range(self) -> tuple[float, float]:
+        """Covers the 95% interval of every variant: sampling error and analysis choices."""
+        return (
+            min(v.interval[0] for v in self.variants),
+            max(v.interval[1] for v in self.variants),
+        )
+
+
+def _decay(distance: np.ndarray, omega: float) -> np.ndarray:
+    return (np.asarray(distance, dtype=float) / 10) ** -omega
 
 
 def clopper_pearson(
@@ -92,15 +121,18 @@ def _deviance_residuals(points: Points, probability: np.ndarray) -> np.ndarray:
     return np.sign(k / n - q) * np.sqrt(np.maximum(deviance, 0))
 
 
-def fit_threshold(points: Points, degree: int = 2, start: Fit | None = None) -> Fit:
-    parameters = degree + 3
-    if len(np.unique(points.distance)) < 2 or len(points.p) <= parameters:
-        raise ValueError(f"a degree {degree} fit needs two sizes and over {parameters} points")
+def fit_threshold(
+    points: Points, degree: int = 2, omega: float = OMEGA, start: Fit | None = None
+) -> Fit:
+    parameters = degree + 4
+    if len(np.unique(points.distance)) < 3 or len(points.p) <= parameters:
+        raise ValueError(f"a degree {degree} fit needs three sizes and over {parameters} points")
     # Fit the offset from the window centre in units of the window, so every parameter is O(1).
     centre, width = points.p.mean(), np.ptp(points.p)
 
     def unpack(theta: np.ndarray) -> Fit:
-        return Fit(centre + width * theta[0], np.exp(theta[1]), tuple(theta[2:]), 0.0, 0)
+        p_th = centre + width * theta[0]
+        return Fit(p_th, np.exp(theta[1]), tuple(theta[2:-1]), theta[-1], omega, 0.0, 0)
 
     def residuals(theta: np.ndarray) -> np.ndarray:
         return _deviance_residuals(points, unpack(theta).predict(points.distance, points.p))
@@ -114,56 +146,47 @@ def fit_threshold(points: Points, degree: int = 2, start: Fit | None = None) -> 
         for offset in np.linspace(-0.5, 0.5, 21):
             nu = 1.5
             x = (points.p - centre - width * offset) * points.distance ** (1 / nu)
-            design = np.vander(x, degree + 1, increasing=True)
+            powers = np.vander(x, degree + 1, increasing=True)
+            design = np.column_stack([powers, _decay(points.distance, omega)])
             rate = points.failures / points.shots
             coefficients = np.linalg.lstsq(design, rate, rcond=None)[0]
             theta = np.array([offset, np.log(nu), *coefficients])
             starts.append((np.sum(residuals(theta) ** 2), tuple(theta)))
         result = min((solve(np.array(t)) for _, t in sorted(starts)[:3]), key=lambda r: r.cost)
     else:
-        result = solve(
-            np.array([(start.p_th - centre) / width, np.log(start.nu), *start.coefficients])
-        )
+        offset = (start.p_th - centre) / width
+        result = solve(np.array([offset, np.log(start.nu), *start.coefficients, start.correction]))
     fit = unpack(result.x)
     return Fit(
         float(fit.p_th),
         float(fit.nu),
         tuple(map(float, fit.coefficients)),
+        float(fit.correction),
+        omega,
         float(2 * result.cost),
         len(points.p) - parameters,
     )
 
 
-def _alternatives(points: Points, main: Fit, degree: int) -> Iterator[tuple[str, Points, int]]:
-    yield f"degree {degree + 1}", points, degree + 1
-    sizes = np.unique(points.distance)
-    if len(sizes) > 2:
-        yield f"without L={sizes[0]:.0f}", points.select(points.distance > sizes[0]), degree
-        yield f"without L={sizes[-1]:.0f}", points.select(points.distance < sizes[-1]), degree
-    half = np.ptp(points.p) / 4
-    yield "half window", points.select(np.abs(points.p - main.p_th) <= half * 1.0001), degree
-
-
-def estimate_threshold(
-    points: Points, degree: int = 2, bootstrap: int = 1000, seed: int = 0
-) -> Estimate:
-    main = fit_threshold(points, degree)
-    alternatives = []
-    for label, subset, alternative_degree in _alternatives(points, main, degree):
-        if len(subset.p) > alternative_degree + 3 and len(np.unique(subset.distance)) > 1:
-            alternatives.append((label, fit_threshold(subset, alternative_degree)))
+def _variant(
+    label: str, points: Points, degree: int, omega: float, bootstrap: int, seed: int
+) -> Variant:
+    fit = fit_threshold(points, degree, omega)
     rng = np.random.default_rng(seed)
     samples = [
-        fit_threshold(points.resample(rng), degree, start=main).p_th for _ in range(bootstrap)
+        fit_threshold(points.resample(rng), degree, omega, start=fit).p_th for _ in range(bootstrap)
     ]
     low, high = np.quantile(samples, [0.025, 0.975])
-    everything = [main.p_th, *(fit.p_th for _, fit in alternatives)]
-    return Estimate(
-        main,
-        (float(low), float(high)),
-        (min(everything), max(everything)),
-        tuple(alternatives),
-    )
+    return Variant(label, fit, (float(low), float(high)))
+
+
+def estimate_threshold(points: Points, bootstrap: int = 1000, seed: int = 0) -> Estimate:
+    variants = [_variant("main", points, 2, OMEGA, bootstrap, seed)]
+    for omega in OMEGAS:
+        if omega != OMEGA:
+            variants.append(_variant(f"omega {omega:g}", points, 2, omega, bootstrap, seed))
+    variants.append(_variant("cubic", points, 3, OMEGA, bootstrap, seed))
+    return Estimate(tuple(variants))
 
 
 def crossing(points: Points, small: int, large: int, degree: int = 2) -> float | None:

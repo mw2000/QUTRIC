@@ -1,0 +1,8 @@
+# The Python reference and Fusion Blossom on the first 2,000 shots of uf-3d at p = 2.6%.
+name = "check-3d"
+noise = "phenomenological"
+decoders = ["reference_weighted", "rust_weighted", "reference_uniform", "rust_uniform", "fusion_blossom", "pymatching"]
+distances = [6, 10, 14, 18]
+probabilities = [0.026]
+shots = 2_000
+seed = 20261224

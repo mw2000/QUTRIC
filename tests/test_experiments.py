@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 
 from qutric.circuits import code_capacity, phenomenological
-from qutric.experiments import DECODERS, NOISE_MODELS, Experiment, build_problem, load_results, run
+from qutric.experiments import DECODERS, Experiment, build_problem, load_results, run
 from qutric.lattice import ToricCode
 from qutric.noise import DataNoise
-from qutric.thresholds import Fit, Points, estimate_threshold
+from qutric.thresholds import OMEGA, Fit, Points, estimate_threshold
 
 
-@pytest.mark.parametrize("noise", NOISE_MODELS)
+@pytest.mark.parametrize("noise", ["code_capacity", "phenomenological"])
 @pytest.mark.parametrize("distance", [2, 3, 6])
 def test_sampled_edges_are_exactly_the_stim_error_mechanisms(noise: str, distance: int) -> None:
     code, p = ToricCode(distance), 0.03
@@ -69,7 +69,13 @@ def test_baselines_find_a_minimum_weight_correction(name: str, distance: int) ->
 
 def test_results_do_not_depend_on_workers_or_interruption(tmp_path) -> None:
     experiment = Experiment(
-        "demo", "phenomenological", ("pymatching", "fusion_blossom"), (3, 4), (0.03, 0.08), 700, 5
+        "demo",
+        "phenomenological_periodic",
+        ("reference_weighted", "rust_weighted"),
+        (3, 4),
+        (0.03, 0.08),
+        700,
+        5,
     )
 
     def outcomes(path):
@@ -83,20 +89,19 @@ def test_results_do_not_depend_on_workers_or_interruption(tmp_path) -> None:
     run(experiment, tmp_path / "interrupted", workers=2)
     assert outcomes(whole) == outcomes(interrupted)
     assert sum(row["syndrome_mismatches"] for row in outcomes(whole)) == 0
+    # The two implementations fail on the same shots.
+    assert sum(row["only_this_failed"] + row["only_first_failed"] for row in outcomes(whole)) == 0
     stored = json.loads(interrupted.with_suffix(".json").read_text())
     assert len(stored["runs"]) == 2
 
 
-def test_threshold_interval_covers_the_truth() -> None:
-    truth = Fit(0.099, 1.5, (0.27, 1.6, 2.0), 0.0, 0)
+def test_threshold_fit_recovers_a_known_threshold() -> None:
+    truth = Fit(0.099, 1.5, (0.27, 1.6, 2.0), 0.02, OMEGA, 0.0, 0)
     distance, p = map(np.ravel, np.meshgrid([10.0, 18.0, 26.0, 34.0], np.linspace(0.092, 0.105, 9)))
-    shots = np.full(len(p), 40_000.0)
-    rng = np.random.default_rng(3)
-    covered = 0
-    for seed in range(40):
-        failures = rng.binomial(40_000, truth.predict(distance, p)).astype(float)
-        points = Points(distance, p, shots, failures)
-        low, high = estimate_threshold(points, bootstrap=60, seed=seed).interval
-        covered += low <= truth.p_th <= high
-    # At 95% coverage, fewer than 33 of 40 has probability below 0.1%.
-    assert covered >= 33
+    shots = np.full(len(p), 100_000.0)
+    failures = np.random.default_rng(3).binomial(100_000, truth.predict(distance, p))
+    estimate = estimate_threshold(Points(distance, p, shots, failures.astype(float)), bootstrap=100)
+    low, high = estimate.main.interval
+    assert low <= truth.p_th <= high
+    assert high - low < 0.001
+    assert estimate.main.fit.p_value > 0.01

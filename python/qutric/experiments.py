@@ -3,7 +3,9 @@
 One experiment decodes the Z-error sector: independent Z errors at rate p on the qubits, detected
 by the star stabilizers. With `noise = "phenomenological"`, L noisy measurement rounds, whose
 outcomes flip at the same rate p, are followed by one perfect round. Qubits suffer fresh errors
-before every round, the perfect one included.
+before every round, the perfect one included. `noise = "phenomenological_periodic"` has L noisy
+rounds and joins the last to the first instead. No experiment can do that, but simulations of
+the bulk threshold often do, because it removes the time boundary.
 
 A shot fails when the residual error flips either logical qubit. Both are also counted alone.
 
@@ -32,21 +34,40 @@ from typing import Protocol
 import numpy as np
 import scipy.sparse
 
+from qutric import GraphUnionFindDecoder
 from qutric.baselines import FusionBlossomDecoder, PyMatchingDecoder
 from qutric.lattice import ToricCode, space_time_edges
+from qutric.reference import DecodingGraph, Growth, decode_graph
 
 CHUNK_SHOTS = 500
-NOISE_MODELS = ("code_capacity", "phenomenological")
+NOISE_MODELS = ("code_capacity", "phenomenological", "phenomenological_periodic")
 
 
 class BatchDecoder(Protocol):
     def decode_batch(self, syndromes: np.ndarray) -> np.ndarray: ...
 
 
+class ReferenceUnionFind:
+    """The Python union-find decoder. `docs/reference-decoder.md` states its tie-break rule."""
+
+    def __init__(self, node_count: int, edges: np.ndarray, growth: Growth) -> None:
+        self._graph = DecodingGraph(node_count, edges)
+        self._growth: Growth = growth
+
+    def decode_batch(self, syndromes: np.ndarray) -> np.ndarray:
+        decoded = [decode_graph(self._graph, s, growth=self._growth) for s in syndromes]
+        return np.stack([result.correction for result in decoded])
+
+
 # Each factory takes (node_count, edges) and returns a BatchDecoder.
 DECODERS: dict[str, Callable[[int, np.ndarray], BatchDecoder]] = {
     "pymatching": PyMatchingDecoder,
     "fusion_blossom": FusionBlossomDecoder,
+    # The Rust decoders return the same corrections as the reference decoders.
+    "rust_weighted": functools.partial(GraphUnionFindDecoder, growth="weighted"),
+    "rust_uniform": functools.partial(GraphUnionFindDecoder, growth="uniform"),
+    "reference_weighted": functools.partial(ReferenceUnionFind, growth="weighted"),
+    "reference_uniform": functools.partial(ReferenceUnionFind, growth="uniform"),
 }
 
 
@@ -132,10 +153,14 @@ RESULT_COLUMNS = (
 
 @functools.lru_cache(maxsize=4)
 def build_problem(noise: str, distance: int) -> Problem:
-    """The graph that detects Z errors: one vertex layer, or L noisy layers and a perfect one."""
+    """The graph that detects Z errors, with one layer of vertices per measurement round."""
     code = ToricCode(distance)
-    layers = distance + 1 if noise == "phenomenological" else 1
+    layers = {"code_capacity": 1, "phenomenological": distance + 1}.get(noise, distance)
     edges = space_time_edges(code.primal_edges, code.num_vertices, layers)
+    if noise == "phenomenological_periodic":
+        first_layer = np.arange(code.num_vertices)
+        last_layer = first_layer + (layers - 1) * code.num_vertices
+        edges = np.concatenate([edges, np.stack([last_layer, first_layer], axis=1)])
     node_count = layers * code.num_vertices
     offsets = code.num_qubits * np.arange(layers)[:, None]
     first, second = ((offsets + np.flatnonzero(row)).ravel() for row in code.logical_x)
@@ -262,7 +287,7 @@ def run(
                     counts, chunk_digest = future.result()
                     totals = [a + b for a, b in zip(totals, counts, strict=True)]
                     digest.update(chunk_digest)
-                rounds = distance if experiment.noise == "phenomenological" else 0
+                rounds = 0 if experiment.noise == "code_capacity" else distance
                 with csv_path.open("a", newline="") as file:
                     writer = csv.writer(file, lineterminator="\n")
                     for name, total in zip(experiment.decoders, totals, strict=True):

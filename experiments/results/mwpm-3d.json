@@ -1,0 +1,48 @@
+{
+  "experiment": {
+    "name": "mwpm-3d",
+    "noise": "phenomenological",
+    "decoders": [
+      "pymatching"
+    ],
+    "distances": [
+      6,
+      10,
+      14,
+      18
+    ],
+    "probabilities": [
+      0.027,
+      0.0275,
+      0.028,
+      0.0285,
+      0.029,
+      0.0295,
+      0.03,
+      0.0305,
+      0.031
+    ],
+    "shots": 100000,
+    "seed": 20261224
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "831fd82ec536da5995b6f53c05bd95040ac34827",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T16:19:19Z"
+    }
+  ]
+}

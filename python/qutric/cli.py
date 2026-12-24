@@ -21,6 +21,7 @@ from qutric.thresholds import (
 NOISE_LABELS = {
     "code_capacity": "perfect measurement",
     "phenomenological": "L noisy rounds, one perfect round, q = p",
+    "phenomenological_periodic": "L noisy rounds, periodic time, q = p",
 }
 
 
@@ -66,24 +67,21 @@ def _analyze(path: Path, figures_dir: Path) -> None:
             f"{small}-{large}": crossing_interval(points, small, large)
             for small, large in pairwise(sorted(experiment["distances"]))
         }
+        fit, interval, full = estimate.main.fit, estimate.main.interval, estimate.range
         summary[decoder] = {
-            "p_th": estimate.fit.p_th,
-            "statistical_95": estimate.interval,
-            "analysis_range": estimate.systematic,
-            "nu": estimate.fit.nu,
-            "chi_squared": estimate.fit.chi_squared,
-            "degrees_of_freedom": estimate.fit.degrees_of_freedom,
-            "fit_p_value": estimate.fit.p_value,
-            "alternatives": {label: asdict(fit) for label, fit in estimate.alternatives},
+            "p_th": fit.p_th,
+            "statistical_95": interval,
+            "full_range": full,
+            "fit_p_value": fit.p_value,
+            "variants": [asdict(variant) for variant in estimate.variants],
             "crossings_95": crossings,
             "min_failures_per_point": int(points.failures.min()),
         }
-        low, high = estimate.interval
         print(
-            f"{experiment['name']} {decoder}: p_th = {estimate.fit.p_th:.3%} "
-            f"[{low:.3%}, {high:.3%}] statistical 95%, "
-            f"{estimate.systematic[0]:.3%} to {estimate.systematic[1]:.3%} over fits, "
-            f"chi2/dof = {estimate.fit.chi_squared:.1f}/{estimate.fit.degrees_of_freedom}"
+            f"{experiment['name']} {decoder}: p_th = {fit.p_th:.3%} "
+            f"[{interval[0]:.3%}, {interval[1]:.3%}] statistical 95%, "
+            f"[{full[0]:.3%}, {full[1]:.3%}] with analysis choices, "
+            f"chi2/dof = {fit.chi_squared:.1f}/{fit.degrees_of_freedom} (p = {fit.p_value:.2g})"
         )
         for sizes, found in crossings.items():
             text = "not resolved" if found is None else "{:.3%} [{:.3%}, {:.3%}]".format(*found)
@@ -140,14 +138,14 @@ def _plot(
                 )
                 axis.plot(
                     100 * smooth,
-                    estimate.fit.predict(np.full_like(smooth, distance), smooth),
+                    estimate.main.fit.predict(np.full_like(smooth, distance), smooth),
                     color=color,
                     linewidth=1,
                 )
-            low, high = estimate.interval
+            low, high = estimate.range
             axis.axvspan(100 * low, 100 * high, color="0.8", linewidth=0)
             axis.set_title(
-                f"{decoder}\n$p_{{th}}$ = {estimate.fit.p_th:.2%} [{low:.2%}, {high:.2%}]",
+                f"{decoder}\n$p_{{th}}$ = {estimate.main.fit.p_th:.2%} [{low:.2%}, {high:.2%}]",
                 fontsize=9,
             )
             axis.set_xlabel("Physical Z error rate p (%)")

@@ -1,0 +1,8 @@
+# The Python reference and Fusion Blossom on the first 4,000 shots of uf-2d at p = 9.9%.
+name = "check-2d"
+noise = "code_capacity"
+decoders = ["reference_weighted", "rust_weighted", "reference_uniform", "rust_uniform", "fusion_blossom", "pymatching"]
+distances = [10, 18, 26, 34]
+probabilities = [0.099]
+shots = 4_000
+seed = 20261224
