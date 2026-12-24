@@ -37,8 +37,13 @@ step grows the odd cluster with the fewest boundary nodes. The paper does not sa
 the cluster that has waited longest goes first, then the one with the lowest node ID. The forest is a
 breadth-first search from each cluster's lowest node, taking edges in increasing ID.
 
-Without erasures, weighted growth always starts by growing every defect once. The decoder does that in one
-pass, without the queue, and gets the same clusters. [docs/research.md](../../docs/research.md) has the
+`Growth::WeightedEdges` differs from `Weighted` only in what it counts as a cluster's size: incident edges
+that are not fully grown, summed over the cluster's nodes, instead of boundary nodes. Such an edge with both
+ends in the cluster counts twice. The paper's text does not rule this reading out.
+
+Without erasures, `Weighted` always starts by growing every defect once. The decoder does that in one
+pass, without the queue, and gets the same clusters. `WeightedEdges` cannot use this pass: where node degrees
+differ, as in a space-time graph, one cluster can grow twice before another grows once. [docs/research.md](../../docs/research.md) has the
 argument and the measurements.
 
 None of these rules depends on the order of unions, so the decoder returns the same bits as

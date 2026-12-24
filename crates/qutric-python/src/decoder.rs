@@ -285,9 +285,10 @@ impl GraphUnionFindDecoder {
 fn parse_growth(name: &str) -> PyResult<Growth> {
     match name {
         "weighted" => Ok(Growth::Weighted),
+        "weighted-edges" => Ok(Growth::WeightedEdges),
         "uniform" => Ok(Growth::Uniform),
         _ => Err(PyValueError::new_err(format!(
-            "growth must be 'weighted' or 'uniform', got {name:?}"
+            "growth must be 'weighted', 'weighted-edges' or 'uniform', got {name:?}"
         ))),
     }
 }

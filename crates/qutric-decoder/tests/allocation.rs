@@ -37,7 +37,7 @@ static ALLOCATOR: CountingAllocator = CountingAllocator;
 fn decoding_does_not_allocate() {
     let lattice = ToricLattice::new(16).unwrap();
     let checks = lattice.checks_per_sector();
-    for growth in [Growth::Weighted, Growth::Uniform] {
+    for growth in [Growth::Weighted, Growth::WeightedEdges, Growth::Uniform] {
         let decoder = ToricDecoder::new(lattice, growth);
         let mut workspace = decoder.workspace();
         let mut correction = vec![0; decoder.correction_len()];

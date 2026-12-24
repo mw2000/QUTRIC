@@ -6,7 +6,7 @@ use qutric_decoder::{
     BatchError, DecodeError, Growth, Input, ToricDecoder, UnionFindDecoder, Workspace,
 };
 
-const GROWTHS: [Growth; 2] = [Growth::Weighted, Growth::Uniform];
+const GROWTHS: [Growth; 3] = [Growth::Weighted, Growth::WeightedEdges, Growth::Uniform];
 
 /// `SplitMix64`, so that a seed replays the same shots on every platform.
 struct Rng(u64);

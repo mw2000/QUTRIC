@@ -44,12 +44,13 @@ impl Cluster {
     }
 }
 
-/// An odd cluster waiting to grow. The field order is the growth order: shortest boundary first, then the
+/// An odd cluster waiting to grow. The field order is the growth order: smallest boundary first, then the
 /// cluster that has waited longest, then the lowest node. The middle rule matters for accuracy: without
 /// it, one cluster can keep growing while equal ones never start.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct QueueEntry {
-    boundary_len: u32,
+    /// Boundary nodes, or boundary edges under `Growth::WeightedEdges`.
+    boundary_size: u32,
     last_step: u32,
     min_node: u32,
 }
@@ -155,7 +156,8 @@ impl Workspace {
         self.metrics = DecodeMetrics::default();
         self.initialize::<METRICS>(graph, syndrome, erasure);
         let result = match growth {
-            Growth::Weighted => self.grow_weighted::<METRICS>(graph),
+            Growth::Weighted => self.grow_weighted::<METRICS, false>(graph),
+            Growth::WeightedEdges => self.grow_weighted::<METRICS, true>(graph),
             Growth::Uniform => self.grow_uniform::<METRICS>(graph),
         };
         if result.is_ok() {
@@ -209,16 +211,17 @@ impl Workspace {
     }
 
     /// Grows one odd cluster by one half-edge per step, in `QueueEntry` order, until none is odd.
-    fn grow_weighted<const METRICS: bool>(
+    /// `EDGES` selects boundary edges as the size of a cluster.
+    fn grow_weighted<const METRICS: bool, const EDGES: bool>(
         &mut self,
         graph: &DecodingGraph,
     ) -> Result<(), DecodeError> {
         let mut step = 0;
-        if self.touched.is_empty() {
+        if !EDGES && self.touched.is_empty() {
             step = self.grow_first_round::<METRICS>(graph)?;
         }
         for i in 0..self.active.len() {
-            self.enqueue(self.active[i]);
+            self.enqueue::<EDGES>(graph, self.active[i]);
         }
         while let Some(Reverse(entry)) = self.queue.pop() {
             // Merging a waiting cluster into the growing one leaves its entry behind and advances its
@@ -229,7 +232,11 @@ impl Workspace {
             if cluster.last_step != entry.last_step {
                 continue;
             }
-            debug_assert!(cluster.odd && cluster.boundary_len == entry.boundary_len);
+            debug_assert!(cluster.odd);
+            debug_assert_eq!(
+                self.boundary_size::<EDGES>(graph, root),
+                entry.boundary_size
+            );
             debug_assert_eq!(cluster.min_node, entry.min_node);
 
             step += 1;
@@ -239,7 +246,7 @@ impl Workspace {
             let root = self.sets.find(entry.min_node);
             self.clusters[root as usize].last_step = step;
             if self.clusters[root as usize].odd {
-                self.enqueue(root);
+                self.enqueue::<EDGES>(graph, root);
             }
         }
         if METRICS {
@@ -255,6 +262,9 @@ impl Workspace {
     /// before any cluster grows twice. Each adds a half-edge to its own edges, so the order changes nothing
     /// but the steps recorded in the clusters. (A cluster without a boundary would go sooner, but it has
     /// used up its component, so the syndrome is unsatisfiable either way.)
+    ///
+    /// This does not hold when boundary edges are counted. A lone defect then has the size of its degree, so
+    /// where degrees differ, as in a space-time graph, one cluster can grow twice before another grows once.
     fn grow_first_round<const METRICS: bool>(
         &mut self,
         graph: &DecodingGraph,
@@ -289,13 +299,29 @@ impl Workspace {
         Ok(self.defects.len() as u32)
     }
 
-    fn enqueue(&mut self, root: u32) {
+    fn enqueue<const EDGES: bool>(&mut self, graph: &DecodingGraph, root: u32) {
         let cluster = self.clusters[root as usize];
         self.queue.push(Reverse(QueueEntry {
-            boundary_len: cluster.boundary_len,
+            boundary_size: self.boundary_size::<EDGES>(graph, root),
             last_step: cluster.last_step,
             min_node: cluster.min_node,
         }));
+    }
+
+    /// The size that orders growth. Counting edges walks the boundary list, as growing the cluster does.
+    fn boundary_size<const EDGES: bool>(&self, graph: &DecodingGraph, root: u32) -> u32 {
+        let cluster = self.clusters[root as usize];
+        if !EDGES {
+            return cluster.boundary_len;
+        }
+        // Nodes that have left the boundary may still be listed, and add zero.
+        let mut size = 0;
+        let mut node = cluster.head;
+        while node != NONE {
+            size += graph.degree(node) - self.grown_degree[node as usize];
+            node = self.next[node as usize];
+        }
+        size
     }
 
     /// Grows every odd cluster by one half-edge per round, until none is odd.

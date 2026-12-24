@@ -11,6 +11,9 @@ pub enum Growth {
     /// Ties go to the cluster that has waited longest, then to the lowest node ID.
     #[default]
     Weighted,
+    /// Like `Weighted`, but a cluster's size is its boundary edges: the sum over its nodes of incident
+    /// edges that are not fully grown. Such an edge with both ends in the cluster counts twice.
+    WeightedEdges,
     /// Each round grows every odd cluster (Algorithm 2 of arXiv:1709.06218).
     Uniform,
 }

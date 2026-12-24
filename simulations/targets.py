@@ -119,8 +119,10 @@ TARGETS: dict[str, Callable[[], Target]] = {
     "reference-weighted-edges": lambda: _reference("weighted-edges"),
     "reference-uniform": lambda: _reference("uniform"),
     "rust": lambda: _rust("weighted"),
+    "rust-weighted-edges": lambda: _rust("weighted-edges"),
     "rust-uniform": lambda: _rust("uniform"),
     "rust-vs-reference": lambda: _identical("weighted"),
+    "rust-vs-reference-weighted-edges": lambda: _identical("weighted-edges"),
     "rust-vs-reference-uniform": lambda: _identical("uniform"),
 }
 

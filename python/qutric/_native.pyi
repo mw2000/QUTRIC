@@ -4,9 +4,12 @@ Syndromes, erasures and corrections are uint8 arrays of 0s and 1s, laid out as i
 docs/conventions.md. Bool inputs are accepted too. A wrong dtype raises TypeError. A wrong shape, a
 value other than 0 and 1, or a syndrome that no error can produce raises ValueError.
 
-`growth` is "weighted" (default: the odd cluster with the fewest boundary nodes grows first) or
-"uniform" (every odd cluster grows in each round). Corrections are deterministic and bit-identical
-to `qutric.reference`.
+`growth` picks which odd cluster grows next:
+- "weighted" (default): the one with the fewest boundary nodes.
+- "weighted-edges": the one with the fewest boundary edges, summed over its nodes, so an incomplete
+  edge with both ends in the cluster counts twice.
+- "uniform": all of them, in rounds.
+Corrections are deterministic and bit-identical to `qutric.reference`.
 
 A decoder allocates its working memory once. Threads may share a decoder, but its decodes then run
 one at a time, so give each thread its own. `decode_batch` releases the GIL: do not write to its
@@ -19,7 +22,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 Bits = NDArray[np.uint8] | NDArray[np.bool_]
-Growth = Literal["weighted", "uniform"]
+Growth = Literal["weighted", "weighted-edges", "uniform"]
 
 __version__: str
 

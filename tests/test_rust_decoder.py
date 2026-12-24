@@ -11,7 +11,7 @@ from qutric import GraphUnionFindDecoder, ToricCode, UnionFindDecoder
 from qutric.lattice import space_time_edges
 from qutric.reference import DecodeMetrics, DecodingGraph, ReferenceDecoder, decode_graph
 
-GROWTHS = ["weighted", "uniform"]
+GROWTHS = ["weighted", "weighted-edges", "uniform"]
 
 
 def random_graph(rng: np.random.Generator) -> tuple[int, np.ndarray]:
