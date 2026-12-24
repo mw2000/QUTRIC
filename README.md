@@ -9,7 +9,7 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | Toric lattice, stabilizers, logical operators, space-time graph | Done, checked over GF(2) |
 | Stim circuits for code-capacity, phenomenological and circuit-level noise | Done, every single fault checked against the lattice in the first two |
 | [Python reference decoder](docs/reference-decoder.md), with uniform and weighted growth | Done, checked by the [simulator](simulations/), [fuzzer](fuzz/) and [end-to-end tests](tests/e2e/) |
-| Rust decoder and Python bindings | In progress |
+| [Rust decoder](crates/qutric-decoder/README.md) and Python bindings | Done, returns the same bits as the reference decoder in seeded [comparisons](tests/test_rust_decoder.py) |
 | Threshold study against minimum-weight perfect matching | In progress. No threshold is claimed yet |
 | Benchmarks | Suite in [benchmarks/](benchmarks/README.md). No union-find result yet |
 
@@ -25,23 +25,24 @@ uv run pytest
 
 ## Use
 
-Decode with the union-find reference decoder:
+Decode a batch with the Rust union-find decoder:
 
 ```python
-from qutric import ToricCode
+from qutric import ToricCode, UnionFindDecoder
 from qutric.circuits import code_capacity
 from qutric.noise import DataNoise
-from qutric.reference import ReferenceDecoder
 
 code = ToricCode(distance=5)
 samples = code_capacity(code, DataNoise(depolarizing=0.05)).sample(shots=1000, seed=1)
 syndromes = samples.syndromes[:, 0]
 
-corrections = ReferenceDecoder(distance=5, growth="weighted").decode_batch(syndromes)
+corrections = UnionFindDecoder(distance=5, growth="weighted").decode_batch(syndromes)
 assert (code.syndrome(corrections) == syndromes).all()
 failures = (code.logical_flips(corrections) != samples.logical_flips).any(axis=1).sum()
 print(f"{failures} logical failures in 1000 shots")
 ```
+
+`growth` is `"weighted"` or `"uniform"`. `decode` takes one syndrome, and both methods accept erased qubits. `qutric.reference.ReferenceDecoder` is the Python counterpart. For any other graph, such as one sector of `space_time_edges`, use `GraphUnionFindDecoder(node_count, edges)`. The full interface is in [_native.pyi](python/qutric/_native.pyi).
 
 Sample a circuit-level memory experiment and decode it with matching:
 
@@ -77,8 +78,9 @@ print(f"{failures} logical failures in 2000 shots")
 - Only the square toric code with periodic boundaries is supported, for distances 2 to 1024.
 - The sectors are decoded separately, which ignores the correlation that Y errors create.
 - The reference decoder is written to be read, not to be fast.
-- It gives every edge the same weight. "Weighted growth" means that the cluster with the smallest boundary grows first, as in section 5 of [arXiv:1709.06218](https://arxiv.org/abs/1709.06218).
-- A space-time graph must end with a perfect measurement round.
+- Both union-find decoders give every edge the same weight. They accept circuit-level graphs, but treat every fault as equally likely. "Weighted growth" means that the cluster with the smallest boundary grows first, as in section 5 of [arXiv:1709.06218](https://arxiv.org/abs/1709.06218).
+- Open boundaries are not supported: every edge joins two nodes, and a space-time graph must end with a perfect measurement round.
+- Each Rust decoder uses one thread. General graphs may have up to 2²⁴ nodes and 2²⁶ edges.
 - Crosstalk, leakage and coherent errors are not modeled.
 
 ## Contributors
