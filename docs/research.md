@@ -30,8 +30,8 @@ The 10⁹ trials in Fig. 7 belong to a different experiment, below threshold wit
 | Definition of a logical failure: either of the two logical qubits, or one of them | Changes every logical error rate, though not the asymptotic crossing | Count a shot as failed when either logical qubit fails, and record both separately |
 | End of the 2+1D experiment: a final perfect round, or periodic time. Fig. 6(b) says only "3d toric code" | Changes finite-size logical error rates and crossings | Use periodic time to compare with Fig. 6(b), and L noisy rounds plus one perfect round, as [Huang et al.](https://arxiv.org/abs/2004.04693) do in Section III, for a memory experiment. Never mix the two in one fit |
 | Meaning of "boundary size": boundary vertices, or edges leaving the cluster | Changes growth order, with a small effect on logical error rates | Name the choice. The decoders count vertices, which is what Section 4.2 stores. Counting edges fits Fig. 6 slightly better |
-| Ties between clusters of equal boundary size | **Decides whether Weighted Growth beats uniform growth at all** | Grow the least recently grown cluster first. Of the three rules tried, only this one comes near Fig. 6 |
-| When the order is recomputed: after each cluster grows, or once per pass | Section 5 says "always", which suggests after each growth, but gives no pseudocode | Recompute after each growth step |
+| Ties between clusters of equal boundary size | **Decides whether one-at-a-time Weighted Growth beats uniform growth at all** | Grow the least recently grown cluster first. Of the three rules tried, only this one comes near Fig. 6. Growing all tied clusters in one round needs no rule and does about as well |
+| When the order is recomputed: after each cluster grows, or once per pass | Section 5 says "always", which suggests after each growth, but gives no pseudocode | Recompute after each growth step. DN's curves [may come from rounds](#duplicate-roots-would-explain-most-of-the-gap) |
 | Spanning forest and root choice for peeling | Any choice is valid, but corrections differ | Use a deterministic rule and document it |
 | Fitting method, crossing rule and uncertainty | 9.9% and 2.6% have no error bars, so there is no published interval to agree with | Fit a finite-size scaling form, report its interval, and list pairwise crossings |
 | Exact trials per point, random generator, seeds | The published runs cannot be replayed | Store our own |
@@ -67,17 +67,44 @@ The 2+1D crossings fall steadily as L grows, from 2.67% for L = 6 and 10 to 2.62
 
 The 2+1D columns use periodic time, and every row counts a failure when either spatial logical flips. With an open end (L noisy rounds and a perfect one), the first reading is 2.45 pp below DN on average, and its fit moves to 2.76%. That fit is poor (χ²/dof 119/19), so it shows finite-size drift and does not estimate a different threshold.
 
-**The evidence favours periodic time, either-logical failures and least-recently-grown ties.** This is our inference; DN states none of it. Two mismatches remain:
+**The evidence favours periodic time and either-logical failures.** This is our inference; DN states neither. Two mismatches remain in this table:
 
 - The best reading is close but not exact (χ² 174 in 2D and 54 in 2+1D, on 24 points each). It falls below DN as L grows: by 1.04 pp at L = 34 in 2D and 0.54 pp at L = 18 in 2+1D.
-- **Uniform growth does not reproduce.** Ours fails less often than DN's source-only curves and fits 9.70% and 2.52%, against DN's 9.2% and 2.4%. The cause is unknown. The reference decoder [shows the same gap](reference-decoder.md#limits).
+- Uniform growth fails far less often than DN's source-only curves and fits 9.70% and 2.52%, against DN's 9.2% and 2.4%. The reference decoder [shows the same gap](reference-decoder.md#limits).
+
+### Duplicate roots would explain most of the gap
+
+**DN's curves look like the output of a decoder that kept duplicate roots in its growth list.** This is an inference about code we cannot see. The printed Algorithm 2 rules duplicates out: its step (iv) replaces roots "in a way that does not create duplicated elements". Section 4.2 first describes the step without that condition, then explains the fix under "Avoiding growth duplication".
+
+Without the fix, a cluster is listed once for each listed cluster that fused into it. If it is listed twice, it grows twice in a round before any fusion, so it advances a full edge instead of a half-edge. Large odd clusters then grow too fast, and the decoder fails more often.
+
+[papers/duplicate_roots.py](../papers/duplicate_roots.py) simulates every point in DN's plots, with periodic time in 2+1D and a failure when either logical flips. Each round grows the listed clusters at once, then fuses them. For weighted growth, a round grows only the clusters tied for the smallest boundary, which needs no tie rule. χ² assumes 10,000 failures per DN point and covers the points inside the plots' axes. The thresholds use the same fit and window for our counts as for DN's points.
+
+| Growth | Boundary | Duplicates | 2D χ² / points | 2D fit | 2+1D χ² / points | 2+1D fit |
+| --- | --- | --- | --- | --- | --- | --- |
+| Uniform | | kept | **32 / 28** | 9.32% | 279 / 32 | 2.387% |
+| Uniform | | removed | 692 / 28 | 9.75% | 9547 / 32 | 2.519% |
+| *DN's points, uniform* | | | | *9.30%* | | *2.399%* |
+| Weighted, in rounds | edges | kept | **75 / 56** | 9.89% | **95 / 36** | 2.646% |
+| Weighted, in rounds | vertices | kept | 104 / 56 | 9.92% | 260 / 36 | 2.652% |
+| Weighted, in rounds | edges | removed | 261 / 56 | 10.00% | 110 / 36 | 2.662% |
+| Weighted, in rounds | vertices | removed | 345 / 56 | 9.99% | 379 / 36 | 2.666% |
+| *DN's points, weighted* | | | | *9.85%* | | *2.644%* |
+
+One change accounts for uniform and weighted growth together, and in 2D it also removes the drift with L: at L = 34 the weighted gap is 0.13 pp with duplicates and 1.36 pp without, counting edges. Three limits remain:
+
+- **Uniform growth in 2+1D is close, not exact.** At L = 6 our rates are 4% lower than DN's on average, and DN's own sampling error does not explain that. Something else differs there.
+- In 2+1D weighted growth, one DN point (L = 14, p = 2.4%) gives 52 of the 95. Without it, χ² is 43 on 35 points. Duplicates matter less here: the main evidence is L = 18, where χ² falls from 73 to 18 on 9 points.
+- DN's 2+1D points outside the axes cannot test any reading. At L = 6, 10 and 14 the weighted curves scatter around a smooth curve far more than 10,000 failures allow (χ² 231, 570 and 518, on 17, 17 and 14 degrees of freedom). Our simulated curves do not.
+
+Another defect with the same effect would fit as well, so this does not prove how DN's code worked. It gives no reason to change QUTRIC's decoders. They follow the printed algorithm, which fails less often than the published curves.
 
 ### Reproduction targets
 
 1. Weighted growth in 2D against 9.9%, with L = 10, 18, 26, 34 and p_Z from 9.2% to 10.5%.
 2. Weighted growth in 2+1D against 2.6%, with L = 6, 10, 14, 18, L rounds in periodic time, q = p, and p_Z from 2.4% to 2.8%. Report runs that end in a perfect round separately, and do not compare them with the CSV point by point.
-3. Uniform growth against 9.2% and 2.4%, as a control. Expect a miss: the reference decoder and the separate one above both fail less often than DN's. Report it as unexplained instead of tuning the decoder.
-4. Logical error rates point by point against the CSV. At 10,000 failures DN's own relative sampling error is at most 1%, so this tests far more than the crossing does. Expect differences of about 1 pp at L = 34 in 2D even with the best reading, and more with vertex counting.
+3. Uniform growth against 9.2% and 2.4%, as a control. Expect a miss: a decoder that follows Algorithm 2 fails less often than DN's curves. [Duplicate roots](#duplicate-roots-would-explain-most-of-the-gap) are the likely reason. Do not tune the decoder to match.
+4. Logical error rates point by point against the CSV. At 10,000 failures DN's own relative sampling error is at most 1%, so this tests far more than the crossing does. Expect differences of about 1 pp at L = 34 in 2D with one-at-a-time growth, and more with vertex counting.
 
 Do not test the uniform decoder against 9.9%. A correct implementation will miss it.
 
@@ -123,7 +150,7 @@ Chen, Yan and Cui, Section 2.4, prepare toric-code ground states with a unitary 
 
 We found no discrepancy between `python/qutric/reference.py` and DN. Its growth matched the separate decoder in `papers/infer_choices.cpp`, written from the paper alone, on every shot of a one-off comparison in 2D and 2+1D, with and without erasures and for both growth rules. Logical outcomes sometimes differed, because the two build different spanning forests and DN allows any. The comparison script is not committed. The committed evidence is in [reference-decoder.md](reference-decoder.md#evidence-that-it-is-correct).
 
-Two points stay open: uniform growth beats DN's curves for an unknown reason, and counting boundary edges fits Fig. 6 better than counting nodes. Neither contradicts the paper's text.
+Two differences from DN's curves remain, and neither contradicts the paper's text. Uniform growth fails less often than DN's curves, which [duplicate roots in DN's runs](#duplicate-roots-would-explain-most-of-the-gap) would mostly explain. Counting boundary edges fits Fig. 6 better than counting nodes.
 
 ## How other projects measure speed
 

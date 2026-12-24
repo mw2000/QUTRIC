@@ -5,12 +5,18 @@
 //
 //   infer_choices L time growth boundary ties p shots seed
 //     time      none (2D) | periodic (L layers on a 3-torus) | open (L noisy layers, 1 perfect)
-//     growth    uniform (Algorithm 2) | weighted (Section 5)
-//     boundary  vertices | edges      what "boundary size" counts, for weighted growth
-//     ties      oldest | newest | random   which of several smallest clusters grows
+//     growth    uniform (Algorithm 2) | weighted (Section 5, one cluster at a time)
+//               | rounds (Algorithm 2, but only the clusters tied for the smallest boundary grow)
+//               Append -duplicates to uniform or rounds to skip the deduplication in step (iv). A
+//               cluster is then listed once for each listed cluster that fused into it, and grows
+//               that many times in a round, before any fusion.
+//     boundary  vertices | edges      what "boundary size" counts, for weighted and rounds
+//     ties      oldest | newest | random   which of several smallest clusters grows, for weighted
 //
 // Prints: shots, shots where either spatial logical flips, flips of logical 1 and of logical 2.
 
+#include <algorithm>
+#include <climits>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -42,7 +48,16 @@ int main(int argc, char** argv) {
         return 2;
     }
     const int L = atoi(argv[1]);
-    const std::string time = argv[2], growth = argv[3], boundary = argv[4], ties = argv[5];
+    const std::string time = argv[2], boundary = argv[4], ties = argv[5];
+    std::string growth = argv[3];
+    const size_t suffix = growth.find("-duplicates");
+    const bool duplicates = suffix != std::string::npos;
+    if (duplicates) growth.resize(suffix);
+    if ((growth != "uniform" && growth != "rounds" && growth != "weighted") ||
+        (duplicates && growth == "weighted")) {
+        fprintf(stderr, "unknown growth %s\n", argv[3]);
+        return 2;
+    }
     const double p = atof(argv[6]);
     const long shots = atol(argv[7]);
     SplitMix64 rng{strtoull(argv[8], nullptr, 10)};
@@ -67,6 +82,7 @@ int main(int argc, char** argv) {
     }
 
     std::vector<int> parent(nodes), size(nodes), odd(nodes), version(nodes), defect(nodes);
+    std::vector<int> measured(nodes);  // Boundary size of each listed cluster.
     std::vector<int> support(edges.size()), tree_edge(nodes), completed, active, order;
     std::vector<char> seen(nodes);
     std::vector<std::vector<int>> border(nodes);
@@ -133,23 +149,32 @@ int main(int argc, char** argv) {
         for (int x = 0; x < nodes; x++)
             if ((odd[x] = defect[x])) active.push_back(x);
 
-        if (growth == "uniform") {
+        if (growth != "weighted") {
+            for (int root : active) measured[root] = boundary_size(root);
             while (!active.empty()) {
+                std::vector<int> chosen = active;
+                if (growth == "rounds") {
+                    int smallest = INT_MAX;
+                    for (int root : active) smallest = std::min(smallest, measured[root]);
+                    std::erase_if(chosen, [&](int root) { return measured[root] != smallest; });
+                }
                 completed.clear();
-                for (int root : active) grow(root);
+                for (int root : chosen) grow(root);
                 for (int e : completed) merge(edges[e]);
+                // Only a completed edge changes a cluster's boundary.
+                for (int e : completed) measured[find(edges[e].u)] = -1;
                 std::vector<int> next;
                 for (int old : active) {
                     int root = find(old);
-                    if (odd[root] && !seen[root]) {
-                        seen[root] = 1;
-                        next.push_back(root);
+                    if (!odd[root] || (seen[root] && !duplicates)) continue;
+                    if (measured[root] < 0) {
+                        prune(root);
+                        measured[root] = boundary_size(root);
                     }
+                    seen[root] = 1;
+                    next.push_back(root);
                 }
-                for (int root : next) {
-                    seen[root] = 0;
-                    prune(root);
-                }
+                for (int root : next) seen[root] = 0;
                 active = next;
             }
         } else {

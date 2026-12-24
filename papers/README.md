@@ -60,4 +60,6 @@ Links and citations only; no PDFs are stored here. [docs/research.md](../docs/re
 
 `infer_choices.csv` holds simulated failure counts, with seeds, for readings of the details that the paper leaves open. `infer_choices.py` writes it by running the decoder in `infer_choices.cpp`, and its `report` command prints the comparison quoted in docs/research.md.
 
+`duplicate_roots.csv` holds simulated failure counts, with seeds, at every published point, for decoders that keep or remove duplicate roots in the growth list. `duplicate_roots.py` writes and compares them, using the same `infer_choices.cpp`.
+
 `growth_profile.py` prints the growth counts behind the shortlist in docs/research.md.

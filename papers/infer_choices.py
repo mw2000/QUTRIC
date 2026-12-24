@@ -51,6 +51,11 @@ def run() -> None:
         sizes, rates = FLAT if reading[0] == "none" else STACKED
         for size, shots in sizes.items():
             jobs += [(*reading, size, p, SEED + len(jobs) + i, shots) for i, p in enumerate(rates)]
+    simulate_all(jobs, HERE / "infer_choices.csv")
+
+
+def simulate_all(jobs: list[tuple], output: Path) -> None:
+    """Run jobs of FIELDS and a shot count in parallel, and write their failure counts."""
     with tempfile.TemporaryDirectory() as directory:
         binary = f"{directory}/infer_choices"
         source = str(HERE / "infer_choices.cpp")
@@ -66,7 +71,7 @@ def run() -> None:
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             rows = list(pool.map(simulate, jobs))
-    with (HERE / "infer_choices.csv").open("w", newline="") as file:
+    with output.open("w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(FIELDS + COUNTS)
         writer.writerows(rows)
