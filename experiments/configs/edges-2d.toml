@@ -1,0 +1,8 @@
+# uf-2d with cluster size counted in boundary edges, beside the default count of vertices.
+name = "edges-2d"
+noise = "code_capacity"
+decoders = ["rust_weighted_edges", "rust_weighted"]
+distances = [10, 18, 26, 34]
+probabilities = [0.092, 0.093, 0.094, 0.095, 0.096, 0.097, 0.098, 0.099, 0.100, 0.101, 0.102, 0.103, 0.104, 0.105]
+shots = 100_000
+seed = 20261224

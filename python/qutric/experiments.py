@@ -65,8 +65,10 @@ DECODERS: dict[str, Callable[[int, np.ndarray], BatchDecoder]] = {
     "fusion_blossom": FusionBlossomDecoder,
     # The Rust decoders return the same corrections as the reference decoders.
     "rust_weighted": functools.partial(GraphUnionFindDecoder, growth="weighted"),
+    "rust_weighted_edges": functools.partial(GraphUnionFindDecoder, growth="weighted-edges"),
     "rust_uniform": functools.partial(GraphUnionFindDecoder, growth="uniform"),
     "reference_weighted": functools.partial(ReferenceUnionFind, growth="weighted"),
+    "reference_weighted_edges": functools.partial(ReferenceUnionFind, growth="weighted-edges"),
     "reference_uniform": functools.partial(ReferenceUnionFind, growth="uniform"),
 }
 
