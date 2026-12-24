@@ -37,6 +37,27 @@ dependency with `uv add` (or `uv add --group dev`) in the commit that first uses
 - Never publish a number that a committed script did not produce.
 - Add no empty modules, and no abstraction without two current users.
 
+## Python style
+
+Python follows [TigerStyle](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md).
+Ruff enforces annotations, one condition per assert and `check=`. `tests/test_style.py` enforces
+the function length. Review covers the rest.
+
+- Keep functions to 70 lines and lines to 100 columns.
+- Bound every loop: use `for _ in range(limit)` and raise when the limit is exceeded. If a deadline
+  bounds the loop, say so in a comment.
+- Raise `ValueError` or `TypeError` for bad input at public boundaries. Assert internal shapes,
+  ranges and invariants, one condition per assert. `reference.py` uses `_require`, which raises
+  `InvariantError`.
+- Split compound conditions where each case matters.
+- Make arguments that could be swapped keyword-only.
+- Annotate every function outside tests.
+- Put `main` first in scripts.
+- Do not abbreviate names, except mathematical ones such as `p`, `r`, `c`, `x` and `z`. Put units
+  and qualifiers last, as in `iterations_max`.
+- Pass `check=` to `subprocess.run`.
+- Write comments that say why.
+
 ## README
 
 Keep `README.md` in the shape of [mw2000/buffer](https://github.com/mw2000/buffer)'s: what it is, one
