@@ -1,0 +1,54 @@
+{
+  "experiment": {
+    "name": "edges-2d",
+    "noise": "code_capacity",
+    "decoders": [
+      "rust_weighted_edges",
+      "rust_weighted"
+    ],
+    "distances": [
+      10,
+      18,
+      26,
+      34
+    ],
+    "probabilities": [
+      0.092,
+      0.093,
+      0.094,
+      0.095,
+      0.096,
+      0.097,
+      0.098,
+      0.099,
+      0.1,
+      0.101,
+      0.102,
+      0.103,
+      0.104,
+      0.105
+    ],
+    "shots": 100000,
+    "seed": 20261224
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "7357446cf78ba9e4ccaa5652e62e328c73e8e84d",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T19:49:05Z"
+    }
+  ]
+}

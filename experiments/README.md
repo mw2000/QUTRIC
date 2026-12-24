@@ -1,21 +1,26 @@
 # Threshold experiments
 
-**The published union-find thresholds do not reproduce exactly: every one of ours is higher.** Weighted growth crosses at 10.00% with perfect measurement, against a published 9.9%, and at 2.65% with repeated noisy measurement, against 2.6%. Uniform growth misses by more. The same pipeline does recover the published matching thresholds, which are the control. Growing the smallest cluster first beats uniform growth in every setting, as the paper reports.
+**The published union-find thresholds do not reproduce exactly: every one of ours is higher.** The likely reason is that the published simulations grew some clusters twice per round. A simulation with that flaw fits most of the paper's points, while ours follows the printed algorithm, which removes duplicates. This is an inference about code we cannot see. The same pipeline recovers the published matching thresholds, which are the control.
 
 | Decoder and noise | Threshold | Full range | Published |
 | --- | --- | --- | --- |
 | Weighted growth, perfect measurement | 10.00% | 9.96% to 10.02% | 9.9% |
+| Weighted growth counting edges, perfect measurement | 9.99% | 9.96% to 10.02% | 9.9% |
 | Uniform growth, perfect measurement | 9.73% | 9.70% to 9.77% | 9.2% |
 | Matching, perfect measurement | 10.31% | 10.24% to 10.35% | 10.3% |
-| Weighted growth, L noisy rounds, periodic time | 2.65% | 2.64% to 2.66% | 2.6% |
-| Weighted growth, L noisy rounds, perfect final round | 2.68% | 2.61% to 2.71% | not stated |
+| Weighted growth, L noisy rounds, periodic time | 2.66% | 2.65% to 2.66% | 2.6% |
+| Weighted growth counting edges, L noisy rounds, periodic time | 2.64% | 2.63% to 2.64% | 2.6% |
+| Weighted growth, L noisy rounds, perfect final round | 2.67% | 2.63% to 2.68% | not stated |
+| Weighted growth counting edges, L noisy rounds, perfect final round | 2.65% | 2.61% to 2.67% | not stated |
 | Uniform growth, L noisy rounds, periodic time | 2.51% | 2.51% to 2.52% | 2.4% |
 | Uniform growth, L noisy rounds, perfect final round | 2.53% | 2.48% to 2.55% | not stated |
 | Matching, L noisy rounds, perfect final round | 2.95% | 2.87% to 2.99% | 2.9% |
 
-The published values are from Table 1 and Section 5 of [arXiv:1709.06218](https://arxiv.org/abs/1709.06218). "Full range" covers the 95% bootstrap interval of every analysis variant described below, so it includes the choice of fit as well as sampling error.
+The weighted rows with noisy rounds use L = 6 to 26, and the other noisy rows L = 6 to 18. The published values are from Table 1 and Section 5 of [arXiv:1709.06218](https://arxiv.org/abs/1709.06218), which does not say whether it counts a cluster's boundary in vertices or edges. "Full range" covers the 95% bootstrap interval of every analysis variant described below, so it includes the choice of fit as well as sampling error.
 
-Read the repeated-measurement ranges with care. The scaling form fits the weighted runs poorly (χ²/dof 49/30 with periodic time, 61/30 with a perfect final round), and their crossings are still falling at L = 18: from 2.68% to 2.65% with periodic time. Larger lattices could move the estimate below its range.
+**With periodic time, the weighted estimates have settled.** Crossings of neighbouring sizes fall from 2.68% to 2.66% by L = 14 and 18, then only to 2.65% at L = 22 and 26. The fit over the whole range of p is poor (χ²/dof 260/48), because large lattices stretch the scaling variable. Fits within 0.15% of the crossing are better (χ²/dof 2.0 or less) and give 2.66%, or 2.64% when counting edges.
+
+**With a perfect final round, they have not.** The crossings are still falling, from 2.73% at L = 10 and 14 to 2.66% at L = 22 and 26, and the fits are poor (χ²/dof 446/48). Treat those rows as upper estimates. The last crossing has come down to the periodic value, as expected if the time boundary matters less on larger lattices.
 
 ![QUTRIC's weighted-growth failure rates over the published points](figures/published-comparison.svg)
 
@@ -39,16 +44,31 @@ Our decoder is close to the paper on the smallest lattices and fails less often 
 - Uniform, perfect measurement: 1.01 at L = 6, 0.97 at L = 10, 0.93 at L = 14, 0.90 at L = 18, 0.85 at L = 22.
 - Uniform, periodic time: 0.92 at L = 6, 0.79 at L = 10, 0.66 at L = 14, 0.55 at L = 18.
 
-These gaps are far outside sampling error. **We do not know their cause.** With a perfect final round the weighted ratio drops to 0.63 at L = 18, so periodic time is the closer match to the paper.
+These gaps are far outside sampling error. With a perfect final round the weighted ratio drops to 0.63 at L = 18, so periodic time is the closer match to the paper.
 
-One candidate for the weighted gap is the meaning of "boundary size", which the paper does not define. Ours counts vertices. A separate simulation in [docs/research.md](../docs/research.md) finds that counting edges fits the figure better, though not exactly, and we have not run these experiments that way. It cannot explain the uniform gap, because uniform growth ignores boundary size.
+### Counting boundary edges closes only part of the weighted gap
+
+We ran both counts of cluster size on the same errors. Counting edges moves the threshold from 10.00% to 9.99% with perfect measurement, and from 2.66% to 2.64% with periodic time.
+
+| Weighted growth | Counting vertices, χ² | Counting edges, χ² | Points |
+| --- | --- | --- | --- |
+| Perfect measurement | 788 | 431 | 56 |
+| Periodic time | 926 | 127 | 36 |
+
+It fits the paper's points better because it fails slightly more often, and it still falls below them as L grows. Vertex counting stays the default: it is the more accurate decoder here, and we do not choose a rule because it lands on a published number.
+
+### Duplicate growth explains most of the rest
+
+When several listed clusters fuse, their shared root can appear in the growth list more than once, and the cluster then grows twice in a round. The paper describes this problem in Section 4.2, and step (iv) of its Algorithm 2 avoids it. A simulation without that step matches the uniform points with perfect measurement (χ² 32 on 28 points, against 692 without duplicates). It also explains most of the other curves, including the weighted ones when each round grows all the smallest clusters together.
+
+We found this by trying variants, so it was then tested with separate code and new seeds in [papers/duplicate_roots.py](../papers/duplicate_roots.py). [docs/research.md](../docs/research.md#duplicate-roots-would-explain-most-of-the-gap) has every number. One mismatch remains: uniform growth in 2+1D is close but not exact (χ² 279 on 32 points), and at L = 6 the simulation fails 4% less often than the paper.
 
 ## What was simulated
 
 - Independent Z errors at rate p, decoded on the star sector alone. These are not depolarizing thresholds.
-- L noisy rounds whose outcomes flip at rate q = p. The paper does not say how its runs end, so there are two versions. In `uf-3d-periodic` the last round connects to the first, which no experiment can do but which fits the published points better. In `uf-3d` and `mwpm-3d` a perfect round follows, and qubits suffer errors before that round too.
+- L noisy rounds whose outcomes flip at rate q = p. The paper does not say how its runs end, so there are two versions. In the files ending in `-periodic` the last round connects to the first, which no experiment can do but which fits the published points better. In the other `-3d` files a perfect round follows, and qubits suffer errors before that round too.
 - A shot fails when the residual flips either logical qubit. The results also count each one alone.
-- Weighted growth grows the odd cluster with the fewest boundary vertices. Among equals the least recently grown goes first, then the lowest vertex ID. This tie rule is ours and [changes accuracy a lot](../docs/reference-decoder.md#ties-decide-whether-weighted-growth-helps).
+- Weighted growth grows the odd cluster with the fewest boundary vertices. Among equals the least recently grown goes first, then the lowest vertex ID. The `edges-*` files also run a version that counts [boundary edges](../docs/reference-decoder.md#how-weighted-edges-counts-edges) instead. The tie rule is ours and [changes accuracy a lot](../docs/reference-decoder.md#ties-decide-whether-weighted-growth-helps).
 - Every decoder in a file decodes the same errors, and `errors_sha256` identifies them. An error depends only on the seed, noise model, L, p and chunk index.
 
 `check-2d` and `check-3d` run the Python reference and Fusion Blossom on the first shots of the main runs. The reference and Rust decoders failed on the same shots. The two matchers can break ties between equal-weight corrections differently, so their failure counts differ slightly. No correction in any file left a syndrome behind.
@@ -57,7 +77,7 @@ One candidate for the weighted gap is the meaning of "boundary size", which the 
 
 The fit is P = a₀ + a₁x + a₂x² + bL^(-ω) with x = (p - p_th)L^(1/ν), by binomial maximum likelihood. The interval is a parametric bootstrap with 1,000 resamples. The full range also covers ω = 1 and 3 instead of 2, and a cubic polynomial.
 
-The L^(-ω) term matters. Without it, the matching run gave 10.375% [10.363%, 10.388%] with χ²/dof = 65/31, a precise and wrong answer, because small lattices cross higher. We chose the form on matching data, where the answer is known, before running union-find. [finite_size.py](finite_size.py) repeats the matching fit over L = 6 to 50 and gives 10.28% to 10.36% for any ω from 0.5 to 4.
+The L^(-ω) term matters. Without it, the matching run gave 10.375% [10.363%, 10.388%] with χ²/dof = 65/31, a precise and wrong answer, because small lattices cross higher. We chose the form on matching data, where the answer is known, before running union-find. [finite_size.py](finite_size.py) repeats the matching fit over L = 6 to 50 and gives 10.28% to 10.36% for any ω from 0.5 to 4. It also repeats the noisy weighted fits on narrower ranges of p.
 
 ## Accuracy against matching
 
@@ -78,7 +98,7 @@ All three decoders saw the same errors: 100,000 shots per point with perfect mea
 uv run qutric run experiments/configs/uf-2d.toml          # sample; resumes if interrupted
 uv run qutric analyze experiments/results/uf-2d.csv       # fit, crossings and figure
 uv run python experiments/compare_published.py            # against the published points
-uv run python experiments/finite_size.py                  # the matching fit over L = 6 to 50
+uv run python experiments/finite_size.py                  # how the fits depend on size and range
 ```
 
 `run` refuses to mix configurations in one result file, so delete or move a result to sample it again. Each `.json` beside a result holds the configuration, seed, package versions, commit and start time of every run that contributed. `decode_seconds` is there to plan runs; [benchmarks/](../benchmarks) has the timings to quote.

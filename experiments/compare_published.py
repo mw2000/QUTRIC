@@ -30,7 +30,12 @@ COMPARISONS = [  # (results, published lattice)
     ("uniform-2d", "2d"),
     ("uniform-3d", "2+1d"),
     ("uniform-3d-periodic", "2+1d"),
+    ("edges-2d", "2d"),
+    ("edges-3d", "2+1d"),
+    ("edges-3d-periodic", "2+1d"),
 ]
+# Both ways to count a cluster's size are readings of the paper's weighted growth.
+PUBLISHED_GROWTH = {"weighted": "weighted", "weighted_edges": "weighted", "uniform": "uniform"}
 
 
 def published_rates(lattice: str, growth: str) -> dict[tuple[int, float], float]:
@@ -132,8 +137,8 @@ def main() -> None:
     }
     for name, lattice in COMPARISONS:
         rows = load_results(ROOT / f"results/{name}.csv")
-        for growth in ("weighted", "uniform"):
-            published = published_rates(lattice, growth)
+        for growth, published_growth in PUBLISHED_GROWTH.items():
+            published = published_rates(lattice, published_growth)
             ratios, z_by_size = [], defaultdict(list)
             for row in rows:
                 theirs = published.get((row["distance"], round(row["p"], 6)))
