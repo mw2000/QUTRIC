@@ -14,14 +14,41 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 ## Results
 
-[results/2026-12-24](results/2026-12-24/summary.md) holds every decoder at commit `b43128f`, with raw timings and a [profile](results/2026-12-24/profile.md) of the Rust decoder. All times are for one CPU of a shared virtual machine.
+All times are for one CPU of a shared virtual machine. Each folder keeps the raw timings and names its commit.
+
+### Latest: every decoder at commit `4bda5c5`
+
+[results/2026-12-24-4bda5c5](results/2026-12-24-4bda5c5/summary.md) covers 16 workloads and compares like with like.
+
+- When both return only the logical flips, Rust union-find is 1.8x to 2.9x faster than PyMatching.
+- When both return the full correction, it is 1.5x to 3.0x faster. At L = 17, p = 0.001 that gain is within noise.
+- Returning only the flips changes no outcome: `rust-logicals` agreed with `rust-weighted` on every shot.
+
+Union-find is less accurate. These are the logical failures in the same 10,000 shots, for the workloads where these decoders finished them all and at least one shot failed:
+
+| Noise | L | p | PyMatching, both forms | Rust weighted and logicals | Rust uniform |
+| --- | --- | --- | --- | --- | --- |
+| perfect | 5 | 0.05 | 615 | 869 | 915 |
+| perfect | 9 | 0.05 | 154 | 247 | 273 |
+| perfect | 13 | 0.05 | 38 | 69 | 83 |
+| perfect | 17 | 0.05 | 11 | 29 | 33 |
+| faulty | 5 | 0.01 | 14 | 32 | 34 |
+| faulty | 9 | 0.01 | 0 | 1 | 1 |
+
+### Earlier: before `rust-logicals`, at commit `b43128f`
+
+[results/2026-12-24](results/2026-12-24/summary.md) holds every decoder at commit `b43128f`, with raw timings and a [profile](results/2026-12-24/profile.md) of the Rust decoder.
 
 - Weighted Rust union-find was 1.6x to 3.2x faster than PyMatching across all 16 workloads when both return the full correction.
 - Against PyMatching returning only logical flips, it was up to 2.9x faster. Three workloads are within noise: both at p = 0.001, and L = 5 with faulty measurement.
 - Union-find is less accurate. At L = 17, p = 0.05 it failed on 29 of 10,000 shots, and PyMatching on 11 of the same shots.
 - Building the spanning forest and peeling it is the largest cost at p = 0.05, at 29% of the time. At p = 0.001 it is scanning the syndrome and setting up, at 45%.
 
+### Before and after runs
+
 [results/first-round](results/first-round) holds the before and after runs behind [docs/research.md](../docs/research.md); `compare.py` prints them.
+
+[results/logical-flips](results/logical-flips) holds the runs behind idea 3 in the same document.
 
 ## What runs
 
