@@ -15,7 +15,9 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 
 ## Thresholds
 
-**All our union-find thresholds are higher than the published ones, and we do not know why.** This is not a reproduction of [Delfosse and Nickerson](https://arxiv.org/abs/1709.06218). Our fit recovers their thresholds from their own plotted points, so the gap comes from the decoders or simulations, not from the fit.
+**All our union-find thresholds are higher than the published ones.** This is not a reproduction of [Delfosse and Nickerson](https://arxiv.org/abs/1709.06218). Our fit recovers their thresholds from their own plotted points, so the gap comes from the decoders or simulations, not from the fit.
+
+**The published runs probably kept duplicate roots in the list of growing clusters**, which makes some clusters grow too fast. The paper's printed algorithm removes the duplicates, and so do our decoders. This is an inference, because we cannot see the authors' code. A simulated decoder that keeps the duplicates [comes close to the published curves](docs/research.md#duplicate-roots-would-explain-most-of-the-gap) for both growth rules. It does not explain everything: uniform growth with noisy rounds still differs by more than sampling error.
 
 | Decoder and noise | Threshold | Full range | Published |
 | --- | --- | --- | --- |
