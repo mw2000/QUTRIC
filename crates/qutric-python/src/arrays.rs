@@ -11,11 +11,8 @@ use pyo3::{
     prelude::*,
 };
 
-/// A borrowed `uint8` array, or a `bool` array converted to bytes.
-pub(crate) enum Bits<'py> {
-    Bytes(PyReadonlyArrayDyn<'py, u8>),
-    Converted(Vec<u8>),
-}
+/// The bytes of a borrowed `uint8` or `bool` array. The decoder checks that each is 0 or 1.
+pub(crate) struct Bits<'py>(PyReadonlyArrayDyn<'py, u8>);
 
 impl<'py> Bits<'py> {
     /// Accepts an array of exactly this shape.
@@ -32,12 +29,11 @@ impl<'py> Bits<'py> {
             )));
         }
         if has_dtype::<bool>(array) {
-            let bools: PyReadonlyArrayDyn<'py, bool> = value.extract()?;
-            Ok(Self::Converted(
-                bools.as_array().iter().map(|&bit| u8::from(bit)).collect(),
-            ))
+            // A `NumPy` bool can hold any byte, but a Rust `bool` other than 0 or 1 is undefined behavior.
+            let bytes = value.call_method1("view", (u8::get_dtype(value.py()),))?;
+            Ok(Self(bytes.extract()?))
         } else if has_dtype::<u8>(array) {
-            Ok(Self::Bytes(value.extract()?))
+            Ok(Self(value.extract()?))
         } else {
             Err(dtype_error(name, "uint8 or bool", array))
         }
@@ -45,15 +41,13 @@ impl<'py> Bits<'py> {
 
     /// The entries in row-major order, copied only when the array is not contiguous.
     pub(crate) fn as_row_major(&self) -> Cow<'_, [u8]> {
-        match self {
-            // `as_slice` also accepts column-major order, so check the order first.
-            Self::Bytes(array) if array.is_c_contiguous() => array.as_slice().map_or_else(
-                |_| Cow::Owned(array.as_array().iter().copied().collect()),
-                Cow::Borrowed,
-            ),
-            Self::Bytes(array) => Cow::Owned(array.as_array().iter().copied().collect()),
-            Self::Converted(bytes) => Cow::Borrowed(bytes),
+        // `as_slice` also accepts column-major order, so check the order first.
+        if self.0.is_c_contiguous()
+            && let Ok(bytes) = self.0.as_slice()
+        {
+            return Cow::Borrowed(bytes);
         }
+        Cow::Owned(self.0.as_array().iter().copied().collect())
     }
 }
 

@@ -90,7 +90,9 @@ def test_bad_arguments_raise_type_or_value_errors():
     good = np.zeros(18, dtype=np.uint8)
     lone_defect = good.copy()
     lone_defect[4] = 1
-    for bad in (good[:17], good[None], np.full(18, 2, np.uint8), lone_defect):
+    twos = np.full(18, 2, np.uint8)
+    # NumPy bools can hold bytes other than 0 and 1.
+    for bad in (good[:17], good[None], twos, twos.view(bool), lone_defect):
         with pytest.raises(ValueError):
             decoder.decode(bad)
     for bad in (good.astype(np.int64), good.tolist(), None):
