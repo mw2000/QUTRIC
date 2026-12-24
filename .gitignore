@@ -1,0 +1,9 @@
+/target/
+.venv/
+__pycache__/
+*.so
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+/.amp/*
+!/.amp/services.yaml

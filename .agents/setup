@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Prepare a fresh machine: Rust toolchain (pinned by rust-toolchain.toml) and Python environment.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+export PATH="$HOME/.cargo/bin:$PATH"
+if ! command -v rustup >/dev/null; then
+  curl --proto '=https' --tlsv1.2 --compressed -sSf https://sh.rustup.rs |
+    sh -s -- -y --profile minimal --default-toolchain none
+fi
+rustup show active-toolchain >/dev/null 2>&1 || rustup toolchain install
+uv sync --locked
