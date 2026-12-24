@@ -14,6 +14,7 @@ from functools import cache
 import numpy as np
 import pymatching
 
+from qutric.reference import ReferenceDecoder
 from simulations.oracle import sector
 from simulations.simulator import Decode
 
@@ -38,4 +39,21 @@ def _plain_matching(distance: int, name: str) -> pymatching.Matching:
     return pymatching.Matching(sector(distance, name).checks)
 
 
-TARGETS: dict[str, Callable[[], Decode]] = {"pymatching": lambda: _pymatching}
+_reference_decoder = cache(ReferenceDecoder)
+
+
+def _reference(distance: int, syndrome: np.ndarray, erasure: np.ndarray | None) -> np.ndarray:
+    return _reference_decoder(distance, "weighted").decode(syndrome, erasure)
+
+
+def _reference_uniform(
+    distance: int, syndrome: np.ndarray, erasure: np.ndarray | None
+) -> np.ndarray:
+    return _reference_decoder(distance, "uniform").decode(syndrome, erasure)
+
+
+TARGETS: dict[str, Callable[[], Decode]] = {
+    "pymatching": lambda: _pymatching,
+    "reference": lambda: _reference,
+    "reference-uniform": lambda: _reference_uniform,
+}
