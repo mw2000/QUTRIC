@@ -175,9 +175,11 @@ impl Workspace {
         debug_assert!(self.touched.is_empty() && self.fused.is_empty());
         // Most checks are 0, so skip them eight at a time. Entries are 0 or 1, so each set bit of a word is
         // one defect, and the lowest bit belongs to the first byte.
-        for (i, chunk) in syndrome.chunks(8).enumerate() {
-            let mut bytes = [0; 8];
-            bytes[..chunk.len()].copy_from_slice(chunk);
+        // Whole words are read in place, because a copy of variable length calls `memcpy` for each word.
+        let (words, rest) = syndrome.as_chunks::<8>();
+        let mut last = [0; 8];
+        last[..rest.len()].copy_from_slice(rest);
+        for (i, &bytes) in words.iter().chain([&last]).enumerate() {
             let mut word = u64::from_le_bytes(bytes);
             while word != 0 {
                 let node = 8 * i + word.trailing_zeros() as usize / 8;
