@@ -32,6 +32,10 @@ Growth = Literal["weighted", "weighted-edges", "uniform"]
 """Which odd clusters grow: the one with the fewest boundary nodes, the one with the fewest
 boundary edges, or all of them. docs/reference-decoder.md defines both counts."""
 
+Forest = Literal["search", "joining"]
+"""Which spanning forest of the grown edges is peeled: a breadth-first search through all of them,
+or only the edges that joined two clusters while they grew."""
+
 FULLY_GROWN = 2
 """Half-edges in a complete edge."""
 
@@ -243,20 +247,32 @@ class _SyndromeValidation:
         self.clusters = _Clusters(defects)
         # Half-edges grown so far on each edge. Erased edges start complete.
         self.support = [FULLY_GROWN if bit else 0 for bit in erasure]
+        # Edges that joined two clusters. They form exactly one tree per cluster.
+        self.joining = [False] * graph.edge_count
         self.iterations = 0
         self.half_edges_grown = 0
         self.merges = 0
         # Every growth step adds at least one half-edge, and no edge holds more than two.
         self.iterations_max = FULLY_GROWN * graph.edge_count
 
-        for edge in np.flatnonzero(erasure):
-            self.merges += self.clusters.union(*graph.endpoints[edge])
+        self._merge(int(edge) for edge in np.flatnonzero(erasure))
         for node in range(graph.node_count):
             if self._on_boundary(node):
                 self.clusters.boundary[self.clusters.find(node)].append(node)
 
     def _on_boundary(self, node: int) -> bool:
         return any(self.support[edge] < FULLY_GROWN for edge in self.graph.incident[node])
+
+    def _merge(self, completed: Iterable[int]) -> None:
+        """Merge the ends of newly completed edges, in increasing ID.
+
+        The order never changes the clusters, but it decides which edges join them.
+        """
+        for edge in sorted(completed):
+            _require(self.support[edge] == FULLY_GROWN, "an incomplete edge cannot merge")
+            _require(not self.joining[edge], "an edge joins at most once")
+            self.joining[edge] = self.clusters.union(*self.graph.endpoints[edge])
+            self.merges += self.joining[edge]
 
     def odd_roots(self) -> list[int]:
         parent, odd = self.clusters.parent, self.clusters.odd
@@ -288,8 +304,7 @@ class _SyndromeValidation:
         _require(self.half_edges_grown > half_edges_before, "a growth step grew nothing")
 
         # Merging waits until every cluster has grown, so the order of ``roots`` cannot matter.
-        for edge in completed:
-            self.merges += self.clusters.union(*self.graph.endpoints[edge])
+        self._merge(completed)
 
         # Every completed edge touches a cluster that grew, so no other boundary can be stale.
         grown = sorted({self.clusters.find(root) for root in roots})
@@ -406,13 +421,13 @@ class _SyndromeValidation:
         return component
 
 
-def _peel(graph: DecodingGraph, grown: list[bool], defects: Bits) -> tuple[Bits, int]:
-    """Stage 2: find the correction inside the grown edges. Also returns the forest size.
+def _peel(graph: DecodingGraph, usable: list[bool], defects: Bits) -> tuple[Bits, int]:
+    """Stage 2: find the correction inside the usable edges. Also returns the forest size.
 
     Every component must hold an even number of defects. The forest is breadth-first from the
     lowest node of each component, taking edges in increasing ID, which fixes the correction.
     """
-    _require(len(grown) == graph.edge_count, "one grown flag per edge")
+    _require(len(usable) == graph.edge_count, "one usable flag per edge")
     _require(len(defects) == graph.node_count, "one defect bit per node")
     remaining = [bool(bit) for bit in defects]
     visited = [False] * graph.node_count
@@ -425,7 +440,7 @@ def _peel(graph: DecodingGraph, grown: list[bool], defects: Bits) -> tuple[Bits,
         for node in component:  # Grows while iterating, by each node at most once.
             for edge in graph.incident[node]:
                 child = graph.other_end(edge, node)
-                if grown[edge] and not visited[child]:
+                if usable[edge] and not visited[child]:
                     visited[child] = True
                     forest.append((edge, node, child))
                     component.append(child)
@@ -457,6 +472,7 @@ def decode_graph(
     erasure: Bits | None = None,
     *,
     growth: Growth = "weighted",
+    forest: Forest = "search",
     metrics: DecodeMetrics | None = None,
     check_invariants: bool = False,
 ) -> SectorDecoding:
@@ -468,6 +484,8 @@ def decode_graph(
     """
     if growth not in get_args(Growth):
         raise ValueError(f"growth must be one of {get_args(Growth)}, got {growth!r}")
+    if forest not in get_args(Forest):
+        raise ValueError(f"forest must be one of {get_args(Forest)}, got {forest!r}")
     defects = _vector("syndrome", syndrome, graph.node_count)
     erased = (
         np.zeros(graph.edge_count, dtype=np.uint8)
@@ -484,7 +502,10 @@ def decode_graph(
     else:
         validation.run_weighted(check_invariants)
     grown = [support == FULLY_GROWN for support in validation.support]
-    correction, peeled_edges = _peel(graph, grown, defects)
+    usable = validation.joining if forest == "joining" else grown
+    correction, peeled_edges = _peel(graph, usable, defects)
+    # Each merge removes one component, so both forests span every cluster with this many edges.
+    _require(peeled_edges == validation.merges, "the peeled forest does not span the clusters")
 
     if metrics is not None:
         elapsed_ns = time.perf_counter_ns() - started_ns
@@ -546,11 +567,16 @@ class ReferenceDecoder:
     its X and Z parts were independent. An erased qubit is erased in both sectors.
     """
 
-    def __init__(self, distance: int, growth: Growth = "weighted") -> None:
+    def __init__(
+        self, distance: int, growth: Growth = "weighted", *, forest: Forest = "search"
+    ) -> None:
         if growth not in get_args(Growth):
             raise ValueError(f"growth must be one of {get_args(Growth)}, got {growth!r}")
+        if forest not in get_args(Forest):
+            raise ValueError(f"forest must be one of {get_args(Forest)}, got {forest!r}")
         self.code = ToricCode(distance)
         self.growth: Growth = growth
+        self.forest: Forest = forest
         self.primal = DecodingGraph(self.code.num_vertices, self.code.primal_edges)
         self.dual = DecodingGraph(self.code.num_vertices, self.code.dual_edges)
 
@@ -571,6 +597,7 @@ class ReferenceDecoder:
                 defects,
                 erasure,
                 growth=self.growth,
+                forest=self.forest,
                 metrics=metrics,
                 check_invariants=check_invariants,
             ).correction

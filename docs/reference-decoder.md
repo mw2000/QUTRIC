@@ -50,7 +50,7 @@ Bad shapes, values other than 0 and 1, and syndromes that no error can produce r
 | Completed edges merge clusters: union by size, path compression, parity XOR | `_Clusters.union`, `find` | Section 4.2, steps (ii) to (iv) |
 | Nodes whose edges are all complete leave the boundary | `grow` | Section 4.2, step (v) |
 | Growth stops when no cluster is odd | `run_uniform`, `run_weighted` | Algorithm 2; Section 5 |
-| A spanning forest of the grown edges is peeled from its leaves | `_peel` | 1703.01517, Algorithm 1 |
+| A [spanning forest](#two-forests) of the grown edges is peeled from its leaves | `_peel` | 1703.01517, Algorithm 1 |
 
 The published 9.9% and 2.6% thresholds belong to weighted growth, which is the default. The paper gives 9.2% and 2.4% for uniform growth.
 
@@ -64,7 +64,19 @@ Another decoder that follows these rules returns the same bits.
    - `"weighted-edges"` counts [boundary edges](#how-weighted-edges-counts-edges).
 3. Uniform growth grows every odd cluster in each round.
 4. Both weighted rules grow one odd cluster per step: the smallest by boundary size, then by the step in which it last grew (0 if never), then by lowest node ID. A merged cluster counts as grown in the step that merged it.
-5. The forest is breadth-first from the lowest node of each component and takes edges in increasing ID. Peeling runs in reverse order of discovery.
+5. `forest` chooses the spanning forest that is peeled. `"search"`, the default, is breadth-first from the lowest node of each component and takes edges in increasing ID. `"joining"` keeps [the edges that joined two clusters](#two-forests). Peeling runs in reverse order of discovery.
+
+### Two forests
+
+Every spanning forest of the grown edges gives a valid correction. `forest="joining"` builds one during growth and works with every growth rule:
+
+1. Before any growth, take the erased edges in increasing ID.
+2. After each growth step, take the edges that the step completed in increasing ID. A uniform round is one step, so its edges are taken together, across clusters.
+3. If the ends of an edge are in different clusters at that moment, merge them and keep the edge. Otherwise drop it from the forest.
+
+The kept edges form exactly one tree per cluster, so they allow only one correction, whatever the peeling order. Growth and final clusters are the same for both forests, and `result.grown` still holds all the grown edges. The two corrections can differ by a logical operator only if a cluster wraps around the torus.
+
+[qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) also builds its forest during growth, as its `dynamic_forest` option. [experiments/joining_edges.py](../experiments/joining_edges.py) compares the failure rates of the two forests for weighted growth without erasures. Other combinations have not been measured.
 
 ### How `weighted-edges` counts edges
 
@@ -99,7 +111,7 @@ uv run python -m simulations.tie_breaks --dimension 3 --distance 10 --rate 0.025
 ## Evidence that it is correct
 
 - **Syndrome.** Every decode checks that the correction reproduces the syndrome and stays inside the grown edges. These checks cannot be turned off.
-- **Cluster bookkeeping.** With `check_invariants=True`, each growth step recomputes components, sizes, parities and boundaries from the grown edges. The tests also compare the final growth with a model that has no union-find, on 2D, 3D and random disconnected multigraphs.
+- **Cluster bookkeeping.** With `check_invariants=True`, each growth step recomputes components, sizes, parities and boundaries from the grown edges. The tests also compare the final growth and the joining edges with a model that has no union-find, on 2D, 3D and random disconnected multigraphs.
 - **Guaranteed corrections.** Theorem 1 promises success for t erasures and s other errors when t + 2s < L. The tests enumerate (L, s, t) = (3, 1, 0), (3, 0, 2), (4, 1, 1) and (5, 2, 0) in both sectors.
 - **Erasure.** For all 256 erasures of the L = 2 code and every error inside them, the success rate equals the optimum: one over the number of equally likely logical classes.
 - **Space-time.** Every single fault of the L = 3, four-layer graph is corrected.

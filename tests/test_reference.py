@@ -51,8 +51,12 @@ def random_multigraph(rng):
 
 
 def grow_from_scratch(graph, defects, erasure, growth):
-    """Grow as the paper describes, recomputing every cluster from the edges at every step."""
+    """Grow as the paper describes, recomputing every cluster from the edges at every step.
+
+    Returns the step that completed each grown edge, or 0 for an erased one.
+    """
     support = [2 * int(bit) for bit in erasure]
+    completed_at = {edge: 0 for edge, bit in enumerate(erasure) if bit}
     last_grown = [0] * graph.node_count  # per node: the step that last grew its cluster
     # Every step but the last adds a half-edge, and an edge holds two.
     for step in range(1, 2 * graph.edge_count + 2):
@@ -75,13 +79,29 @@ def grow_from_scratch(graph, defects, erasure, growth):
                     size = sum(n in cluster for n in ends)
                 odd.append((size, last_grown[cluster[0]], min(cluster), boundary))
         if not odd:
-            return bits(graph.edge_count, [e for e, s in enumerate(support) if s == 2])
+            return completed_at
         for _, _, _, boundary in odd if growth == "uniform" else [min(odd)]:
             for node in boundary:
                 last_grown[node] = step
                 for edge in graph.incident[node]:
                     support[edge] = min(2, support[edge] + 1)
+                    if support[edge] == 2:
+                        completed_at.setdefault(edge, step)
     raise AssertionError("growth did not stop")
+
+
+def joining_edges(graph, completed_at):
+    """The edges whose ends no earlier edge connects, ordered by completion step, then by ID."""
+    joining, earlier = [], []
+    for edge in sorted(completed_at, key=lambda e: (completed_at[e], e)):
+        start, end = graph.endpoints[edge]
+        reached = {start}
+        for _ in range(graph.node_count):
+            reached |= {n for pair in earlier if reached & set(pair) for n in pair}
+        if end not in reached:
+            joining.append(edge)
+        earlier.append(graph.endpoints[edge])
+    return joining
 
 
 @pytest.mark.parametrize("growth", GROWTHS)
@@ -97,8 +117,17 @@ def test_growth_matches_a_model_without_union_find(growth):
         defects = graph.syndrome_of(error)
         # decode_graph itself checks the syndrome and that the correction is inside `grown`.
         result = decode_graph(graph, defects, erasure, growth=growth, check_invariants=True)
-        expected = grow_from_scratch(graph, defects, erasure, growth)
+        completed_at = grow_from_scratch(graph, defects, erasure, growth)
+        expected = bits(graph.edge_count, completed_at)
         assert np.array_equal(result.grown, expected), f"shot {shot}"
+
+        # The joining edges form a forest, so only one correction inside them fits the syndrome.
+        joined = decode_graph(
+            graph, defects, erasure, growth=growth, forest="joining", check_invariants=True
+        )
+        assert np.array_equal(joined.grown, expected), f"shot {shot}"
+        outside = np.delete(joined.correction, joining_edges(graph, completed_at))
+        assert not outside.any(), f"shot {shot}"
 
 
 @pytest.mark.parametrize("growth", GROWTHS)
@@ -197,5 +226,7 @@ def test_rejects_impossible_and_malformed_input(growth):
         decode_graph(graph, bits(5, []), growth=growth)
     with pytest.raises(ValueError, match="only 0 and 1"):
         decode_graph(graph, np.full(4, 2, dtype=np.uint8), growth=growth)
+    with pytest.raises(ValueError, match="forest must be one of"):
+        decode_graph(graph, bits(4, []), growth=growth, forest="tree")
     with pytest.raises(ValueError, match="self-loops"):
         DecodingGraph(2, [(1, 1)])
