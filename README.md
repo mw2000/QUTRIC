@@ -11,7 +11,7 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | [Python reference decoder](docs/reference-decoder.md), with uniform and weighted growth | Done, checked by the [simulator](simulations/), [fuzzer](fuzz/) and [end-to-end tests](tests/e2e/) |
 | [Rust decoder](crates/qutric-decoder/README.md) and Python bindings | Done, checked by the same suite. Its corrections match the reference decoder's bit for bit |
 | [Threshold study](experiments/README.md) against minimum-weight perfect matching | Done. The published union-find thresholds [do not reproduce exactly](#thresholds) |
-| [Benchmarks](benchmarks/README.md) | One result so far: growing all defects in one first pass made the Rust decoder [1.2x to 1.6x faster on most workloads](docs/research.md#result-the-first-round-in-one-pass). No comparison with matching yet |
+| [Benchmarks](benchmarks/README.md) | Done. The Rust decoder is [faster but less accurate](#speed) than PyMatching |
 
 ## Thresholds
 
@@ -41,6 +41,24 @@ These choices define the numbers:
 - Weighted growth breaks ties by [our own rule](docs/reference-decoder.md#ties-decide-whether-weighted-growth-helps), because the paper gives none.
 
 The method, raw data and seeds are in [experiments/](experiments/README.md).
+
+## Speed
+
+**With weighted growth, the Rust decoder is 1.6x to 3.2x faster than PyMatching on all 16 workloads when both return the full correction, but it fails more often.** This is the L = 17, p = 5% workload with perfect measurement, decoding both sectors:
+
+| Decoder | Returns | Time per shot | Logical failures in the same 10,000 shots |
+| --- | --- | --- | --- |
+| Rust union-find, weighted growth | Full correction | 15.45 µs | 29 |
+| PyMatching | Full correction | 39.83 µs | 11 |
+| PyMatching | Logical flips only | 27.35 µs | 11 |
+
+The Python reference takes 1.65 ms per shot on this workload. When PyMatching returns only logical flips, which is less work, the Rust decoder is up to 2.9x faster. On three workloads that difference is within noise: both at p = 0.1%, and L = 5 with faulty measurement.
+
+![Decoding time by distance and error rate](benchmarks/results/2026-12-24/scaling.png)
+
+Times are medians per shot in large batches, on one CPU of a shared virtual machine (Intel Xeon, 2.60 GHz) at commit `b43128f`. The machine has no hardware counters, so cache misses were not measured. The [full tables](benchmarks/results/2026-12-24/summary.md) include latency percentiles, memory and Fusion Blossom.
+
+An earlier change, growing all defects in one first pass, made the Rust decoder [1.2x to 1.6x faster on most workloads](docs/research.md#result-the-first-round-in-one-pass) without changing its corrections.
 
 ## Install
 
