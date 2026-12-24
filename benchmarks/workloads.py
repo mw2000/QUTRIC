@@ -73,6 +73,8 @@ def problem_for(noise: str, distance: int) -> Problem:
 
 def sample(problem: Problem, probability: float, shots: int, seed: int) -> Samples:
     """Flip every edge independently with `probability`."""
+    assert 0 < probability < 1
+    assert shots > 0
     key = [seed, NOISE_MODELS.index(problem.noise), problem.distance, round(probability * 1e9)]
     rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence(key)))
     error_ns = syndrome_ns = 0
@@ -87,6 +89,7 @@ def sample(problem: Problem, probability: float, shots: int, seed: int) -> Sampl
         error_ns += sampled - start
         flips.append(problem.logical_flips(errors))
     joined = np.concatenate(syndromes)
+    assert joined.shape == (shots, problem.node_count)
     return Samples(
         syndromes=joined,
         logical_flips=np.concatenate(flips),
@@ -97,6 +100,7 @@ def sample(problem: Problem, probability: float, shots: int, seed: int) -> Sampl
 
 
 def _parities(matrix: csr_array, bits: np.ndarray) -> np.ndarray:
+    assert bits.shape[1] == matrix.shape[1], "one column per edge"
     # Logical supports can exceed 255 edges, so count in 32 bits.
     counts = matrix.astype(np.int32) @ bits.T.astype(np.int32)
     return np.ascontiguousarray((counts & 1).T.astype(np.uint8))

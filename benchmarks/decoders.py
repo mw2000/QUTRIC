@@ -5,7 +5,14 @@ A class builds from a `Problem` and offers `decode(syndrome)` and `decode_batch(
 counts as initialization. `output` says what a decode returns.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
+
+if TYPE_CHECKING:  # At run time this import would load the libraries that the suite times.
+    from workloads import Problem
 
 
 class Noop:
@@ -14,13 +21,13 @@ class Noop:
     module = "numpy"
     output = "none"
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         self._edges = len(problem.edges)
 
-    def decode(self, syndrome):
+    def decode(self, syndrome: np.ndarray) -> np.ndarray:
         return np.zeros(self._edges, dtype=np.uint8)
 
-    def decode_batch(self, syndromes):
+    def decode_batch(self, syndromes: np.ndarray) -> np.ndarray:
         return np.zeros((len(syndromes), self._edges), dtype=np.uint8)
 
 
@@ -30,7 +37,7 @@ class PyMatching:
     module = "pymatching"
     output = "correction"
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from qutric.baselines import PyMatchingDecoder
 
         # Time PyMatching's own calls, not the input checks of our adapter around them.
@@ -45,7 +52,7 @@ class PyMatchingLogicals:
     module = "pymatching"
     output = "logicals"
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from pymatching import Matching
 
         matching = Matching()
@@ -63,12 +70,12 @@ class FusionBlossom:
     module = "fusion_blossom"
     output = "correction"
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from qutric.baselines import FusionBlossomDecoder
 
         self.decode_batch = FusionBlossomDecoder(problem.node_count, problem.edges).decode_batch
 
-    def decode(self, syndrome):
+    def decode(self, syndrome: np.ndarray) -> np.ndarray:
         return self.decode_batch(syndrome[None])[0]
 
 
@@ -79,7 +86,7 @@ class ReferenceWeighted:
     output = "correction"
     growth = "weighted"
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from qutric.reference import DecodingGraph, ReferenceDecoder, decode_graph
 
         if problem.noise == "code_capacity":
@@ -103,7 +110,7 @@ class RustWeighted:
     growth = "weighted"
     reference = ReferenceWeighted
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from qutric import GraphUnionFindDecoder, UnionFindDecoder
 
         if problem.noise == "code_capacity":
@@ -127,7 +134,7 @@ class RustLogicals:
     output = "logicals"
     corrections = RustWeighted
 
-    def __init__(self, problem):
+    def __init__(self, problem: Problem) -> None:
         from qutric import LogicalUnionFindDecoder
 
         logicals = problem.logicals.toarray()
@@ -146,3 +153,4 @@ DECODERS = {
     "rust-uniform": RustUniform,
     "rust-logicals": RustLogicals,
 }
+assert all(build.output in ("none", "correction", "logicals") for build in DECODERS.values())

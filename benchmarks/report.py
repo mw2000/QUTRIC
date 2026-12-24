@@ -13,6 +13,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+
+Focus = tuple[str, int, float]
+"""Noise model, distance and error rate: one workload."""
 
 STYLE = {
     "noop": ("#888888", "x"),
@@ -27,20 +32,33 @@ STYLE = {
 }
 
 
-def microseconds(value):
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path)
+    folder = parser.parse_args().folder
+    report = json.loads((folder / "results.json").read_text())
+    results = report["results"]
+    focus = next(point(e) for e in results if "scaling" in e)
+    names = list(dict.fromkeys(e["decoder"] for e in results))
+    draw_figures(results, focus, names, folder)
+    (folder / "summary.md").write_text(summarize_report(report, focus))
+
+
+def microseconds(value: float | None) -> str:
     return "n/a" if value is None else f"{value / 1000:,.2f}"
 
 
-def per_shot(entry):
+def per_shot(entry: dict) -> list[float]:
+    """Batched time per shot in nanoseconds, one value per repeat, at the largest batch."""
     batches = entry["timing"]["batches"]
     return batches[max(batches, key=int)]["ns_per_shot"]
 
 
-def point(entry):
+def point(entry: dict) -> Focus:
     return entry["noise"], entry["distance"], entry["probability"]
 
 
-def spread(axis, name, points):
+def spread(axis: Axes, name: str, points: list[tuple[float, list[float]]]) -> None:
     """Plot the median of each list of repeats, with bars from its minimum to its maximum."""
     color, marker = STYLE[name]
     points = sorted(points)
@@ -59,16 +77,14 @@ def spread(axis, name, points):
     )
 
 
-def finish(axis, title, x, y, log="xy"):
+def finish(axis: Axes, title: str, x: str, y: str) -> None:
     axis.set(title=title, xlabel=x, ylabel=y)
-    if "x" in log:
-        axis.set_xscale("log")
-    if "y" in log:
-        axis.set_yscale("log")
-    axis.grid(True, which="both", alpha=0.25)
+    axis.set_xscale("log")
+    axis.set_yscale("log")
+    axis.grid(visible=True, which="both", alpha=0.25)
 
 
-def save(figure, path):
+def save(figure: Figure, path: Path) -> None:
     """Save with one legend, outside the axes, so that it never covers data."""
     handles, labels = figure.axes[0].get_legend_handles_labels()
     figure.tight_layout()
@@ -77,12 +93,18 @@ def save(figure, path):
     plt.close(figure)
 
 
-def figures(results, focus, names, folder):
+def draw_figures(results: list[dict], focus: Focus, names: list[str], folder: Path) -> None:
+    decoders = [name for name in names if name != "noop"]
+    draw_scaling(results, focus, decoders, folder)
+    draw_throughput(results, focus, decoders, folder)
+    draw_latency(focus, names, folder)
+
+
+def draw_scaling(results: list[dict], focus: Focus, names: list[str], folder: Path) -> None:
+    """Time per shot against distance and error rate, then against distance with faulty rounds."""
     noise, distance, probability = focus
-    real = [name for name in names if name != "noop"]
     faulty = [entry for entry in results if entry["noise"] == "phenomenological"]
     rate = min((e["probability"] for e in faulty), key=lambda p: abs(p - 0.01), default=None)
-
     figure, axes = plt.subplots(1, 3, figsize=(15, 4.4))
     panels = (
         (
@@ -105,7 +127,7 @@ def figures(results, focus, names, folder):
         ),
     )
     for axis, title, entries, key in panels:
-        for name in real:
+        for name in names:
             points = [
                 (e[key], [value / 1000 for value in per_shot(e)])
                 for e in entries
@@ -120,8 +142,12 @@ def figures(results, focus, names, folder):
         axis.minorticks_off()
     save(figure, folder / "scaling.png")
 
+
+def draw_throughput(results: list[dict], focus: Focus, names: list[str], folder: Path) -> None:
+    """Shots per second against batch size, and against the number of processes."""
+    _, distance, probability = focus
     figure, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4))
-    for name in real:
+    for name in names:
         entry = next(e for e in results if e["decoder"] == name and point(e) == focus)
         batches = entry["timing"]["batches"]
         rates = [(int(b), [1e9 / v for v in batches[b]["ns_per_shot"]]) for b in batches]
@@ -136,6 +162,11 @@ def figures(results, focus, names, folder):
     right.minorticks_off()
     save(figure, folder / "throughput.png")
 
+
+def draw_latency(focus: Focus, names: list[str], folder: Path) -> None:
+    """The fraction of single calls slower than each time."""
+    noise, distance, probability = focus
+    title = f"L = {distance}, p = {probability}"
     figure, axis = plt.subplots(figsize=(9, 4.4))
     for name in names:
         path = folder / f"latency-{name}-{noise}-L{distance}-p{probability}.npz"
@@ -157,18 +188,19 @@ def figures(results, focus, names, folder):
     save(figure, folder / "latency.png")
 
 
-def table(header, rows):
+def table(header: list[str], rows: list[list]) -> str:
+    assert all(len(row) == len(header) for row in rows)
     lines = ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
     return "\n".join(lines + ["| " + " | ".join(map(str, row)) + " |" for row in rows])
 
 
-def speedup(slow, fast):
+def speedup(slow: list[float], fast: list[float]) -> str:
     """Ratio of medians, then the range from the least to the most favourable repeats."""
     ratio = statistics.median(slow) / statistics.median(fast)
     return f"{ratio:.2f}x ({min(slow) / max(fast):.2f} to {max(slow) / min(fast):.2f})"
 
 
-def compare_with_matching(results):
+def compare_with_matching(results: list[dict]) -> str:
     """Rust union-find against PyMatching, one row per workload.
 
     Like is compared with like: full corrections, then logical flips. Runs from before
@@ -195,13 +227,35 @@ def compare_with_matching(results):
     return table(header, rows)
 
 
-def summary(report, focus):
-    config, host, results = report["config"], report["machine"], report["results"]
+def summarize_report(report: dict, focus: Focus) -> str:
+    """The Markdown of summary.md. Each section is a list of paragraphs and tables."""
+    results = report["results"]
     at_focus = [e for e in results if point(e) == focus]
+    assert len(at_focus) > 0
     workload = f"L = {focus[1]}, p = {focus[2]}, perfect measurement"
+    parts = [
+        *section_header(report["config"], report["machine"]),
+        *section_stages(at_focus, workload),
+        "## Rust union-find and PyMatching\n\n"
+        "Microseconds per batched shot, medians. Brackets give the range over repeats. Where it "
+        "reaches below 1, noise could explain the difference. "
+        "Union-find is less accurate: see the logical failures in the last table.",
+        compare_with_matching(results),
+        *section_native(at_focus, workload),
+        *section_memory(at_focus, workload),
+        *section_workloads(results),
+        "![Decoding time by distance and error rate](scaling.png)",
+        "![Throughput by batch size and process count](throughput.png)",
+        "![Single-call latency distribution](latency.png)",
+    ]
+    return "\n\n".join(parts) + "\n"
+
+
+def section_header(config: dict, host: dict) -> list[str]:
+    """Where the numbers come from, and what this machine could not measure."""
     packages = ", ".join(f"{k} {v}" for k, v in host["packages"].items() if v)
     missing = sorted(host["counters_unavailable"])
-    parts = [
+    return [
         "# Decoder benchmark results",
         "Generated by `benchmarks/report.py` from `results.json`. "
         "[benchmarks/README.md](../../README.md) defines every column.",
@@ -210,6 +264,12 @@ def summary(report, focus):
         f"{host['physical_cores']} reported cores, {host['hypervisor'] or 'no'} hypervisor, "
         f"kernel {host['kernel']}. Python {host['python']}, {host['rustc']}, {packages}.",
         "This machine cannot count: " + (", ".join(missing).replace("_", " ") or "nothing") + ".",
+    ]
+
+
+def section_stages(at_focus: list[dict], workload: str) -> list[str]:
+    """What each stage of a decode costs."""
+    return [
         f"## Stages at {workload}\n\nMicroseconds, medians. The first three columns happen once "
         "per process or decoder; the rest are per shot.",
         table(
@@ -239,11 +299,12 @@ def summary(report, focus):
                 for e in at_focus
             ],
         ),
-        "## Rust union-find and PyMatching\n\n"
-        "Microseconds per batched shot, medians. Brackets give the range over repeats. Where it "
-        "reaches below 1, noise could explain the difference. "
-        "Union-find is less accurate: see the logical failures in the last table.",
-        compare_with_matching(results),
+    ]
+
+
+def section_native(at_focus: list[dict], workload: str) -> list[str]:
+    """The same calls from Rust and from Python."""
+    return [
         f"## Rust with and without Python at {workload}\n\nMicroseconds. The native driver makes "
         "the same calls on the same syndromes from Rust. Python cost is the difference.",
         table(
@@ -271,6 +332,12 @@ def summary(report, focus):
                 for native in [e["timing"]["native"]]
             ],
         ),
+    ]
+
+
+def section_memory(at_focus: list[dict], workload: str) -> list[str]:
+    """Memory, allocations and CPU use."""
+    return [
         f"## Memory, allocations and CPU at {workload}",
         table(
             [
@@ -300,6 +367,12 @@ def summary(report, focus):
                 for rss in [e["timing"]["rss_kib"]]
             ],
         ),
+    ]
+
+
+def section_workloads(results: list[dict]) -> list[str]:
+    """One row per decoder and workload."""
+    return [
         "## Every workload\n\nPerfect workloads measure without errors and decode both sectors. "
         "Faulty ones decode the Z-error sector over L noisy rounds and a perfect one. Latency is "
         "per single call, in microseconds. A percentile is n/a when too few shots lie beyond it. "
@@ -345,23 +418,7 @@ def summary(report, focus):
                 if e["timing"]["outcomes"]
             ],
         ),
-        "![Decoding time by distance and error rate](scaling.png)",
-        "![Throughput by batch size and process count](throughput.png)",
-        "![Single-call latency distribution](latency.png)",
     ]
-    return "\n\n".join(parts) + "\n"
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("folder", type=Path)
-    folder = parser.parse_args().folder
-    report = json.loads((folder / "results.json").read_text())
-    results = report["results"]
-    focus = next(point(e) for e in results if "scaling" in e)
-    names = list(dict.fromkeys(e["decoder"] for e in results))
-    figures(results, focus, names, folder)
-    (folder / "summary.md").write_text(summary(report, focus))
 
 
 if __name__ == "__main__":
