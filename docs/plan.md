@@ -2,6 +2,8 @@
 
 QUTRIC decodes the toric code with union-find. Python builds circuits, holds the readable reference decoder and runs experiments. Rust holds the fast decoder. Each milestone must show correctness before the next relies on it.
 
+**Steps 1 to 8 are done. The goal now is to close the accuracy gap with PyMatching on toric codes while staying faster than PyMatching.** Judge a change on both: compare logical failures on the same shots, and time both decoders in the same benchmark run.
+
 ## Order of work
 
 | Step | Result | Evidence that it is correct |

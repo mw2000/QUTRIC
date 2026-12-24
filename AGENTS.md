@@ -4,6 +4,9 @@ Union-find decoding for the toric code: Python for circuits, reference algorithm
 experiments, Rust for the fast decoder. `docs/conventions.md` is the source of truth for
 numbering, signs and array layouts. Read it before touching anything that indexes a qubit.
 
+The current goal is to close the accuracy gap with PyMatching on toric codes while staying faster
+than PyMatching. Report speed and logical failures together, never one alone.
+
 ## Commands
 
 ```sh
@@ -33,6 +36,12 @@ dependency with `uv add` (or `uv add --group dev`) in the commit that first uses
 - Performance changes need before and after numbers from the same machine.
 - Never publish a number that a committed script did not produce.
 - Add no empty modules, and no abstraction without two current users.
+
+## README
+
+Keep `README.md` in the shape of [mw2000/buffer](https://github.com/mw2000/buffer)'s: what it is, one
+picture, building, testing, license. Put results in `benchmarks/README.md` or
+`experiments/README.md`, usage and limits in `docs/usage.md`, and link them.
 
 ## Verification
 
