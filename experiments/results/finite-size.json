@@ -1,0 +1,194 @@
+[
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 0.5,
+    "p_th": 0.10286439174487472,
+    "chi_squared": 92.55924092856043,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 1.0,
+    "p_th": 0.1031576180023795,
+    "chi_squared": 93.1262203349233,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 1.5,
+    "p_th": 0.10331034106450808,
+    "chi_squared": 95.94282501604067,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 2.0,
+    "p_th": 0.10340236487419432,
+    "chi_squared": 100.03830959191325,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 3.0,
+    "p_th": 0.1035038690023309,
+    "chi_squared": 108.94300176577495,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 2,
+    "omega": 4.0,
+    "p_th": 0.10355445471695124,
+    "chi_squared": 116.16468574523431,
+    "degrees_of_freedom": 48
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 0.5,
+    "p_th": 0.10288995060656612,
+    "chi_squared": 64.27981218741331,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 1.0,
+    "p_th": 0.10315851727709104,
+    "chi_squared": 63.86635657089452,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 1.5,
+    "p_th": 0.10329827181098664,
+    "chi_squared": 65.8439377669031,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 2.0,
+    "p_th": 0.10338235533966786,
+    "chi_squared": 69.18045594527418,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 3.0,
+    "p_th": 0.10347494358173029,
+    "chi_squared": 76.87466050646023,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 6,
+    "degree": 3,
+    "omega": 4.0,
+    "p_th": 0.10352101448840911,
+    "chi_squared": 83.30121758756913,
+    "degrees_of_freedom": 47
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 0.5,
+    "p_th": 0.10284409565876768,
+    "chi_squared": 78.23492061461342,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 1.0,
+    "p_th": 0.1030702945584665,
+    "chi_squared": 77.38066228893678,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 1.5,
+    "p_th": 0.10318599990940527,
+    "chi_squared": 76.95219319998357,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 2.0,
+    "p_th": 0.10325398884467119,
+    "chi_squared": 76.80144837190898,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 3.0,
+    "p_th": 0.10332594844339839,
+    "chi_squared": 76.9565047308619,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 2,
+    "omega": 4.0,
+    "p_th": 0.10335965889913384,
+    "chi_squared": 77.3183322276136,
+    "degrees_of_freedom": 39
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 0.5,
+    "p_th": 0.10289513192284422,
+    "chi_squared": 50.72557710100123,
+    "degrees_of_freedom": 38
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 1.0,
+    "p_th": 0.10309063801699772,
+    "chi_squared": 49.34532938060058,
+    "degrees_of_freedom": 38
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 1.5,
+    "p_th": 0.10319175022062291,
+    "chi_squared": 48.61231614569241,
+    "degrees_of_freedom": 38
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 2.0,
+    "p_th": 0.10325136604039083,
+    "chi_squared": 48.23710939210388,
+    "degrees_of_freedom": 38
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 3.0,
+    "p_th": 0.1033146136932082,
+    "chi_squared": 48.06386384446513,
+    "degrees_of_freedom": 38
+  },
+  {
+    "smallest_distance": 10,
+    "degree": 3,
+    "omega": 4.0,
+    "p_th": 0.10334426052580012,
+    "chi_squared": 48.20763613173252,
+    "degrees_of_freedom": 38
+  }
+]

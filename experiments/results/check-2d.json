@@ -1,0 +1,45 @@
+{
+  "experiment": {
+    "name": "check-2d",
+    "noise": "code_capacity",
+    "decoders": [
+      "reference_weighted",
+      "rust_weighted",
+      "reference_uniform",
+      "rust_uniform",
+      "fusion_blossom",
+      "pymatching"
+    ],
+    "distances": [
+      10,
+      18,
+      26,
+      34
+    ],
+    "probabilities": [
+      0.099
+    ],
+    "shots": 4000,
+    "seed": 20261224
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "c5dd60b9e9e299edcb82b853fb604a6cff547172",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T16:30:28Z"
+    }
+  ]
+}
