@@ -5,6 +5,7 @@ round. Two noiseless reference qubits make this possible: Z_i and X_i anticommut
 and X_i X_ref,i commute, so one shot reveals flips of all four logical operators.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
@@ -12,6 +13,12 @@ import stim
 
 from qutric.lattice import Bits, ToricCode
 from qutric.noise import CircuitNoise, DataNoise
+
+REFERENCE_QUBITS = 2
+"""Noiseless qubits entangled with the two logical qubits. They sit after the data qubits."""
+
+LOGICAL_OPERATORS = 4
+"""Z₁, Z₂, X₁ and X₂."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -86,6 +93,7 @@ def phenomenological(
             heralds.append(builder.record("HERALDED_ERASE", data, noise.erasure, len(data)))
         builder.measure_stabilizers(measurement if layer < noisy_rounds else 0.0)
     builder.finish()
+    assert len(heralds) in (0, noisy_rounds + 1), "erasure is heralded in every layer or in none"
     for layer, first in enumerate(heralds):
         for qubit, (x, y) in enumerate(builder.data_coords):
             builder.detector([first + qubit], (x, y, layer, 2))
@@ -104,8 +112,8 @@ def circuit_level(code: ToricCode, noise: CircuitNoise, *, noisy_rounds: int) ->
     builder = _Builder(code)
     circuit = builder.circuit
     data = range(code.num_qubits)
-    first = code.num_qubits + 2
-    stars = np.arange(first, first + code.num_vertices)
+    ancilla_first = code.num_qubits + REFERENCE_QUBITS
+    stars = np.arange(ancilla_first, ancilla_first + code.num_vertices)
     plaquettes = stars + code.num_vertices
     ancillas = np.concatenate([stars, plaquettes])
     for _ in range(noisy_rounds):
@@ -158,6 +166,8 @@ class _Builder:
             [[x(q) for q in row] for row in code.star_qubits]
             + [[z(q) for q in row] for row in code.plaquette_qubits]
         )
+        assert len(self._check_coords) == 2 * code.num_vertices
+        assert len(self.data_coords) == code.num_qubits
         reference = code.num_qubits
         self._logicals = _products(
             [
@@ -171,17 +181,21 @@ class _Builder:
         )
         self._num_stabilizers = 2 * code.num_vertices
         self._previous = self.record("MPP", self._stabilizers, 0.0, self._num_stabilizers)
-        self._first_logical = self.record("MPP", self._logicals, 0.0, 4)
+        self._first_logical = self.record("MPP", self._logicals, 0.0, LOGICAL_OPERATORS)
         self.circuit.append("TICK")
 
-    def record(self, name: str, targets, probability: float, count: int) -> int:
+    def record(self, name: str, targets: Iterable, probability: float, count: int) -> int:
         """Append an instruction that records `count` bits, and return the index of the first."""
+        assert count > 0
+        assert 0 <= probability <= 1
         self.circuit.append(name, targets, probability)
         first = self._measured
         self._measured += count
         return first
 
     def detector(self, records: list[int], coords: tuple) -> None:
+        assert min(records) >= 0
+        assert max(records) < self._measured, "a detector cannot read a future measurement"
         targets = [stim.target_rec(index - self._measured) for index in records]
         self.circuit.append("DETECTOR", targets, coords)
 
@@ -191,22 +205,27 @@ class _Builder:
 
     def compare(self, current: int) -> None:
         """Add one layer of detectors: these outcomes against the previous round's."""
+        assert current > self._previous, "rounds are compared in the order they are measured"
         for check, (x, y, sector) in enumerate(self._check_coords):
             self.detector([current + check, self._previous + check], (x, y, self._layer, sector))
         self._previous = current
         self._layer += 1
 
     def finish(self) -> None:
-        last = self.record("MPP", self._logicals, 0.0, 4)
-        for index in range(4):
+        """Measure the logical operators again. An observable is a change since the start."""
+        assert self._layer > 0, "an experiment needs at least one layer of detectors"
+        last = self.record("MPP", self._logicals, 0.0, LOGICAL_OPERATORS)
+        for index in range(LOGICAL_OPERATORS):
             records = [self._first_logical + index, last + index]
             targets = [stim.target_rec(record - self._measured) for record in records]
             self.circuit.append("OBSERVABLE_INCLUDE", targets, index)
 
 
 def _products(factors: list[list]) -> list:
+    """Stim targets for a list of Pauli products, with combiners between the factors of each."""
     targets = []
     for product in factors:
+        assert len(product) > 0, "an empty product measures nothing"
         for position, factor in enumerate(product):
             if position:
                 targets.append(stim.target_combiner())

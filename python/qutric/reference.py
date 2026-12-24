@@ -19,7 +19,6 @@ import heapq
 import operator
 import sys
 import time
-from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal, get_args
@@ -93,7 +92,11 @@ class DecodingGraph:
 
     def other_end(self, edge: int, node: int) -> int:
         u, v = self.endpoints[edge]
-        return v if node == u else u
+        if node == u:
+            return v
+        if node == v:
+            return u
+        raise InvariantError(f"edge {edge} does not touch node {node}")
 
     def syndrome_of(self, error: Bits) -> Bits:
         """Parity of the error edges around each node."""
@@ -136,6 +139,7 @@ class DecodeMetrics:
     inconsistent_corrections: int = 0
 
     def record_outcome(self, outcome: LogicalOutcome) -> None:
+        """Count one shot as exactly one of success, logical failure and decoder bug."""
         self.logical_successes += outcome.success
         self.logical_failures += outcome.logical_failure
         self.inconsistent_corrections += not outcome.syndrome_consistent
@@ -183,6 +187,9 @@ class _Clusters:
 
     def __init__(self, defects: Bits) -> None:
         node_count = len(defects)
+        # Union by size at least doubles a tree when it deepens, so a path from any node to its
+        # root visits at most floor(log2(node_count)) + 1 nodes.
+        self.path_length_max = node_count.bit_length()
         self.parent = list(range(node_count))
         self.size = [1] * node_count
         self.odd = [bool(bit) for bit in defects]
@@ -192,12 +199,17 @@ class _Clusters:
         self.boundary: list[list[int]] = [[] for _ in range(node_count)]
 
     def find(self, node: int) -> int:
-        root = node
-        while self.parent[root] != root:
-            root = self.parent[root]
-        while self.parent[node] != root:  # Path compression.
-            self.parent[node], node = root, self.parent[node]
-        return root
+        path: list[int] = []
+        for _ in range(self.path_length_max):
+            if self.parent[node] == node:
+                break
+            path.append(node)
+            node = self.parent[node]
+        else:
+            raise InvariantError("a cluster tree is deeper than union by size allows")
+        for visited in path:  # Path compression.
+            self.parent[visited] = node
+        return node
 
     def union(self, a: int, b: int) -> bool:
         """Merge the clusters of two nodes. Returns False if they were already one cluster."""
@@ -206,6 +218,8 @@ class _Clusters:
             return False
         if self.size[large] < self.size[small]:  # Union by size.
             large, small = small, large
+        _require(self.size[large] >= self.size[small], "union by size picked the smaller root")
+        _require(self.lowest_node[large] != self.lowest_node[small], "two clusters share a node")
         self.parent[small] = large
         self.size[large] += self.size[small]
         self.odd[large] ^= self.odd[small]
@@ -221,6 +235,8 @@ class _SyndromeValidation:
     def __init__(
         self, graph: DecodingGraph, defects: Bits, erasure: Bits, *, count_edges: bool = False
     ) -> None:
+        _require(len(defects) == graph.node_count, "one defect bit per node")
+        _require(len(erasure) == graph.edge_count, "one erasure bit per edge")
         self.graph = graph
         self.count_edges = count_edges  # Weighted growth compares boundary edges, not nodes.
         self.defects = defects
@@ -230,6 +246,8 @@ class _SyndromeValidation:
         self.iterations = 0
         self.half_edges_grown = 0
         self.merges = 0
+        # Every growth step adds at least one half-edge, and no edge holds more than two.
+        self.iterations_max = FULLY_GROWN * graph.edge_count
 
         for edge in np.flatnonzero(erasure):
             self.merges += self.clusters.union(*graph.endpoints[edge])
@@ -247,9 +265,13 @@ class _SyndromeValidation:
     def grow(self, roots: Iterable[int]) -> list[int]:
         """Grow clusters by one half-edge, merge what meets, and return the resulting roots."""
         roots = list(roots)
+        _require(len(roots) > 0, "a growth step needs a cluster")
+        half_edges_before = self.half_edges_grown
         self.iterations += 1
         completed: list[int] = []
         for root in roots:
+            _require(self.clusters.parent[root] == root, "only a root can grow")
+            _require(self.clusters.odd[root], "only an odd cluster grows")
             boundary = self.clusters.boundary[root]
             if not boundary:
                 raise UnsatisfiableSyndromeError(
@@ -262,6 +284,8 @@ class _SyndromeValidation:
                         self.half_edges_grown += 1
                         if self.support[edge] == FULLY_GROWN:
                             completed.append(edge)
+
+        _require(self.half_edges_grown > half_edges_before, "a growth step grew nothing")
 
         # Merging waits until every cluster has grown, so the order of ``roots`` cannot matter.
         for edge in completed:
@@ -279,10 +303,13 @@ class _SyndromeValidation:
     def run_uniform(self, check: bool) -> None:
         """Algorithm 2 of the paper: every odd cluster grows in every round."""
         active = self.odd_roots()
-        while active:
+        for _ in range(self.iterations_max + 1):
+            if not active:
+                return
             active = [root for root in self.grow(active) if self.clusters.odd[root]]
             if check:
                 self.check_invariants()
+        raise InvariantError("uniform growth did not stop")
 
     def boundary_size(self, root: int) -> int:
         """Boundary nodes, or the incomplete edges around them.
@@ -315,15 +342,24 @@ class _SyndromeValidation:
         # Entries are never removed when a cluster changes, so skip the outdated ones.
         queue = [(priority(root), root) for root in self.odd_roots()]
         heapq.heapify(queue)
-        while queue:
+        # Each growth step queues at most one cluster, the one that grew.
+        pops_max = len(queue) + self.iterations_max
+        for _ in range(pops_max + 1):
+            if not queue:
+                return
             key, root = heapq.heappop(queue)
-            if clusters.parent[root] != root or not clusters.odd[root] or key != priority(root):
+            if clusters.parent[root] != root:
+                continue
+            if not clusters.odd[root]:
+                continue
+            if key != priority(root):
                 continue
             for grown in self.grow([root]):
                 if clusters.odd[grown]:
                     heapq.heappush(queue, (priority(grown), grown))
             if check:
                 self.check_invariants()
+        raise InvariantError("weighted growth did not stop")
 
     def check_invariants(self) -> None:
         """Recompute the cluster data from the grown edges alone and compare. O(graph) time."""
@@ -333,19 +369,18 @@ class _SyndromeValidation:
         for start in range(self.graph.node_count):
             if seen[start]:
                 continue
-            seen[start] = True
-            component = [start]
-            for node in component:  # Grows while iterating: breadth-first search.
-                for edge in self.graph.incident[node]:
-                    neighbour = self.graph.other_end(edge, node)
-                    if self.support[edge] == FULLY_GROWN and not seen[neighbour]:
-                        seen[neighbour] = True
-                        component.append(neighbour)
+            component = self._component(start)
+            for node in component:
+                _require(not seen[node], "a node belongs to two components")
+                seen[node] = True
             root = clusters.find(start)
             _require(
-                all(clusters.find(node) == root for node in component)
-                and clusters.size[root] == len(component),
-                "clusters differ from the connected components of the grown edges",
+                all(clusters.find(node) == root for node in component),
+                "the grown edges join two clusters",
+            )
+            _require(
+                clusters.size[root] == len(component),
+                "a cluster is larger than its connected component",
             )
             _require(clusters.lowest_node[root] == start, "wrong lowest node")
             _require(
@@ -358,6 +393,18 @@ class _SyndromeValidation:
                 "stored boundary differs from the recomputed boundary",
             )
 
+    def _component(self, start: int) -> list[int]:
+        """The nodes that fully grown edges connect to ``start``, breadth-first."""
+        seen = {start}
+        component = [start]
+        for node in component:  # Grows while iterating, by each node at most once.
+            for edge in self.graph.incident[node]:
+                neighbour = self.graph.other_end(edge, node)
+                if self.support[edge] == FULLY_GROWN and neighbour not in seen:
+                    seen.add(neighbour)
+                    component.append(neighbour)
+        return component
+
 
 def _peel(graph: DecodingGraph, grown: list[bool], defects: Bits) -> tuple[Bits, int]:
     """Stage 2: find the correction inside the grown edges. Also returns the forest size.
@@ -365,6 +412,8 @@ def _peel(graph: DecodingGraph, grown: list[bool], defects: Bits) -> tuple[Bits,
     Every component must hold an even number of defects. The forest is breadth-first from the
     lowest node of each component, taking edges in increasing ID, which fixes the correction.
     """
+    _require(len(grown) == graph.edge_count, "one grown flag per edge")
+    _require(len(defects) == graph.node_count, "one defect bit per node")
     remaining = [bool(bit) for bit in defects]
     visited = [False] * graph.node_count
     forest: list[tuple[int, int, int]] = []  # (edge, parent, child) in discovery order.
@@ -372,15 +421,16 @@ def _peel(graph: DecodingGraph, grown: list[bool], defects: Bits) -> tuple[Bits,
         if visited[start]:
             continue
         visited[start] = True
-        queue = deque([start])
-        while queue:
-            node = queue.popleft()
+        component = [start]
+        for node in component:  # Grows while iterating, by each node at most once.
             for edge in graph.incident[node]:
                 child = graph.other_end(edge, node)
                 if grown[edge] and not visited[child]:
                     visited[child] = True
                     forest.append((edge, node, child))
-                    queue.append(child)
+                    component.append(child)
+
+    _require(len(forest) < graph.node_count, "a forest has fewer edges than nodes")
 
     # In reverse discovery order, each child is a leaf of what is left of the forest.
     correction = np.zeros(graph.edge_count, dtype=np.uint8)
@@ -468,6 +518,9 @@ def _record(
         initial.union(*endpoints[edge])
     lists = [validation.support, clusters.parent, clusters.size, clusters.odd]
     lists += [clusters.lowest_node, clusters.last_grown, clusters.boundary, *clusters.boundary]
+
+    _require(len(final_roots) <= len(touched), "more clusters than touched nodes")
+    _require(elapsed_ns >= 0, "the monotonic clock went backwards")
 
     metrics.sectors_decoded += 1
     metrics.defects += len(defects)

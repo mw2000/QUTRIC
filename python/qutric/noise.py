@@ -4,6 +4,8 @@ from dataclasses import dataclass, fields
 
 
 class _Probabilities:
+    """Rejects any field outside [0, 1], including NaN."""
+
     def __post_init__(self) -> None:
         for field in fields(self):
             value = getattr(self, field.name)

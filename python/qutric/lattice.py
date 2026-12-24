@@ -69,17 +69,19 @@ class ToricCode:
     @cached_property
     def primal_edges(self) -> Ids:
         """Shape (2L², 2): the two vertices joined by each edge. Z errors live on this graph."""
-        n = self.node
-        horizontal = [(n(r, c), n(r, c + 1)) for r, c in self._cells()]
-        vertical = [(n(r, c), n(r + 1, c)) for r, c in self._cells()]
+        node = self.node
+        horizontal = [(node(r, c), node(r, c + 1)) for r, c in self._cells()]
+        vertical = [(node(r, c), node(r + 1, c)) for r, c in self._cells()]
+        assert len(horizontal) + len(vertical) == self.num_qubits
         return _frozen(horizontal + vertical)
 
     @cached_property
     def dual_edges(self) -> Ids:
         """Shape (2L², 2): the two plaquettes separated by each edge. X errors live here."""
-        n = self.node
-        horizontal = [(n(r, c), n(r - 1, c)) for r, c in self._cells()]
-        vertical = [(n(r, c), n(r, c - 1)) for r, c in self._cells()]
+        node = self.node
+        horizontal = [(node(r, c), node(r - 1, c)) for r, c in self._cells()]
+        vertical = [(node(r, c), node(r, c - 1)) for r, c in self._cells()]
+        assert len(horizontal) + len(vertical) == self.num_qubits
         return _frozen(horizontal + vertical)
 
     @cached_property
@@ -184,10 +186,16 @@ def as_bits(values: Bits, length: int) -> Bits:
 
 
 def _parity(bits: Bits, supports: Ids) -> Bits:
+    """XOR of the bits in each row of `supports`."""
+    assert supports.ndim == 2, "one row of IDs per operator"
+    assert supports.max() < bits.shape[-1], "an operator acts outside the lattice"
     return np.bitwise_xor.reduce(bits[..., supports], axis=-1)
 
 
 def _incidence(supports: Ids, length: int) -> Bits:
+    """The 0/1 matrix with one row per operator and one column per qubit."""
+    assert supports.ndim == 2, "one row of IDs per operator"
+    assert supports.min() >= 0, "a negative ID would silently wrap to the last qubits"
     matrix = np.zeros((len(supports), length), dtype=np.uint8)
     np.add.at(matrix, (np.arange(len(supports))[:, None], supports), 1)
     assert matrix.max() == 1, "a stabilizer or logical operator repeats a qubit"
@@ -196,6 +204,7 @@ def _incidence(supports: Ids, length: int) -> Bits:
 
 
 def _frozen(rows: list) -> Ids:
+    assert len(rows) > 0
     array = np.array(rows, dtype=np.int64)
     array.setflags(write=False)
     return array
