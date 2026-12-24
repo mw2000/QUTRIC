@@ -37,6 +37,10 @@ step grows the odd cluster with the fewest boundary nodes. The paper does not sa
 the cluster that has waited longest goes first, then the one with the lowest node ID. The forest is a
 breadth-first search from each cluster's lowest node, taking edges in increasing ID.
 
+Without erasures, weighted growth always starts by growing every defect once. The decoder does that in one
+pass, without the queue, and gets the same clusters. [docs/research.md](../../docs/research.md) has the
+argument and the measurements.
+
 None of these rules depends on the order of unions, so the decoder returns the same bits as
 `python/qutric/reference.py`. `tests/test_rust_decoder.py` checks that on seeded shots.
 

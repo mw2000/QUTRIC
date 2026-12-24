@@ -134,11 +134,11 @@ Two points stay open: uniform growth beats DN's curves for an unknown reason, an
 | Fusion Blossom (`benchmark`) | Pre-generated syndrome files, with the correctness checker off while timing | Decode identical syndromes with every decoder, and check them outside the timed region |
 | QEC Playground | Records time per decoding stage | Stage times show where an optimization can pay. Total time does not |
 
-QUTRIC's [benchmark suite](../benchmarks/README.md) already follows these rules. It does not yet split union-find time into growth, merging and peeling.
+QUTRIC's [benchmark suite](../benchmarks/README.md) already follows these rules. `benchmarks/profile_rust.py` splits union-find time by phase.
 
 ## Shortlist for one new optimization
 
-**Recommendation: build the exact parallel first round.** It targets most of the growth work and can be checked bit for bit. Nothing below is implemented, and every speedup is a hypothesis.
+**Idea 1, the exact first round, is built and makes the Rust decoder 1.2x to 1.6x faster on most workloads.** Ideas 2 to 5 are not implemented, and their speedups are hypotheses.
 
 ### Most growth happens in the first round
 
@@ -154,27 +154,61 @@ Every defect starts with a boundary of one node, so weighted growth first grows 
 
 "Settled" means that the defect's cluster was even after round one and never changed again. Round one is 1/1.14, or 88%, of all growth steps even at p = 5%. These are counts, not times: later steps grow larger clusters and cost more each.
 
+### Result: the first round in one pass
+
+Before the round was built, the hypothesis was that it would help most below p = 5%. In fact the gain is similar at every error rate where the timings are stable, and at p = 5% it is larger on the bigger lattices.
+
+The decoder now adds the first half-edges of all defects in one pass, merges once, and queues only the clusters that are still odd. It also finds defects by scanning the syndrome eight checks at a time. It does not use one-bit-per-check lattice planes as first proposed, because every half-edge still has to be written where later clusters can see it.
+
+Corrections did not change. The suite compared 300 shots per workload with the reference decoder and found no difference, and [a test](../tests/test_rust_decoder.py) replays a syndrome that fails if the growth order after the round is recorded wrongly.
+
+| Noise | L | p | Before, µs per shot | After, µs per shot | Speedup | Lowest to highest | p99 speedup |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Code capacity | 5 | 5.0% | 1.87 | 1.45 | 1.29x | 1.08x to 1.69x | 1.15x |
+| Code capacity | 9 | 5.0% | 7.58 | 5.58 | 1.36x | 0.92x to 1.81x | 1.27x |
+| Code capacity | 13 | 5.0% | 13.07 | 9.70 | 1.35x | 1.26x to 1.72x | 1.27x |
+| Code capacity | 17 | 5.0% | 23.47 | 17.05 | 1.38x | 1.22x to 1.47x | 1.30x |
+| Code capacity | 25 | 5.0% | 57.95 | 37.00 | 1.57x | 1.45x to 1.67x | 1.40x |
+| Code capacity | 33 | 5.0% | 95.20 | 66.02 | 1.44x | 1.37x to 1.56x | 1.39x |
+| Code capacity | 17 | 0.1% | 1.27 | 0.63 | 2.02x | 0.91x to 4.17x | 1.24x |
+| Code capacity | 17 | 1.0% | 3.73 | 3.12 | 1.20x | 0.61x to 1.49x | 1.59x |
+| Code capacity | 17 | 3.0% | 12.50 | 8.91 | 1.40x | 1.35x to 1.52x | 1.32x |
+| Code capacity | 17 | 8.0% | 41.63 | 32.03 | 1.30x | 1.06x to 1.44x | 1.28x |
+| Code capacity | 17 | 10.0% | 52.84 | 40.97 | 1.29x | 1.25x to 2.89x | 1.25x |
+| Phenomenological | 5 | 1.0% | 1.63 | 1.35 | 1.20x | 1.03x to 1.35x | 1.16x |
+| Phenomenological | 9 | 1.0% | 9.77 | 7.21 | 1.36x | 0.99x to 1.53x | 1.29x |
+| Phenomenological | 13 | 1.0% | 31.72 | 23.04 | 1.38x | 1.25x to 1.48x | 1.33x |
+| Phenomenological | 9 | 0.1% | 1.46 | 1.20 | 1.22x | 0.78x to 2.24x | 1.27x |
+| Phenomenological | 9 | 2.5% | 31.00 | 24.67 | 1.26x | 1.12x to 1.37x | 1.21x |
+
+Times come from `benchmarks/suite.py --config full` on one CPU of a shared virtual machine: two runs per commit, alternating, five repeats each. "Lowest to highest" divides the extreme repeats. Where that range reaches below 1.00x, noise could explain the difference, so do not quote the 2.02x at p = 0.1%. Raw results are in [benchmarks/results/first-round](../benchmarks/results/first-round). To print the table again:
+
+```sh
+cd benchmarks/results/first-round
+uv run ../../compare.py rust-weighted --old old1.json old2.json --new new1.json new2.json
+```
+
+Decoding with erasures takes the old path and gains only the faster scan. Uniform growth also gains only the scan.
+
 ### Ranking
 
 | Rank | Idea | Hypothesis | Same corrections? |
 | --- | --- | --- | --- |
-| 1 | Exact parallel first round | Computing round one with word operations on a bit-packed lattice, then queueing only the clusters that are still odd, cuts decode time most below p = 5% | Yes, bit for bit |
+| 1 (built) | Exact parallel first round | Computing round one with word operations on a bit-packed lattice, then queueing only the clusters that are still odd, cuts decode time most below p = 5% | Yes, bit for bit |
 | 2 | Bit-sliced first round over 64 shots | One word per node, one bit per shot, makes round one cheaper per shot than idea 1 in large batches at low p, and loses at high p | Yes, bit for bit |
 | 3 | Logical flips without peeling | Tracking logical crossings during merges removes the forest and the correction array when only logical flips are needed | No. The forest changes, so accuracy must be measured again |
 | 4 | Bucket queue | First-in-first-out buckets indexed by boundary size replace the binary heap in constant time per step | Yes, bit for bit |
 | 5 | Streaming windows | Decoding overlapping time windows bounds latency and memory for long experiments at a small accuracy cost | No |
 
 **1. Exact parallel first round.** Beyond Blossom (Fu et al., Section III-A) does the closest thing for exact matching: its local predecoder gave a further 2.49x to 5.19x over its SIMD version. The lazy decoder, Smith et al. and Promatch settle easy defects locally but may change the answer. The union-find decoder [backlog](https://github.com/jcedrik/backlog/blob/main/docs/decoder.md) has two such modes, both up to 1.9x faster. The mode that settles part of a shot changes answers, because union-find no longer sees the settled defects. Keeping their half-edges and growth order avoids that, and is the possible contribution here. backlog also warns that the time saved is much smaller than the share of defects settled.
-- Measure decode time against the current Rust decoder over the whole p range, and require identical corrections from both. Time bit-packing the input on its own, since it helps without the new round.
-- Risks: erasures break the equivalence and need the old path, and settled half-edges must stay visible to clusters that arrive later.
 
 **2. Bit-sliced first round.** Stim samples many shots per word this way (Gidney, Section 5.1). Our searches found no CPU union-find decoder that does it, which does not prove that none exists. The gain depends on shots finishing early: 85.0% do at p = 1%, L = 17, but 3.0% at p = 5%.
-- Measure throughput against batch size, including the transposition into bit slices. Compare with idea 1, not only with the current decoder. Single-shot latency cannot improve.
+- Measure throughput against batch size, including the transposition into bit slices. Single-shot latency cannot improve.
 
 **3. Logical flips without peeling.** Higgott and Gidney describe this for union-find in Appendix A, so it would be a reproduction unless combined with idea 1.
 - Measure against `pymatching-logicals`, which returns the same output. Compare logical error rates with the current decoder on the same shots, with a paired confidence interval.
 
-**4. Bucket queue.** [qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) already grows clusters from buckets. Clusters enter in the order in which they last grew, so each bucket keeps our tie rule without sorting. At least 99.3% of growth steps in the profile involve a boundary of 16 nodes or fewer, so few buckets are needed. Idea 1 empties most of the queue and would shrink this gain.
+**4. Bucket queue.** [qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) already grows clusters from buckets. Clusters enter in the order in which they last grew, so each bucket keeps our tie rule without sorting. At least 99.3% of growth steps in the profile involve a boundary of 16 nodes or fewer, so few buckets are needed. Idea 1 now empties most of the queue, so little gain is left.
 - Measure queue time first. If it is under 5% of decode time, stop.
 
 **5. Streaming windows.** Skoric et al. and Tan et al. cover this well, and Tan et al. already use union-find inside the windows. It also needs open time boundaries, which neither decoder supports.
@@ -184,7 +218,7 @@ We left out three ideas. Dropping union by size and path compression is publishe
 
 ### How to judge the result
 
-1. Profile the Rust decoder by stage before writing code. If round one takes a small share of the time, change the ranking.
+1. Profile the Rust decoder with `benchmarks/profile_rust.py` before writing code. If the idea targets a small share of the time, change the ranking.
 2. Fix the baseline commit, the workloads in `benchmarks/configs/full.json` and the smallest speedup worth keeping before the first measurement.
-3. Decode the same syndromes with both versions. For ideas 1, 2 and 4, any differing correction is a bug.
+3. Decode the same syndromes with both versions. For ideas 2 and 4, any differing correction is a bug.
 4. Report every workload, including those that got slower, with medians, repeats and tail latency.

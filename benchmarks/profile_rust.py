@@ -29,6 +29,7 @@ PHASES = {
     "check_binary": "input check",
     "initialize": "syndrome scan and setup",
     "retain_odd_roots": "active cluster list",
+    "grow_first_round": "first round",
     "grow_half_edge": "edge growth",
     "merge_fused": "cluster merging",
     "peel": "forest and peeling",
