@@ -1,0 +1,8 @@
+# Run by experiments/joining_edges.py: well below threshold.
+name = "joining-2d-low"
+noise = "code_capacity"
+decoders = ["joining", "rust_weighted", "pymatching"]
+distances = [10, 18, 26, 34]
+probabilities = [0.04, 0.05, 0.06, 0.07, 0.08]
+shots = 1_000_000
+seed = 20261225

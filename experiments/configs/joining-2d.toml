@@ -1,0 +1,8 @@
+# Run by experiments/joining_edges.py: near the thresholds of all three decoders.
+name = "joining-2d"
+noise = "code_capacity"
+decoders = ["joining", "rust_weighted", "pymatching"]
+distances = [10, 18, 26, 34]
+probabilities = [0.095, 0.097, 0.099, 0.100, 0.101, 0.102, 0.103, 0.104, 0.105, 0.107]
+shots = 200_000
+seed = 20261225

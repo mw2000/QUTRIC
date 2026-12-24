@@ -1,0 +1,8 @@
+# Run by experiments/joining_edges.py: well below threshold.
+name = "joining-3d-low"
+noise = "phenomenological"
+decoders = ["joining", "rust_weighted", "pymatching"]
+distances = [6, 10, 14, 18]
+probabilities = [0.010, 0.014, 0.018, 0.022]
+shots = 500_000
+seed = 20261225
