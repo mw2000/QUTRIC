@@ -161,6 +161,31 @@ def table(header, rows):
     return "\n".join(lines + ["| " + " | ".join(map(str, row)) + " |" for row in rows])
 
 
+def speedup(slow, fast):
+    """Ratio of medians, then the range from the least to the most favourable repeats."""
+    ratio = statistics.median(slow) / statistics.median(fast)
+    return f"{ratio:.2f}x ({min(slow) / max(fast):.2f} to {max(slow) / min(fast):.2f})"
+
+
+def compare_with_matching(results):
+    """Rust union-find against both forms of PyMatching, one row per workload."""
+    by_key = {(*point(e), e["decoder"]): e for e in results}
+    rows = []
+    for workload in sorted({point(e) for e in results}):
+        rust, *matching = (
+            by_key.get((*workload, name))
+            for name in ("rust-weighted", "pymatching", "pymatching-logicals")
+        )
+        if rust and all(matching):
+            noise = "perfect" if workload[0] == "code_capacity" else "faulty"
+            times = [per_shot(entry) for entry in (*matching, rust)]
+            medians = [microseconds(statistics.median(values)) for values in times]
+            gains = [speedup(values, times[-1]) for values in times[:-1]]
+            rows.append([noise, *workload[1:], *medians, *gains])
+    header = ["Noise", "L", "p", "PyMatching", "PyMatching, logicals only", "Rust weighted"]
+    return table([*header, "Rust speedup", "Speedup over logicals only"], rows)
+
+
 def summary(report, focus):
     config, host, results = report["config"], report["machine"], report["results"]
     at_focus = [e for e in results if point(e) == focus]
@@ -205,6 +230,11 @@ def summary(report, focus):
                 for e in at_focus
             ],
         ),
+        "## Rust union-find and PyMatching\n\n"
+        "Microseconds per batched shot, medians. Brackets give the range over repeats. Where it "
+        "reaches below 1, noise could explain the difference. "
+        "Union-find is less accurate: see the logical failures in the last table.",
+        compare_with_matching(results),
         f"## Rust with and without Python at {workload}\n\nMicroseconds. The native driver makes "
         "the same calls on the same syndromes from Rust. Python cost is the difference.",
         table(

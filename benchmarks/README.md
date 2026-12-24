@@ -12,6 +12,17 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 `uv run benchmarks/profile_rust.py --distance 17 --probability 0.05` shows where the Rust decoder spends its time, by phase and by source line. It samples the CPU clock with `perf`, so it works without hardware counters. On Debian, install `linux-perf` and `binutils`.
 
+## Results
+
+[results/2026-12-24](results/2026-12-24/summary.md) holds every decoder at commit `b43128f`, with raw timings and a [profile](results/2026-12-24/profile.md) of the Rust decoder. All times are for one CPU of a shared virtual machine.
+
+- Weighted Rust union-find was 1.6x to 3.2x faster than PyMatching across all 16 workloads when both return the full correction.
+- Against PyMatching returning only logical flips, it was up to 2.9x faster. Three workloads are within noise: both at p = 0.001, and L = 5 with faulty measurement.
+- Union-find is less accurate. At L = 17, p = 0.05 it failed on 29 of 10,000 shots, and PyMatching on 11 of the same shots.
+- Building the spanning forest and peeling it is the largest cost at p = 0.05, at 29% of the time. At p = 0.001 it is scanning the syndrome and setting up, at 45%.
+
+[results/first-round](results/first-round) holds the before and after runs behind [docs/research.md](../docs/research.md); `compare.py` prints them.
+
 ## What runs
 
 | Noise | Problem |
@@ -53,7 +64,7 @@ An all-zero syndrome needs no decoding, so its time is overhead. Subtracting it 
 - **Latency** times every single `decode` call, over several passes. It includes about 0.1 µs of clock and loop cost. `best_of_passes_ns` keeps each shot's fastest pass, which removes interruptions by the machine and leaves the variation between syndromes. A percentile needs at least ten distinct shots beyond it, because repeated passes add no new syndromes.
 - **Allocations** counts `malloc`-family calls through a preloaded shim, in a separate process so the shim cannot slow the timings. Python's own objects are included, so for a native decoder the batched figure is the one that shows its own code.
 - **Memory** is resident set size. Decoder MiB covers the graph, the workspace and the outputs of the runs.
-- **Process scaling** runs independent decoders, one per CPU. It measures the machine and memory contention, not threading inside a decoder.
+- **Process scaling** runs independent decoders, one per CPU. It measures the machine and memory contention, not threading inside a decoder. A virtual machine may misreport which CPUs share a core, so the step from cores to siblings says little about hyperthreading.
 - **Hardware counters** come from `perf_event_open`. Events the kernel refuses are listed under `counters_unavailable` with the reason. Many virtual machines, including Amp orbs, offer none.
 - **Steal** (`steal_ms`) is time the hypervisor gave to other machines. Distrust a run where it is large.
 
