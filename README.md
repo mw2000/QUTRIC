@@ -10,8 +10,37 @@ QUTRIC is a research library for union-find decoding of the toric code. Python b
 | Stim circuits for code-capacity, phenomenological and circuit-level noise | Done, every single fault checked against the lattice in the first two |
 | [Python reference decoder](docs/reference-decoder.md), with uniform and weighted growth | Done, checked by the [simulator](simulations/), [fuzzer](fuzz/) and [end-to-end tests](tests/e2e/) |
 | [Rust decoder](crates/qutric-decoder/README.md) and Python bindings | Done, checked by the same suite. Its corrections match the reference decoder's bit for bit |
-| Threshold study against minimum-weight perfect matching | In progress. No threshold is claimed yet |
-| Benchmarks | Suite in [benchmarks/](benchmarks/README.md). No union-find result yet |
+| [Threshold study](experiments/README.md) against minimum-weight perfect matching | Done. The published union-find thresholds [do not reproduce exactly](#thresholds) |
+| [Benchmarks](benchmarks/README.md) | One result so far: growing all defects in one first pass made the Rust decoder [1.2x to 1.6x faster on most workloads](docs/research.md#result-the-first-round-in-one-pass). No comparison with matching yet |
+
+## Thresholds
+
+**All our union-find thresholds are higher than the published ones, and we do not know why.** This is not a reproduction of [Delfosse and Nickerson](https://arxiv.org/abs/1709.06218). Our fit recovers their thresholds from their own plotted points, so the gap comes from the decoders or simulations, not from the fit.
+
+| Decoder and noise | Threshold | Full range | Published |
+| --- | --- | --- | --- |
+| Weighted growth, perfect measurement | 10.00% | 9.96% to 10.02% | 9.9% |
+| Uniform growth, perfect measurement | 9.73% | 9.70% to 9.77% | 9.2% |
+| Matching, perfect measurement | 10.31% | 10.24% to 10.35% | 10.3% |
+| Weighted growth, L noisy rounds, periodic time | 2.65% | 2.64% to 2.66% | 2.6% |
+| Weighted growth, L noisy rounds, perfect final round | 2.68% | 2.61% to 2.71% | not stated |
+| Uniform growth, L noisy rounds, periodic time | 2.51% | 2.51% to 2.52% | 2.4% |
+| Uniform growth, L noisy rounds, perfect final round | 2.53% | 2.48% to 2.55% | not stated |
+| Matching, L noisy rounds, perfect final round | 2.95% | 2.87% to 2.99% | 2.9% |
+
+The full range covers sampling error and the choice of fit. The weighted runs with noisy rounds fit poorly, and their crossings still fall at L = 18, the largest size. Their true thresholds may lie below the ranges shown.
+
+![Failure rates of weighted growth in QUTRIC and in the paper](experiments/figures/published-comparison.svg)
+
+These choices define the numbers:
+
+- Z errors are independent with probability p, and only that sector is decoded. These are not depolarizing thresholds.
+- In noisy rounds, each measurement outcome flips with probability q = p.
+- With a perfect final round, data errors also occur just before that round.
+- A shot fails when either logical qubit flips.
+- Weighted growth breaks ties by [our own rule](docs/reference-decoder.md#ties-decide-whether-weighted-growth-helps), because the paper gives none.
+
+The method, raw data and seeds are in [experiments/](experiments/README.md).
 
 ## Install
 
@@ -78,7 +107,8 @@ uv run python -m fuzz --target rust-vs-reference --seed 100000 --seconds 240
 - [Conventions](docs/conventions.md): numbering, signs and array layouts
 - [Reference decoder](docs/reference-decoder.md): the algorithm, its open choices and its evidence
 - [Noise models](docs/noise.md): assumptions and limits of each model
-- [Research foundations](docs/research.md): what the published thresholds assume, which paper each part follows, and ranked candidates for the next optimization
+- [Research foundations](docs/research.md): what the published thresholds assume, which paper each part follows, the first optimization's result, and candidates for the next
+- [Threshold experiments](experiments/README.md): method, caveats and how to rerun them
 - [Plan](docs/plan.md): order of work, and the audit of the 2023 prototype
 - [AGENTS.md](AGENTS.md): engineering rules and commands
 
@@ -88,7 +118,7 @@ uv run python -m fuzz --target rust-vs-reference --seed 100000 --seconds 240
 - The sectors are decoded separately, which ignores the correlation that Y errors create.
 - The reference decoder is written to be read, not to be fast.
 - Both union-find decoders give every edge the same weight. They accept circuit-level graphs, but treat every fault as equally likely. "Weighted growth" means that the cluster with the smallest boundary grows first, as in section 5 of [arXiv:1709.06218](https://arxiv.org/abs/1709.06218).
-- Open boundaries are not supported: every edge joins two nodes, and a space-time graph must end with a perfect measurement round.
+- Open boundaries are not supported: every edge joins two nodes, and a space-time graph must end with a perfect measurement round or be periodic in time.
 - Each Rust decoder uses one thread. General graphs may have up to 2²⁴ nodes and 2²⁶ edges.
 - Crosstalk, leakage and coherent errors are not modeled.
 
