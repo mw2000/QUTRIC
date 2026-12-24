@@ -124,7 +124,7 @@ print("done")
     assert not wrong
 
 
-@pytest.mark.parametrize("growth", ["weighted", "uniform"])
+@pytest.mark.parametrize("growth", ["weighted", "weighted-edges", "uniform"])
 def test_graph_batches_match_single_shots_and_survive_a_bad_shot(growth):
     """On multigraphs with isolated nodes and parallel edges, where components can be odd."""
     for seed in range(200):
