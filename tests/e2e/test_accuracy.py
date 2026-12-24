@@ -9,10 +9,8 @@ from simulations.targets import TARGETS
 def test_failures_stay_close_to_matching(target):
     """Same errors for both decoders.
 
-    With 6000 sectors at this setting, weighted growth failed 1.16 times as often as matching
-    and uniform growth 1.27 times. Growing whole edges instead of half edges gave 2.0, and
-    growing the largest cluster first gave 7.2, although both correct every error the distance
-    guarantees.
+    Growing whole edges instead of half edges, or the largest cluster first, still corrects
+    every error the distance guarantees. Both mistakes exceed this limit.
     """
     distance, p, shots = 12, 0.07, 1500
     decoder, matching = TARGETS[target]().toric, TARGETS["pymatching"]().toric

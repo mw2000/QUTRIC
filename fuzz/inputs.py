@@ -133,3 +133,22 @@ def equivalent_layouts(syndrome: np.ndarray) -> Iterator[tuple[str, np.ndarray]]
     frozen = syndrome.copy()
     frozen.setflags(write=False)
     yield "read-only", frozen
+
+
+def invalid_graphs() -> Iterator[tuple[str, object, object]]:
+    """(label, node count, edges) that every general-graph decoder must refuse."""
+    path = np.array([[0, 1], [1, 2]], dtype=np.int64)
+    yield "negative node count", -1, path
+    yield "node count over 64 bits", 2**64, path
+    yield "fractional node count", 2.5, path
+    yield "endpoint equal to the node count", 2, path
+    yield "negative endpoint", 3, path - 1
+    yield "endpoint that wraps to 0 in 32 bits", 3, path + np.array([[0, 0], [0, 2**32 - 2]])
+    yield "smallest 64-bit endpoint", 3, np.full((1, 2), [np.iinfo(np.int64).min, 0])
+    yield "self-loop", 3, np.array([[0, 1], [2, 2]])
+    yield "three endpoints", 3, np.array([[0, 1, 2]])
+    yield "flat edge list", 3, path.ravel()
+    yield "three dimensions", 3, path[None]
+    yield "fractional endpoints", 3, path.astype(np.float64)
+    yield "text", 3, "01"
+    yield "None", 3, None

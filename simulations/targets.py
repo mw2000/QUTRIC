@@ -97,12 +97,30 @@ def _rust(growth: Growth) -> Target:
     return Target(toric, graph)
 
 
+def _identical(growth: Growth) -> Target:
+    """Runs both implementations, which promise equal corrections, and raises if one bit differs."""
+    rust, reference = _rust(growth), _reference(growth)
+
+    def compared(first: np.ndarray, second: np.ndarray) -> np.ndarray:
+        if not np.array_equal(first, second):
+            bits = np.flatnonzero(first != second).tolist()
+            raise AssertionError(f"Rust and Python corrections differ at bits {bits}")
+        return first
+
+    return Target(
+        lambda *inputs: compared(rust.toric(*inputs), reference.toric(*inputs)),
+        lambda *inputs: compared(rust.graph(*inputs), reference.graph(*inputs)),
+    )
+
+
 TARGETS: dict[str, Callable[[], Target]] = {
     "pymatching": _pymatching,
     "reference": lambda: _reference("weighted"),
     "reference-uniform": lambda: _reference("uniform"),
     "rust": lambda: _rust("weighted"),
     "rust-uniform": lambda: _rust("uniform"),
+    "rust-vs-reference": lambda: _identical("weighted"),
+    "rust-vs-reference-uniform": lambda: _identical("uniform"),
 }
 
 # QUTRIC's public decoder classes, called directly to test how they treat bad input.
