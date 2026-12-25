@@ -51,6 +51,8 @@ it too; add `--manifest-path benchmarks/native/Cargo.toml` to check it.
   decoding hot path. `unsafe` is denied; an exception needs a benchmark and a safety comment.
 - Performance changes need before and after numbers from the same machine.
 - Never publish a number that a committed script did not produce.
+- Never call QUTRIC the first union-find decoder for qutrits. `docs/qutrit-research.md` lists earlier
+  ones and says what we can claim.
 - Add no empty modules, and no abstraction without two current users.
 
 ## Python style

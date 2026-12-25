@@ -1,6 +1,6 @@
 # QUTRIC
 
-QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface. A qutrit has three levels where a qubit has two, so its errors add modulo 3 and carry a sign. The goal is a decoder that is fast and accurate next to the existing qutrit decoders.
+QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface. A qutrit has three levels where a qubit has two, so its errors add modulo 3 and carry a sign. The goal is a decoder that is fast and accurate next to the [existing qutrit decoders](docs/qutrit-research.md). Slower union-find decoders for qutrits exist, but we found no fast one, and no published threshold for one on the toric code.
 
 **The fast qutrit decoder is in progress.** A readable Python [reference decoder](docs/qutrit-decoder.md) works today, on qutrit samples with erasures and repeated noisy measurements. The Rust version and the comparison with other qutrit decoders do not exist yet. **Every published timing and threshold here is for qubits**, from the finished qubit version that the qutrit one is built beside. This picture is one of them:
 
