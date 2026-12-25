@@ -33,7 +33,8 @@ pub enum Annihilation {
     /// often on every lattice we tried.
     Links,
     /// Each charge in turn moves to the nearest one left. Our reading of Anwar et al., who "combine
-    /// the syndromes within a cluster with their first possible local neighbors".
+    /// the syndromes within a cluster with their first possible local neighbors". It reproduces the
+    /// success rates in their qubit figure, and `Links` does not.
     Neighbors,
 }
 

@@ -31,8 +31,9 @@ class ClusteringDecoder:
 
     The papers leave open how the charges of a cluster cancel, which matters when the cluster is at
     least half as wide as the torus. By default they move along the links that joined the cluster.
-    With `neighbors=True` each moves to the nearest one left, our closest reading of the first
-    paper.
+    With `neighbors=True` each moves to the nearest one left, which reproduces the first paper's
+    qubit success rates. The default fails less often on small lattices, so it is the stronger
+    decoder to compare with.
     """
 
     def __init__(

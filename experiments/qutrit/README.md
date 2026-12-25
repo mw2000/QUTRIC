@@ -1,6 +1,6 @@
 # Qutrit experiments
 
-**QUTRIC's weighted union-find has a threshold of 12.12% for the qutrit toric code with perfect measurement, one point above our clustering baseline.** With noisy measurement it is at most about 3.2%, and still falling with lattice size. Some runs are not finished, so this page holds only the ones that are. The qubit experiments are in [the folder above](../README.md); do not compare the two.
+**QUTRIC's weighted union-find has a threshold of 12.12% for the qutrit toric code with perfect measurement, 0.8 to 1.0 points above our clustering baselines and 0.26 above the published clustering threshold.** With noisy measurement it is at most about 3.2%, and still falling with lattice size. Some runs are not finished, so this page holds only the ones that are. The qubit experiments are in [the folder above](../README.md); do not compare the two.
 
 | Decoder and noise | Threshold | Full range | Last pair of sizes crosses at |
 | --- | --- | --- | --- |
@@ -20,18 +20,23 @@ The perfect-measurement fits are not good either (χ²/dof 140/64 weighted, 151/
 
 ![Failure rates with noisy measurement](figures/threshold-3d.png)
 
-## Our clustering baseline matches its paper for qubits, and falls short for qutrits
+## Our clustering reproduces its paper for d = 2 and 5, and not for qutrits
 
-Both clustering decoders are our code, from [arXiv:1311.4895](https://arxiv.org/abs/1311.4895) for perfect and [arXiv:1411.3028](https://arxiv.org/abs/1411.3028) for noisy measurement.
+Both clustering decoders are our code, from [arXiv:1311.4895](https://arxiv.org/abs/1311.4895) for perfect and [arXiv:1411.3028](https://arxiv.org/abs/1411.3028) for noisy measurement. The first paper does not say exactly how the charges of a cluster cancel, which matters once a cluster is half as wide as the torus. We ran two rules:
 
-| Dimension, perfect measurement | Along links | To the nearest charge | Published |
+| Dimension, perfect measurement | Along links, our default | To the nearest charge, the paper's rule | Published |
 | --- | --- | --- | --- |
 | 2 | 8.44%, 8.41% to 8.46% | 8.43%, 8.32% to 8.47% | 8.4%, stated |
-| 3 | 11.12%, 11.09% to 11.17% | 11.29%, 11.12% to 11.36% | 11.86%, read from a plot |
+| 3 | 11.12%, 11.09% to 11.17% | 11.29%, 11.12% to 11.36% | 11.86% ± 0.15%, read from a plot |
+| 5 | 13.07%, 13.04% to 13.11% | 13.59%, 13.56% to 13.62% | 13.66% ± 0.09%, read from a plot |
 
-The paper does not say how the charges of a cluster cancel, which matters once a cluster is half as wide as the torus. We ran two ways. Neither reaches the published qutrit value on large lattices. The second crosses at 11.99% for L = 16 and 32, 11.62% for 32 and 64, and 11.19% for 64 and 128, so a fit to small lattices could give the published number. That is a guess: the paper does not list its qutrit sizes.
+**The paper moved each charge to the nearest one.** Its qubit figure gives success rates, and that rule reproduces them at L = 16 to 128 (χ² = 28 on 20 points). Our default does not (χ² = 481), and at L = 16 it succeeds 2 to 3 points more often. `compare_clustering.py` makes this comparison. The rule also explains the published value for d = 5.
 
-**So the one-point lead is over our implementation.** Against the published 11.86%, the lead of weighted union-find is 0.26 points, and uniform union-find is slightly behind.
+**For qutrits the published 11.86% stays unexplained on large lattices.** With the paper's rule, L = 16 and 32 cross at 11.99%, 32 and 64 at 11.62%, and 64 and 128 at 11.19%. The published value lies between the first two, so lattices up to L = 64 could give it. Above it, L = 128 already fails more often than L = 64. The paper does not list its qutrit sizes, so we cannot confirm that this is the reason.
+
+We looked for a bug and found none. A second program that shares no code with the baseline gave the same failure rates. QTop's clustering decoder, in its author's code, gave the same outcomes at low error rates wherever the rule cannot matter. Neither the literal reading of the paper's noise formula nor a mix-up with d = 4 explains the value.
+
+**What this means for union-find:** its lead in threshold is 1.0 point over our default rule, 0.8 over the paper's rule on the same sizes, and 0.26 over the published value. The default rule fails less often than the paper's on small lattices, so comparing with it does not flatter union-find.
 
 Other authors' own decoders are compared in [authors](authors).
 
