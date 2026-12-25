@@ -1,0 +1,9 @@
+# The size from which QUTRIC's union-find fails less often than qLDPC's.
+name = "perfect-crossover"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "qldpc_union_find"]
+distances = [3, 4, 5, 6, 7]
+probabilities = [0.03, 0.05, 0.07, 0.09, 0.11, 0.13]
+shots = 200_000
+seed = 20261225

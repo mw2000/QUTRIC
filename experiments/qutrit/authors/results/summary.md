@@ -2,11 +2,180 @@
 
 Written by `report.py`. Do not edit.
 
-0 of 8,467,000 corrections left a syndrome.
+0 of 47,667,000 corrections left a syndrome.
 
 ## Logical failures
 
 Rates are percentages with 95% Clopper-Pearson intervals. The ratio divides a decoder's failure rate by that of QUTRIC's union-find on the same errors, so above 1 favors QUTRIC. **Bold** ratios have a 95% interval that excludes 1.
+
+### perfect-small
+
+| L | p | Decoder | Failures | Shots | Rate (%) | Ratio to QUTRIC |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 0.03 | QUTRIC union-find | 1,242 | 50,000 | 2.48 [2.35, 2.62] |  |
+| 3 | 0.03 | Clustering, our code | 1,236 | 50,000 | 2.47 [2.34, 2.61] | 1.00 [0.97, 1.02] |
+| 3 | 0.03 | Union-find, qLDPC | 1,044 | 50,000 | 2.09 [1.96, 2.22] | **0.84 [0.81, 0.87]** |
+| 3 | 0.03 | Clustering, Bridgeman et al. | 1,235 | 50,000 | 2.47 [2.34, 2.61] | 0.99 [0.95, 1.04] |
+| 3 | 0.03 | Renormalization, QTop | 1,949 | 50,000 | 3.9 [3.73, 4.07] | **1.57 [1.50, 1.64]** |
+| 3 | 0.03 | Greedy fusion, ttc-simulator | 1,399 | 50,000 | 2.8 [2.66, 2.95] | **1.13 [1.09, 1.17]** |
+| 3 | 0.03 | BP+OSD, qutrit-depth5-qldpc | 805 | 50,000 | 1.61 [1.5, 1.72] | **0.65 [0.61, 0.68]** |
+| 3 | 0.05 | QUTRIC union-find | 3,250 | 50,000 | 6.5 [6.29, 6.72] |  |
+| 3 | 0.05 | Clustering, our code | 3,223 | 50,000 | 6.45 [6.23, 6.66] | 0.99 [0.98, 1.01] |
+| 3 | 0.05 | Union-find, qLDPC | 2,822 | 50,000 | 5.64 [5.44, 5.85] | **0.87 [0.85, 0.89]** |
+| 3 | 0.05 | Clustering, Bridgeman et al. | 3,240 | 50,000 | 6.48 [6.27, 6.7] | 1.00 [0.97, 1.02] |
+| 3 | 0.05 | Renormalization, QTop | 4,700 | 50,000 | 9.4 [9.15, 9.66] | **1.45 [1.41, 1.48]** |
+| 3 | 0.05 | Greedy fusion, ttc-simulator | 3,579 | 50,000 | 7.16 [6.93, 7.39] | **1.10 [1.08, 1.12]** |
+| 3 | 0.05 | BP+OSD, qutrit-depth5-qldpc | 2,230 | 50,000 | 4.46 [4.28, 4.64] | **0.69 [0.67, 0.71]** |
+| 3 | 0.07 | QUTRIC union-find | 6,074 | 50,000 | 12.1 [11.9, 12.4] |  |
+| 3 | 0.07 | Clustering, our code | 6,056 | 50,000 | 12.1 [11.8, 12.4] | 1.00 [0.99, 1.01] |
+| 3 | 0.07 | Union-find, qLDPC | 5,458 | 50,000 | 10.9 [10.6, 11.2] | **0.90 [0.89, 0.91]** |
+| 3 | 0.07 | Clustering, Bridgeman et al. | 5,860 | 50,000 | 11.7 [11.4, 12] | **0.96 [0.95, 0.98]** |
+| 3 | 0.07 | Renormalization, QTop | 8,043 | 50,000 | 16.1 [15.8, 16.4] | **1.32 [1.30, 1.35]** |
+| 3 | 0.07 | Greedy fusion, ttc-simulator | 6,471 | 50,000 | 12.9 [12.6, 13.2] | **1.07 [1.05, 1.08]** |
+| 3 | 0.07 | BP+OSD, qutrit-depth5-qldpc | 4,462 | 50,000 | 8.92 [8.68, 9.18] | **0.73 [0.72, 0.75]** |
+| 3 | 0.09 | QUTRIC union-find | 9,316 | 50,000 | 18.6 [18.3, 19] |  |
+| 3 | 0.09 | Clustering, our code | 9,226 | 50,000 | 18.5 [18.1, 18.8] | **0.99 [0.98, 1.00]** |
+| 3 | 0.09 | Union-find, qLDPC | 8,429 | 50,000 | 16.9 [16.5, 17.2] | **0.90 [0.89, 0.92]** |
+| 3 | 0.09 | Clustering, Bridgeman et al. | 9,117 | 50,000 | 18.2 [17.9, 18.6] | **0.98 [0.96, 0.99]** |
+| 3 | 0.09 | Renormalization, QTop | 11,610 | 50,000 | 23.2 [22.9, 23.6] | **1.25 [1.23, 1.26]** |
+| 3 | 0.09 | Greedy fusion, ttc-simulator | 9,864 | 50,000 | 19.7 [19.4, 20.1] | **1.06 [1.05, 1.07]** |
+| 3 | 0.09 | BP+OSD, qutrit-depth5-qldpc | 7,238 | 50,000 | 14.5 [14.2, 14.8] | **0.78 [0.76, 0.79]** |
+| 3 | 0.11 | QUTRIC union-find | 13,137 | 50,000 | 26.3 [25.9, 26.7] |  |
+| 3 | 0.11 | Clustering, our code | 13,106 | 50,000 | 26.2 [25.8, 26.6] | 1.00 [0.99, 1.00] |
+| 3 | 0.11 | Union-find, qLDPC | 12,158 | 50,000 | 24.3 [23.9, 24.7] | **0.93 [0.92, 0.93]** |
+| 3 | 0.11 | Clustering, Bridgeman et al. | 12,720 | 50,000 | 25.4 [25.1, 25.8] | **0.97 [0.96, 0.98]** |
+| 3 | 0.11 | Renormalization, QTop | 15,483 | 50,000 | 31 [30.6, 31.4] | **1.18 [1.16, 1.19]** |
+| 3 | 0.11 | Greedy fusion, ttc-simulator | 13,651 | 50,000 | 27.3 [26.9, 27.7] | **1.04 [1.03, 1.05]** |
+| 3 | 0.11 | BP+OSD, qutrit-depth5-qldpc | 10,716 | 50,000 | 21.4 [21.1, 21.8] | **0.82 [0.81, 0.83]** |
+| 3 | 0.13 | QUTRIC union-find | 16,684 | 50,000 | 33.4 [33, 33.8] |  |
+| 3 | 0.13 | Clustering, our code | 16,603 | 50,000 | 33.2 [32.8, 33.6] | 1.00 [0.99, 1.00] |
+| 3 | 0.13 | Union-find, qLDPC | 15,803 | 50,000 | 31.6 [31.2, 32] | **0.95 [0.94, 0.95]** |
+| 3 | 0.13 | Clustering, Bridgeman et al. | 16,286 | 50,000 | 32.6 [32.2, 33] | **0.98 [0.97, 0.99]** |
+| 3 | 0.13 | Renormalization, QTop | 19,051 | 50,000 | 38.1 [37.7, 38.5] | **1.14 [1.13, 1.15]** |
+| 3 | 0.13 | Greedy fusion, ttc-simulator | 17,327 | 50,000 | 34.7 [34.2, 35.1] | **1.04 [1.03, 1.05]** |
+| 3 | 0.13 | BP+OSD, qutrit-depth5-qldpc | 14,185 | 50,000 | 28.4 [28, 28.8] | **0.85 [0.84, 0.86]** |
+| 4 | 0.03 | QUTRIC union-find | 886 | 50,000 | 1.77 [1.66, 1.89] |  |
+| 4 | 0.03 | Clustering, our code | 855 | 50,000 | 1.71 [1.6, 1.83] | **0.97 [0.94, 0.99]** |
+| 4 | 0.03 | Union-find, qLDPC | 798 | 50,000 | 1.6 [1.49, 1.71] | **0.90 [0.84, 0.97]** |
+| 4 | 0.03 | Clustering, Bridgeman et al. | 1,520 | 50,000 | 3.04 [2.89, 3.19] | **1.72 [1.61, 1.83]** |
+| 4 | 0.03 | Renormalization, QTop | 2,246 | 50,000 | 4.49 [4.31, 4.68] | **2.53 [2.37, 2.71]** |
+| 4 | 0.03 | Greedy fusion, ttc-simulator | 1,819 | 50,000 | 3.64 [3.48, 3.81] | **2.05 [1.94, 2.17]** |
+| 4 | 0.03 | BP+OSD, qutrit-depth5-qldpc | 637 | 50,000 | 1.27 [1.18, 1.38] | **0.72 [0.67, 0.77]** |
+| 4 | 0.05 | QUTRIC union-find | 2,771 | 50,000 | 5.54 [5.34, 5.75] |  |
+| 4 | 0.05 | Clustering, our code | 2,701 | 50,000 | 5.4 [5.21, 5.6] | **0.97 [0.96, 0.99]** |
+| 4 | 0.05 | Union-find, qLDPC | 2,490 | 50,000 | 4.98 [4.79, 5.17] | **0.90 [0.87, 0.93]** |
+| 4 | 0.05 | Clustering, Bridgeman et al. | 4,116 | 50,000 | 8.23 [7.99, 8.48] | **1.49 [1.43, 1.54]** |
+| 4 | 0.05 | Renormalization, QTop | 5,733 | 50,000 | 11.5 [11.2, 11.7] | **2.07 [2.00, 2.14]** |
+| 4 | 0.05 | Greedy fusion, ttc-simulator | 4,762 | 50,000 | 9.52 [9.27, 9.78] | **1.72 [1.67, 1.77]** |
+| 4 | 0.05 | BP+OSD, qutrit-depth5-qldpc | 1,886 | 50,000 | 3.77 [3.61, 3.94] | **0.68 [0.65, 0.71]** |
+| 4 | 0.07 | QUTRIC union-find | 5,517 | 50,000 | 11 [10.8, 11.3] |  |
+| 4 | 0.07 | Clustering, our code | 5,360 | 50,000 | 10.7 [10.5, 11] | **0.97 [0.96, 0.98]** |
+| 4 | 0.07 | Union-find, qLDPC | 5,134 | 50,000 | 10.3 [10, 10.5] | **0.93 [0.91, 0.95]** |
+| 4 | 0.07 | Clustering, Bridgeman et al. | 7,632 | 50,000 | 15.3 [14.9, 15.6] | **1.38 [1.35, 1.42]** |
+| 4 | 0.07 | Renormalization, QTop | 10,023 | 50,000 | 20 [19.7, 20.4] | **1.82 [1.77, 1.86]** |
+| 4 | 0.07 | Greedy fusion, ttc-simulator | 8,572 | 50,000 | 17.1 [16.8, 17.5] | **1.55 [1.52, 1.59]** |
+| 4 | 0.07 | BP+OSD, qutrit-depth5-qldpc | 3,925 | 50,000 | 7.85 [7.62, 8.09] | **0.71 [0.69, 0.73]** |
+| 4 | 0.09 | QUTRIC union-find | 9,238 | 50,000 | 18.5 [18.1, 18.8] |  |
+| 4 | 0.09 | Clustering, our code | 8,989 | 50,000 | 18 [17.6, 18.3] | **0.97 [0.96, 0.98]** |
+| 4 | 0.09 | Union-find, qLDPC | 8,851 | 50,000 | 17.7 [17.4, 18] | **0.96 [0.94, 0.97]** |
+| 4 | 0.09 | Clustering, Bridgeman et al. | 11,663 | 50,000 | 23.3 [23, 23.7] | **1.26 [1.24, 1.29]** |
+| 4 | 0.09 | Renormalization, QTop | 14,807 | 50,000 | 29.6 [29.2, 30] | **1.60 [1.57, 1.63]** |
+| 4 | 0.09 | Greedy fusion, ttc-simulator | 12,944 | 50,000 | 25.9 [25.5, 26.3] | **1.40 [1.38, 1.42]** |
+| 4 | 0.09 | BP+OSD, qutrit-depth5-qldpc | 6,981 | 50,000 | 14 [13.7, 14.3] | **0.76 [0.74, 0.77]** |
+| 4 | 0.11 | QUTRIC union-find | 13,531 | 50,000 | 27.1 [26.7, 27.5] |  |
+| 4 | 0.11 | Clustering, our code | 13,212 | 50,000 | 26.4 [26, 26.8] | **0.98 [0.97, 0.98]** |
+| 4 | 0.11 | Union-find, qLDPC | 12,920 | 50,000 | 25.8 [25.5, 26.2] | **0.95 [0.94, 0.97]** |
+| 4 | 0.11 | Clustering, Bridgeman et al. | 16,228 | 50,000 | 32.5 [32, 32.9] | **1.20 [1.18, 1.22]** |
+| 4 | 0.11 | Renormalization, QTop | 19,542 | 50,000 | 39.1 [38.7, 39.5] | **1.44 [1.42, 1.46]** |
+| 4 | 0.11 | Greedy fusion, ttc-simulator | 17,648 | 50,000 | 35.3 [34.9, 35.7] | **1.30 [1.29, 1.32]** |
+| 4 | 0.11 | BP+OSD, qutrit-depth5-qldpc | 10,497 | 50,000 | 21 [20.6, 21.4] | **0.78 [0.76, 0.79]** |
+| 4 | 0.13 | QUTRIC union-find | 18,138 | 50,000 | 36.3 [35.9, 36.7] |  |
+| 4 | 0.13 | Clustering, our code | 17,893 | 50,000 | 35.8 [35.4, 36.2] | **0.99 [0.98, 0.99]** |
+| 4 | 0.13 | Union-find, qLDPC | 17,591 | 50,000 | 35.2 [34.8, 35.6] | **0.97 [0.96, 0.98]** |
+| 4 | 0.13 | Clustering, Bridgeman et al. | 20,907 | 50,000 | 41.8 [41.4, 42.2] | **1.15 [1.14, 1.17]** |
+| 4 | 0.13 | Renormalization, QTop | 23,935 | 50,000 | 47.9 [47.4, 48.3] | **1.32 [1.30, 1.33]** |
+| 4 | 0.13 | Greedy fusion, ttc-simulator | 22,229 | 50,000 | 44.5 [44, 44.9] | **1.23 [1.21, 1.24]** |
+| 4 | 0.13 | BP+OSD, qutrit-depth5-qldpc | 14,809 | 50,000 | 29.6 [29.2, 30] | **0.82 [0.81, 0.83]** |
+
+### perfect-crossover-low
+
+| L | p | Decoder | Failures | Shots | Rate (%) | Ratio to QUTRIC |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 0.01 | QUTRIC union-find | 5,475 | 2,000,000 | 0.274 [0.267, 0.281] |  |
+| 3 | 0.01 | Union-find, qLDPC | 4,317 | 2,000,000 | 0.216 [0.209, 0.222] | **0.79 [0.77, 0.80]** |
+| 4 | 0.01 | QUTRIC union-find | 3,434 | 2,000,000 | 0.172 [0.166, 0.178] |  |
+| 4 | 0.01 | Union-find, qLDPC | 2,761 | 2,000,000 | 0.138 [0.133, 0.143] | **0.80 [0.77, 0.84]** |
+| 5 | 0.01 | QUTRIC union-find | 349 | 2,000,000 | 0.0175 [0.0157, 0.0194] |  |
+| 5 | 0.01 | Union-find, qLDPC | 391 | 2,000,000 | 0.0196 [0.0177, 0.0216] | **1.12 [1.02, 1.23]** |
+| 6 | 0.01 | QUTRIC union-find | 141 | 2,000,000 | 0.00705 [0.00593, 0.00831] |  |
+| 6 | 0.01 | Union-find, qLDPC | 171 | 2,000,000 | 0.00855 [0.00732, 0.00993] | **1.21 [1.01, 1.45]** |
+| 7 | 0.01 | QUTRIC union-find | 21 | 2,000,000 | 0.00105 [0.00065, 0.00161] |  |
+| 7 | 0.01 | Union-find, qLDPC | 75 | 2,000,000 | 0.00375 [0.00295, 0.0047] | **3.57 [2.30, 5.56]** |
+
+### perfect-crossover
+
+| L | p | Decoder | Failures | Shots | Rate (%) | Ratio to QUTRIC |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 0.03 | QUTRIC union-find | 4,963 | 200,000 | 2.48 [2.41, 2.55] |  |
+| 3 | 0.03 | Union-find, qLDPC | 4,201 | 200,000 | 2.1 [2.04, 2.16] | **0.85 [0.83, 0.86]** |
+| 3 | 0.05 | QUTRIC union-find | 13,324 | 200,000 | 6.66 [6.55, 6.77] |  |
+| 3 | 0.05 | Union-find, qLDPC | 11,651 | 200,000 | 5.83 [5.72, 5.93] | **0.87 [0.86, 0.88]** |
+| 3 | 0.07 | QUTRIC union-find | 24,269 | 200,000 | 12.1 [12, 12.3] |  |
+| 3 | 0.07 | Union-find, qLDPC | 21,794 | 200,000 | 10.9 [10.8, 11] | **0.90 [0.89, 0.90]** |
+| 3 | 0.09 | QUTRIC union-find | 37,640 | 200,000 | 18.8 [18.6, 19] |  |
+| 3 | 0.09 | Union-find, qLDPC | 34,328 | 200,000 | 17.2 [17, 17.3] | **0.91 [0.91, 0.92]** |
+| 3 | 0.11 | QUTRIC union-find | 52,650 | 200,000 | 26.3 [26.1, 26.5] |  |
+| 3 | 0.11 | Union-find, qLDPC | 48,769 | 200,000 | 24.4 [24.2, 24.6] | **0.93 [0.92, 0.93]** |
+| 3 | 0.13 | QUTRIC union-find | 67,357 | 200,000 | 33.7 [33.5, 33.9] |  |
+| 3 | 0.13 | Union-find, qLDPC | 63,286 | 200,000 | 31.6 [31.4, 31.8] | **0.94 [0.94, 0.94]** |
+| 4 | 0.03 | QUTRIC union-find | 3,630 | 200,000 | 1.81 [1.76, 1.87] |  |
+| 4 | 0.03 | Union-find, qLDPC | 3,204 | 200,000 | 1.6 [1.55, 1.66] | **0.88 [0.85, 0.91]** |
+| 4 | 0.05 | QUTRIC union-find | 11,149 | 200,000 | 5.57 [5.47, 5.68] |  |
+| 4 | 0.05 | Union-find, qLDPC | 10,057 | 200,000 | 5.03 [4.93, 5.13] | **0.90 [0.89, 0.92]** |
+| 4 | 0.07 | QUTRIC union-find | 22,494 | 200,000 | 11.2 [11.1, 11.4] |  |
+| 4 | 0.07 | Union-find, qLDPC | 20,850 | 200,000 | 10.4 [10.3, 10.6] | **0.93 [0.92, 0.94]** |
+| 4 | 0.09 | QUTRIC union-find | 37,228 | 200,000 | 18.6 [18.4, 18.8] |  |
+| 4 | 0.09 | Union-find, qLDPC | 35,273 | 200,000 | 17.6 [17.5, 17.8] | **0.95 [0.94, 0.95]** |
+| 4 | 0.11 | QUTRIC union-find | 54,404 | 200,000 | 27.2 [27, 27.4] |  |
+| 4 | 0.11 | Union-find, qLDPC | 52,170 | 200,000 | 26.1 [25.9, 26.3] | **0.96 [0.95, 0.96]** |
+| 4 | 0.13 | QUTRIC union-find | 72,281 | 200,000 | 36.1 [35.9, 36.4] |  |
+| 4 | 0.13 | Union-find, qLDPC | 69,853 | 200,000 | 34.9 [34.7, 35.1] | **0.97 [0.96, 0.97]** |
+| 5 | 0.03 | QUTRIC union-find | 1,190 | 200,000 | 0.595 [0.562, 0.63] |  |
+| 5 | 0.03 | Union-find, qLDPC | 1,363 | 200,000 | 0.681 [0.646, 0.719] | **1.15 [1.09, 1.20]** |
+| 5 | 0.05 | QUTRIC union-find | 5,692 | 200,000 | 2.85 [2.77, 2.92] |  |
+| 5 | 0.05 | Union-find, qLDPC | 6,819 | 200,000 | 3.41 [3.33, 3.49] | **1.20 [1.17, 1.22]** |
+| 5 | 0.07 | QUTRIC union-find | 15,539 | 200,000 | 7.77 [7.65, 7.89] |  |
+| 5 | 0.07 | Union-find, qLDPC | 18,026 | 200,000 | 9.01 [8.89, 9.14] | **1.16 [1.15, 1.17]** |
+| 5 | 0.09 | QUTRIC union-find | 30,599 | 200,000 | 15.3 [15.1, 15.5] |  |
+| 5 | 0.09 | Union-find, qLDPC | 34,421 | 200,000 | 17.2 [17, 17.4] | **1.12 [1.12, 1.13]** |
+| 5 | 0.11 | QUTRIC union-find | 49,778 | 200,000 | 24.9 [24.7, 25.1] |  |
+| 5 | 0.11 | Union-find, qLDPC | 54,582 | 200,000 | 27.3 [27.1, 27.5] | **1.10 [1.09, 1.10]** |
+| 5 | 0.13 | QUTRIC union-find | 71,171 | 200,000 | 35.6 [35.4, 35.8] |  |
+| 5 | 0.13 | Union-find, qLDPC | 75,782 | 200,000 | 37.9 [37.7, 38.1] | **1.06 [1.06, 1.07]** |
+| 6 | 0.03 | QUTRIC union-find | 674 | 200,000 | 0.337 [0.312, 0.363] |  |
+| 6 | 0.03 | Union-find, qLDPC | 1,063 | 200,000 | 0.531 [0.5, 0.564] | **1.58 [1.47, 1.70]** |
+| 6 | 0.05 | QUTRIC union-find | 3,869 | 200,000 | 1.93 [1.87, 2] |  |
+| 6 | 0.05 | Union-find, qLDPC | 6,211 | 200,000 | 3.11 [3.03, 3.18] | **1.61 [1.56, 1.65]** |
+| 6 | 0.07 | QUTRIC union-find | 12,639 | 200,000 | 6.32 [6.21, 6.43] |  |
+| 6 | 0.07 | Union-find, qLDPC | 18,232 | 200,000 | 9.12 [8.99, 9.24] | **1.44 [1.42, 1.46]** |
+| 6 | 0.09 | QUTRIC union-find | 27,627 | 200,000 | 13.8 [13.7, 14] |  |
+| 6 | 0.09 | Union-find, qLDPC | 37,127 | 200,000 | 18.6 [18.4, 18.7] | **1.34 [1.33, 1.36]** |
+| 6 | 0.11 | QUTRIC union-find | 49,089 | 200,000 | 24.5 [24.4, 24.7] |  |
+| 6 | 0.11 | Union-find, qLDPC | 61,025 | 200,000 | 30.5 [30.3, 30.7] | **1.24 [1.24, 1.25]** |
+| 6 | 0.13 | QUTRIC union-find | 72,248 | 200,000 | 36.1 [35.9, 36.3] |  |
+| 6 | 0.13 | Union-find, qLDPC | 84,754 | 200,000 | 42.4 [42.2, 42.6] | **1.17 [1.17, 1.18]** |
+| 7 | 0.03 | QUTRIC union-find | 229 | 200,000 | 0.115 [0.1, 0.13] |  |
+| 7 | 0.03 | Union-find, qLDPC | 749 | 200,000 | 0.374 [0.348, 0.402] | **3.27 [2.89, 3.71]** |
+| 7 | 0.05 | QUTRIC union-find | 2,229 | 200,000 | 1.11 [1.07, 1.16] |  |
+| 7 | 0.05 | Union-find, qLDPC | 5,834 | 200,000 | 2.92 [2.84, 2.99] | **2.62 [2.52, 2.72]** |
+| 7 | 0.07 | QUTRIC union-find | 9,389 | 200,000 | 4.69 [4.6, 4.79] |  |
+| 7 | 0.07 | Union-find, qLDPC | 19,130 | 200,000 | 9.56 [9.44, 9.69] | **2.04 [2.00, 2.07]** |
+| 7 | 0.09 | QUTRIC union-find | 24,131 | 200,000 | 12.1 [11.9, 12.2] |  |
+| 7 | 0.09 | Union-find, qLDPC | 41,226 | 200,000 | 20.6 [20.4, 20.8] | **1.71 [1.69, 1.73]** |
+| 7 | 0.11 | QUTRIC union-find | 46,551 | 200,000 | 23.3 [23.1, 23.5] |  |
+| 7 | 0.11 | Union-find, qLDPC | 68,708 | 200,000 | 34.4 [34.1, 34.6] | **1.48 [1.47, 1.49]** |
+| 7 | 0.13 | QUTRIC union-find | 73,223 | 200,000 | 36.6 [36.4, 36.8] |  |
+| 7 | 0.13 | Union-find, qLDPC | 95,682 | 200,000 | 47.8 [47.6, 48.1] | **1.31 [1.30, 1.31]** |
 
 ### perfect
 
@@ -267,6 +436,41 @@ Rates are percentages with 95% Clopper-Pearson intervals. The ratio divides a de
 | 13 | 0.05 | QUTRIC union-find | 301 | 400,000 | 0.0752 [0.067, 0.0842] |  |
 | 13 | 0.05 | BP+OSD, qutrit-depth5-qldpc | 32 | 400,000 | 0.008 [0.00547, 0.0113] | **0.11 [0.08, 0.15]** |
 
+### noisy-small
+
+| L | p | Decoder | Failures | Shots | Rate (%) | Ratio to QUTRIC |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 0.01 | QUTRIC union-find | 1,412 | 100,000 | 1.41 [1.34, 1.49] |  |
+| 3 | 0.01 | Clustering, our code | 1,437 | 100,000 | 1.44 [1.36, 1.51] | 1.02 [0.98, 1.06] |
+| 3 | 0.01 | Union-find, qLDPC | 1,515 | 100,000 | 1.51 [1.44, 1.59] | **1.07 [1.04, 1.11]** |
+| 3 | 0.01 | Clustering, Bridgeman et al. | 1,829 | 100,000 | 1.83 [1.75, 1.91] | **1.30 [1.24, 1.36]** |
+| 3 | 0.01 | BP+OSD, qutrit-depth5-qldpc | 659 | 100,000 | 0.659 [0.61, 0.711] | **0.47 [0.44, 0.50]** |
+| 3 | 0.02 | QUTRIC union-find | 5,989 | 100,000 | 5.99 [5.84, 6.14] |  |
+| 3 | 0.02 | Clustering, our code | 5,927 | 100,000 | 5.93 [5.78, 6.08] | 0.99 [0.97, 1.01] |
+| 3 | 0.02 | Union-find, qLDPC | 6,910 | 100,000 | 6.91 [6.75, 7.07] | **1.15 [1.14, 1.17]** |
+| 3 | 0.02 | Clustering, Bridgeman et al. | 7,203 | 100,000 | 7.2 [7.04, 7.36] | **1.20 [1.18, 1.23]** |
+| 3 | 0.02 | BP+OSD, qutrit-depth5-qldpc | 2,895 | 100,000 | 2.9 [2.79, 3] | **0.48 [0.47, 0.50]** |
+| 3 | 0.03 | QUTRIC union-find | 13,314 | 100,000 | 13.3 [13.1, 13.5] |  |
+| 3 | 0.03 | Clustering, our code | 13,193 | 100,000 | 13.2 [13, 13.4] | **0.99 [0.98, 1.00]** |
+| 3 | 0.03 | Union-find, qLDPC | 15,479 | 100,000 | 15.5 [15.3, 15.7] | **1.16 [1.15, 1.17]** |
+| 3 | 0.03 | Clustering, Bridgeman et al. | 15,512 | 100,000 | 15.5 [15.3, 15.7] | **1.17 [1.15, 1.18]** |
+| 3 | 0.03 | BP+OSD, qutrit-depth5-qldpc | 7,264 | 100,000 | 7.26 [7.1, 7.43] | **0.55 [0.54, 0.56]** |
+| 4 | 0.01 | QUTRIC union-find | 979 | 100,000 | 0.979 [0.919, 1.04] |  |
+| 4 | 0.01 | Clustering, our code | 1,007 | 100,000 | 1.01 [0.946, 1.07] | 1.03 [1.00, 1.06] |
+| 4 | 0.01 | Union-find, qLDPC | 1,158 | 100,000 | 1.16 [1.09, 1.23] | **1.18 [1.13, 1.24]** |
+| 4 | 0.01 | Clustering, Bridgeman et al. | 2,737 | 100,000 | 2.74 [2.64, 2.84] | **2.80 [2.63, 2.97]** |
+| 4 | 0.01 | BP+OSD, qutrit-depth5-qldpc | 654 | 100,000 | 0.654 [0.605, 0.706] | **0.67 [0.62, 0.72]** |
+| 4 | 0.02 | QUTRIC union-find | 4,940 | 100,000 | 4.94 [4.81, 5.08] |  |
+| 4 | 0.02 | Clustering, our code | 4,917 | 100,000 | 4.92 [4.78, 5.05] | 1.00 [0.98, 1.01] |
+| 4 | 0.02 | Union-find, qLDPC | 7,013 | 100,000 | 7.01 [6.86, 7.17] | **1.42 [1.39, 1.45]** |
+| 4 | 0.02 | Clustering, Bridgeman et al. | 11,101 | 100,000 | 11.1 [10.9, 11.3] | **2.25 [2.19, 2.31]** |
+| 4 | 0.02 | BP+OSD, qutrit-depth5-qldpc | 3,098 | 100,000 | 3.1 [2.99, 3.21] | **0.63 [0.61, 0.65]** |
+| 4 | 0.03 | QUTRIC union-find | 12,934 | 100,000 | 12.9 [12.7, 13.1] |  |
+| 4 | 0.03 | Clustering, our code | 12,728 | 100,000 | 12.7 [12.5, 12.9] | **0.98 [0.97, 0.99]** |
+| 4 | 0.03 | Union-find, qLDPC | 18,943 | 100,000 | 18.9 [18.7, 19.2] | **1.46 [1.45, 1.48]** |
+| 4 | 0.03 | Clustering, Bridgeman et al. | 23,345 | 100,000 | 23.3 [23.1, 23.6] | **1.80 [1.78, 1.83]** |
+| 4 | 0.03 | BP+OSD, qutrit-depth5-qldpc | 7,542 | 100,000 | 7.54 [7.38, 7.71] | **0.58 [0.57, 0.60]** |
+
 ### noisy
 
 | L | p | Decoder | Failures | Shots | Rate (%) | Ratio to QUTRIC |
@@ -353,101 +557,101 @@ Microseconds per shot on one core of a Intel(R) Xeon(R) Processor @ 2.60GHz, for
 
 | Noise | L | p | Decoder | Language | µs per shot | Time against QUTRIC in Rust |
 | --- | --- | --- | --- | --- | --- | --- |
-| perfect | 5 | 0.05 | QUTRIC union-find | Rust | 0.468 [0.466, 0.51] | 1 |
-| perfect | 5 | 0.05 | QUTRIC union-find, readable version | Python | 89.4 [84.4, 109] | 191 |
-| perfect | 5 | 0.05 | Clustering, our code | Rust | 0.405 [0.387, 0.425] | 0.864 |
-| perfect | 5 | 0.05 | Clustering, Bridgeman et al. | Python | 97.9 [96.1, 114] | 209 |
-| perfect | 5 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 36.3 [35.9, 37.5] | 77.5 |
-| perfect | 5 | 0.05 | BP+OSD, the same with order 0 | Rust | 35 [34.3, 39.8] | 74.7 |
-| perfect | 5 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 13 [12.6, 13.2] | 27.7 |
-| perfect | 5 | 0.05 | Union-find, qLDPC | Python | 210 [201, 215] | 449 |
-| perfect | 5 | 0.05 | Renormalization, QTop | Python 2 | 363 [349, 390] | 776 |
-| perfect | 5 | 0.05 | Integer program, qLDPC | Python, HiGHS | 4.57e+04 [4.27e+04, 4.99e+04] | 9.76e+04 |
-| perfect | 5 | 0.05 | Integer program, Spencer et al. | Python, CBC | 5.87e+04 [5.56e+04, 6e+04] | 1.25e+05 |
-| perfect | 5 | 0.11 | QUTRIC union-find | Rust | 0.853 [0.834, 0.901] | 1 |
-| perfect | 5 | 0.11 | QUTRIC union-find, readable version | Python | 122 [110, 134] | 143 |
-| perfect | 5 | 0.11 | Clustering, our code | Rust | 0.924 [0.906, 0.963] | 1.08 |
-| perfect | 5 | 0.11 | Clustering, Bridgeman et al. | Python | 192 [187, 226] | 225 |
-| perfect | 5 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 208 [200, 232] | 243 |
-| perfect | 5 | 0.11 | BP+OSD, the same with order 0 | Rust | 190 [181, 199] | 223 |
-| perfect | 5 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 21 [19.8, 23.3] | 24.6 |
-| perfect | 5 | 0.11 | Union-find, qLDPC | Python | 368 [340, 401] | 431 |
-| perfect | 5 | 0.11 | Renormalization, QTop | Python 2 | 890 [822, 981] | 1.04e+03 |
-| perfect | 5 | 0.11 | Integer program, qLDPC | Python, HiGHS | 5.64e+04 [5.19e+04, 6.05e+04] | 6.61e+04 |
-| perfect | 5 | 0.11 | Integer program, Spencer et al. | Python, CBC | 1.73e+05 [1.67e+05, 1.79e+05] | 2.02e+05 |
-| perfect | 9 | 0.05 | QUTRIC union-find | Rust | 1.2 [1.17, 1.54] | 1 |
-| perfect | 9 | 0.05 | QUTRIC union-find, readable version | Python | 199 [192, 206] | 165 |
-| perfect | 9 | 0.05 | Clustering, our code | Rust | 1.55 [1.45, 1.84] | 1.28 |
-| perfect | 9 | 0.05 | Clustering, Bridgeman et al. | Python | 325 [303, 341] | 270 |
-| perfect | 9 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 276 [269, 303] | 229 |
-| perfect | 9 | 0.05 | BP+OSD, the same with order 0 | Rust | 252 [246, 253] | 209 |
-| perfect | 9 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 76.3 [75.4, 79.8] | 63.3 |
-| perfect | 9 | 0.05 | Union-find, qLDPC | Python | 431 [405, 468] | 358 |
-| perfect | 9 | 0.05 | Renormalization, QTop | Python 2 | 3.47e+03 [3.3e+03, 3.67e+03] | 2.89e+03 |
-| perfect | 9 | 0.11 | QUTRIC union-find | Rust | 3.17 [3.13, 3.25] | 1 |
-| perfect | 9 | 0.11 | QUTRIC union-find, readable version | Python | 312 [294, 340] | 98.5 |
-| perfect | 9 | 0.11 | Clustering, our code | Rust | 3.51 [3.5, 3.59] | 1.11 |
-| perfect | 9 | 0.11 | Clustering, Bridgeman et al. | Python | 788 [733, 845] | 249 |
-| perfect | 9 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.36e+03 [1.32e+03, 1.38e+03] | 430 |
-| perfect | 9 | 0.11 | BP+OSD, the same with order 0 | Rust | 1.14e+03 [1.11e+03, 1.23e+03] | 362 |
-| perfect | 9 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 161 [156, 166] | 51 |
-| perfect | 9 | 0.11 | Union-find, qLDPC | Python | 879 [866, 1.03e+03] | 278 |
-| perfect | 9 | 0.11 | Renormalization, QTop | Python 2 | 1.67e+04 [1.55e+04, 2.04e+04] | 5.28e+03 |
-| perfect | 13 | 0.05 | QUTRIC union-find | Rust | 2.95 [2.78, 3.12] | 1 |
-| perfect | 13 | 0.05 | QUTRIC union-find, readable version | Python | 427 [368, 470] | 145 |
-| perfect | 13 | 0.05 | Clustering, our code | Rust | 2.97 [2.92, 3.03] | 1.01 |
-| perfect | 13 | 0.05 | Clustering, Bridgeman et al. | Python | 693 [682, 794] | 235 |
-| perfect | 13 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.09e+03 [1.08e+03, 1.15e+03] | 370 |
-| perfect | 13 | 0.05 | BP+OSD, the same with order 0 | Rust | 989 [973, 1.05e+03] | 335 |
-| perfect | 13 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 320 [305, 323] | 108 |
-| perfect | 13 | 0.05 | Union-find, qLDPC | Python | 994 [932, 1.17e+03] | 337 |
-| perfect | 13 | 0.05 | Renormalization, QTop | Python 2 | 2.57e+04 [2.54e+04, 2.83e+04] | 8.73e+03 |
-| perfect | 13 | 0.11 | QUTRIC union-find | Rust | 6.75 [6.63, 6.9] | 1 |
-| perfect | 13 | 0.11 | QUTRIC union-find, readable version | Python | 751 [725, 828] | 111 |
-| perfect | 13 | 0.11 | Clustering, our code | Rust | 9.86 [8.82, 10.3] | 1.46 |
-| perfect | 13 | 0.11 | Clustering, Bridgeman et al. | Python | 1.9e+03 [1.78e+03, 1.93e+03] | 281 |
-| perfect | 13 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 3.46e+03 [3.38e+03, 3.56e+03] | 513 |
-| perfect | 13 | 0.11 | BP+OSD, the same with order 0 | Rust | 3.02e+03 [2.85e+03, 3.11e+03] | 447 |
-| perfect | 13 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 698 [688, 737] | 103 |
-| perfect | 13 | 0.11 | Union-find, qLDPC | Python | 2.27e+03 [2.18e+03, 2.75e+03] | 336 |
-| perfect | 13 | 0.11 | Renormalization, QTop | Python 2 | 1.29e+05 [1.23e+05, 1.32e+05] | 1.91e+04 |
-| perfect | 25 | 0.05 | QUTRIC union-find | Rust | 9.28 [9.22, 9.41] | 1 |
-| perfect | 25 | 0.05 | QUTRIC union-find, readable version | Python | 1.4e+03 [1.33e+03, 1.47e+03] | 151 |
-| perfect | 25 | 0.05 | Clustering, our code | Rust | 11.9 [11.6, 11.9] | 1.28 |
-| perfect | 25 | 0.05 | Clustering, Bridgeman et al. | Python | 2.67e+03 [2.56e+03, 2.74e+03] | 288 |
-| perfect | 25 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 9.98e+03 [9.75e+03, 1.03e+04] | 1.08e+03 |
-| perfect | 25 | 0.05 | BP+OSD, the same with order 0 | Rust | 8.99e+03 [8.61e+03, 9.39e+03] | 968 |
-| perfect | 25 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 4.54e+03 [4.49e+03, 4.71e+03] | 489 |
-| perfect | 25 | 0.11 | QUTRIC union-find | Rust | 27.5 [27.2, 28.1] | 1 |
-| perfect | 25 | 0.11 | QUTRIC union-find, readable version | Python | 2.53e+03 [2.52e+03, 2.9e+03] | 92 |
-| perfect | 25 | 0.11 | Clustering, our code | Rust | 44.2 [43, 44.7] | 1.61 |
-| perfect | 25 | 0.11 | Clustering, Bridgeman et al. | Python | 8.34e+03 [8.15e+03, 8.82e+03] | 304 |
-| perfect | 25 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.46e+04 [1.38e+04, 1.49e+04] | 529 |
-| perfect | 25 | 0.11 | BP+OSD, the same with order 0 | Rust | 1.2e+04 [1.17e+04, 1.22e+04] | 435 |
-| perfect | 25 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 1.73e+04 [1.68e+04, 1.8e+04] | 631 |
-| noisy | 5 | 0.01 | QUTRIC union-find | Rust | 0.676 [0.666, 0.846] | 1 |
-| noisy | 5 | 0.01 | QUTRIC union-find, readable version | Python | 293 [270, 303] | 434 |
-| noisy | 5 | 0.01 | Clustering, our code | Rust | 0.836 [0.794, 0.923] | 1.24 |
-| noisy | 5 | 0.01 | Clustering, Bridgeman et al. | Python | 246 [227, 263] | 363 |
-| noisy | 5 | 0.01 | BP+OSD, qutrit-depth5-qldpc | Rust | 169 [167, 170] | 250 |
-| noisy | 5 | 0.01 | BP+OSD, the same with order 0 | Rust | 171 [163, 182] | 252 |
-| noisy | 5 | 0.01 | Union-find, qLDPC | Python | 287 [275, 310] | 425 |
-| noisy | 5 | 0.03 | QUTRIC union-find | Rust | 2.34 [2.33, 2.42] | 1 |
-| noisy | 5 | 0.03 | QUTRIC union-find, readable version | Python | 382 [369, 422] | 163 |
-| noisy | 5 | 0.03 | Clustering, our code | Rust | 2.82 [2.79, 2.94] | 1.21 |
-| noisy | 5 | 0.03 | Clustering, Bridgeman et al. | Python | 650 [617, 710] | 278 |
-| noisy | 5 | 0.03 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.43e+03 [1.37e+03, 1.47e+03] | 614 |
-| noisy | 5 | 0.03 | BP+OSD, the same with order 0 | Rust | 1.28e+03 [1.27e+03, 1.31e+03] | 549 |
-| noisy | 5 | 0.03 | Union-find, qLDPC | Python | 812 [799, 823] | 348 |
-| noisy | 9 | 0.01 | QUTRIC union-find | Rust | 3.66 [3.48, 3.68] | 1 |
-| noisy | 9 | 0.01 | QUTRIC union-find, readable version | Python | 1.47e+03 [1.46e+03, 1.57e+03] | 402 |
-| noisy | 9 | 0.01 | Clustering, our code | Rust | 5.01 [4.62, 6.25] | 1.37 |
-| noisy | 9 | 0.01 | Clustering, Bridgeman et al. | Python | 1.34e+03 [1.29e+03, 1.53e+03] | 367 |
-| noisy | 9 | 0.01 | BP+OSD, qutrit-depth5-qldpc | Rust | 3.88e+03 [3.68e+03, 3.89e+03] | 1.06e+03 |
-| noisy | 9 | 0.01 | BP+OSD, the same with order 0 | Rust | 3.47e+03 [3.39e+03, 3.56e+03] | 948 |
-| noisy | 9 | 0.03 | QUTRIC union-find | Rust | 13.7 [13.5, 13.9] | 1 |
-| noisy | 9 | 0.03 | QUTRIC union-find, readable version | Python | 2.07e+03 [2e+03, 2.1e+03] | 151 |
-| noisy | 9 | 0.03 | Clustering, our code | Rust | 16.2 [15.7, 17] | 1.18 |
-| noisy | 9 | 0.03 | Clustering, Bridgeman et al. | Python | 5.02e+03 [4.86e+03, 5.27e+03] | 366 |
-| noisy | 9 | 0.03 | BP+OSD, qutrit-depth5-qldpc | Rust | 2.11e+04 [1.98e+04, 2.22e+04] | 1.54e+03 |
-| noisy | 9 | 0.03 | BP+OSD, the same with order 0 | Rust | 2e+04 [1.91e+04, 2.05e+04] | 1.46e+03 |
+| perfect | 5 | 0.05 | QUTRIC union-find | Rust | 0.368 [0.35, 0.41] | 1 |
+| perfect | 5 | 0.05 | QUTRIC union-find, readable version | Python | 84.8 [82.8, 86.7] | 231 |
+| perfect | 5 | 0.05 | Clustering, our code | Rust | 0.436 [0.432, 0.439] | 1.19 |
+| perfect | 5 | 0.05 | Clustering, Bridgeman et al. | Python | 109 [108, 112] | 297 |
+| perfect | 5 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 35.9 [34.8, 37] | 97.6 |
+| perfect | 5 | 0.05 | BP+OSD, the same with order 0 | Rust | 34.8 [33.4, 35.3] | 94.6 |
+| perfect | 5 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 8.95 [8.36, 10.5] | 24.3 |
+| perfect | 5 | 0.05 | Union-find, qLDPC | Python | 235 [231, 245] | 639 |
+| perfect | 5 | 0.05 | Renormalization, QTop | Python 2 | 370 [346, 387] | 1.01e+03 |
+| perfect | 5 | 0.05 | Integer program, qLDPC | Python, HiGHS | 4.38e+04 [4.05e+04, 4.86e+04] | 1.19e+05 |
+| perfect | 5 | 0.05 | Integer program, Spencer et al. | Python, CBC | 5.42e+04 [5.17e+04, 5.47e+04] | 1.47e+05 |
+| perfect | 5 | 0.11 | QUTRIC union-find | Rust | 0.848 [0.843, 0.91] | 1 |
+| perfect | 5 | 0.11 | QUTRIC union-find, readable version | Python | 112 [109, 114] | 133 |
+| perfect | 5 | 0.11 | Clustering, our code | Rust | 1 [0.995, 1.03] | 1.18 |
+| perfect | 5 | 0.11 | Clustering, Bridgeman et al. | Python | 204 [188, 210] | 240 |
+| perfect | 5 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 211 [196, 220] | 249 |
+| perfect | 5 | 0.11 | BP+OSD, the same with order 0 | Rust | 184 [175, 189] | 217 |
+| perfect | 5 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 18.1 [17.7, 18.3] | 21.3 |
+| perfect | 5 | 0.11 | Union-find, qLDPC | Python | 331 [312, 340] | 390 |
+| perfect | 5 | 0.11 | Renormalization, QTop | Python 2 | 892 [844, 928] | 1.05e+03 |
+| perfect | 5 | 0.11 | Integer program, qLDPC | Python, HiGHS | 5.71e+04 [5.55e+04, 6.06e+04] | 6.73e+04 |
+| perfect | 5 | 0.11 | Integer program, Spencer et al. | Python, CBC | 1.59e+05 [1.55e+05, 1.63e+05] | 1.88e+05 |
+| perfect | 9 | 0.05 | QUTRIC union-find | Rust | 1.16 [1.14, 1.22] | 1 |
+| perfect | 9 | 0.05 | QUTRIC union-find, readable version | Python | 196 [193, 214] | 169 |
+| perfect | 9 | 0.05 | Clustering, our code | Rust | 1.53 [1.51, 1.53] | 1.31 |
+| perfect | 9 | 0.05 | Clustering, Bridgeman et al. | Python | 333 [295, 369] | 286 |
+| perfect | 9 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 274 [263, 296] | 235 |
+| perfect | 9 | 0.05 | BP+OSD, the same with order 0 | Rust | 252 [248, 255] | 216 |
+| perfect | 9 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 69.5 [68.2, 72.1] | 59.7 |
+| perfect | 9 | 0.05 | Union-find, qLDPC | Python | 417 [412, 455] | 358 |
+| perfect | 9 | 0.05 | Renormalization, QTop | Python 2 | 3.31e+03 [3.15e+03, 3.44e+03] | 2.85e+03 |
+| perfect | 9 | 0.11 | QUTRIC union-find | Rust | 3.17 [3.1, 3.19] | 1 |
+| perfect | 9 | 0.11 | QUTRIC union-find, readable version | Python | 301 [287, 331] | 95.1 |
+| perfect | 9 | 0.11 | Clustering, our code | Rust | 3.32 [3.19, 3.43] | 1.05 |
+| perfect | 9 | 0.11 | Clustering, Bridgeman et al. | Python | 742 [684, 780] | 234 |
+| perfect | 9 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.25e+03 [1.22e+03, 1.32e+03] | 396 |
+| perfect | 9 | 0.11 | BP+OSD, the same with order 0 | Rust | 1.2e+03 [1.13e+03, 1.21e+03] | 379 |
+| perfect | 9 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 158 [156, 162] | 49.9 |
+| perfect | 9 | 0.11 | Union-find, qLDPC | Python | 846 [750, 953] | 267 |
+| perfect | 9 | 0.11 | Renormalization, QTop | Python 2 | 1.51e+04 [1.36e+04, 1.53e+04] | 4.75e+03 |
+| perfect | 13 | 0.05 | QUTRIC union-find | Rust | 2.52 [2.45, 2.6] | 1 |
+| perfect | 13 | 0.05 | QUTRIC union-find, readable version | Python | 394 [365, 420] | 157 |
+| perfect | 13 | 0.05 | Clustering, our code | Rust | 3.08 [2.9, 3.13] | 1.22 |
+| perfect | 13 | 0.05 | Clustering, Bridgeman et al. | Python | 694 [683, 710] | 276 |
+| perfect | 13 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.08e+03 [1.05e+03, 1.11e+03] | 430 |
+| perfect | 13 | 0.05 | BP+OSD, the same with order 0 | Rust | 969 [923, 1.03e+03] | 385 |
+| perfect | 13 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 292 [271, 332] | 116 |
+| perfect | 13 | 0.05 | Union-find, qLDPC | Python | 991 [971, 1.22e+03] | 394 |
+| perfect | 13 | 0.05 | Renormalization, QTop | Python 2 | 2.64e+04 [2.57e+04, 2.72e+04] | 1.05e+04 |
+| perfect | 13 | 0.11 | QUTRIC union-find | Rust | 7.6 [6.97, 8.06] | 1 |
+| perfect | 13 | 0.11 | QUTRIC union-find, readable version | Python | 655 [650, 821] | 86.2 |
+| perfect | 13 | 0.11 | Clustering, our code | Rust | 8.64 [8.1, 8.74] | 1.14 |
+| perfect | 13 | 0.11 | Clustering, Bridgeman et al. | Python | 1.73e+03 [1.65e+03, 1.86e+03] | 227 |
+| perfect | 13 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 3.37e+03 [3.36e+03, 3.4e+03] | 444 |
+| perfect | 13 | 0.11 | BP+OSD, the same with order 0 | Rust | 3.06e+03 [2.67e+03, 3.1e+03] | 402 |
+| perfect | 13 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 766 [746, 845] | 101 |
+| perfect | 13 | 0.11 | Union-find, qLDPC | Python | 2.12e+03 [2.08e+03, 2.26e+03] | 279 |
+| perfect | 13 | 0.11 | Renormalization, QTop | Python 2 | 1.34e+05 [1.31e+05, 1.37e+05] | 1.76e+04 |
+| perfect | 25 | 0.05 | QUTRIC union-find | Rust | 9.52 [9.28, 9.85] | 1 |
+| perfect | 25 | 0.05 | QUTRIC union-find, readable version | Python | 1.42e+03 [1.35e+03, 1.45e+03] | 149 |
+| perfect | 25 | 0.05 | Clustering, our code | Rust | 11.5 [10.9, 12.2] | 1.21 |
+| perfect | 25 | 0.05 | Clustering, Bridgeman et al. | Python | 2.69e+03 [2.6e+03, 2.71e+03] | 282 |
+| perfect | 25 | 0.05 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.02e+04 [9.49e+03, 1.04e+04] | 1.07e+03 |
+| perfect | 25 | 0.05 | BP+OSD, the same with order 0 | Rust | 9.11e+03 [8.6e+03, 9.27e+03] | 957 |
+| perfect | 25 | 0.05 | Greedy fusion, ttc-simulator | TypeScript | 4.3e+03 [4.15e+03, 4.44e+03] | 452 |
+| perfect | 25 | 0.11 | QUTRIC union-find | Rust | 27.5 [26.8, 27.8] | 1 |
+| perfect | 25 | 0.11 | QUTRIC union-find, readable version | Python | 2.28e+03 [2.13e+03, 2.36e+03] | 82.8 |
+| perfect | 25 | 0.11 | Clustering, our code | Rust | 43.7 [43.4, 44.6] | 1.59 |
+| perfect | 25 | 0.11 | Clustering, Bridgeman et al. | Python | 8.14e+03 [7.95e+03, 8.76e+03] | 296 |
+| perfect | 25 | 0.11 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.4e+04 [1.33e+04, 1.5e+04] | 508 |
+| perfect | 25 | 0.11 | BP+OSD, the same with order 0 | Rust | 1.24e+04 [1.17e+04, 1.38e+04] | 452 |
+| perfect | 25 | 0.11 | Greedy fusion, ttc-simulator | TypeScript | 1.67e+04 [1.64e+04, 1.76e+04] | 608 |
+| noisy | 5 | 0.01 | QUTRIC union-find | Rust | 0.642 [0.599, 0.671] | 1 |
+| noisy | 5 | 0.01 | QUTRIC union-find, readable version | Python | 266 [258, 273] | 414 |
+| noisy | 5 | 0.01 | Clustering, our code | Rust | 0.84 [0.791, 0.892] | 1.31 |
+| noisy | 5 | 0.01 | Clustering, Bridgeman et al. | Python | 229 [220, 236] | 357 |
+| noisy | 5 | 0.01 | BP+OSD, qutrit-depth5-qldpc | Rust | 167 [155, 179] | 260 |
+| noisy | 5 | 0.01 | BP+OSD, the same with order 0 | Rust | 174 [167, 177] | 271 |
+| noisy | 5 | 0.01 | Union-find, qLDPC | Python | 321 [311, 329] | 499 |
+| noisy | 5 | 0.03 | QUTRIC union-find | Rust | 2.72 [2.55, 2.85] | 1 |
+| noisy | 5 | 0.03 | QUTRIC union-find, readable version | Python | 374 [337, 392] | 137 |
+| noisy | 5 | 0.03 | Clustering, our code | Rust | 3.06 [3.01, 3.18] | 1.12 |
+| noisy | 5 | 0.03 | Clustering, Bridgeman et al. | Python | 646 [636, 678] | 237 |
+| noisy | 5 | 0.03 | BP+OSD, qutrit-depth5-qldpc | Rust | 1.46e+03 [1.37e+03, 1.54e+03] | 536 |
+| noisy | 5 | 0.03 | BP+OSD, the same with order 0 | Rust | 1.34e+03 [1.28e+03, 1.38e+03] | 491 |
+| noisy | 5 | 0.03 | Union-find, qLDPC | Python | 986 [938, 1.06e+03] | 362 |
+| noisy | 9 | 0.01 | QUTRIC union-find | Rust | 5.58 [5.44, 7.13] | 1 |
+| noisy | 9 | 0.01 | QUTRIC union-find, readable version | Python | 2.58e+03 [1.94e+03, 2.88e+03] | 463 |
+| noisy | 9 | 0.01 | Clustering, our code | Rust | 7.08 [6.46, 8.31] | 1.27 |
+| noisy | 9 | 0.01 | Clustering, Bridgeman et al. | Python | 1.45e+03 [1.34e+03, 1.82e+03] | 260 |
+| noisy | 9 | 0.01 | BP+OSD, qutrit-depth5-qldpc | Rust | 3.48e+03 [3.32e+03, 3.68e+03] | 624 |
+| noisy | 9 | 0.01 | BP+OSD, the same with order 0 | Rust | 3.2e+03 [3.07e+03, 3.48e+03] | 573 |
+| noisy | 9 | 0.03 | QUTRIC union-find | Rust | 16.8 [14.8, 18.9] | 1 |
+| noisy | 9 | 0.03 | QUTRIC union-find, readable version | Python | 2.39e+03 [1.99e+03, 2.6e+03] | 142 |
+| noisy | 9 | 0.03 | Clustering, our code | Rust | 17.5 [16.6, 19.4] | 1.04 |
+| noisy | 9 | 0.03 | Clustering, Bridgeman et al. | Python | 5.26e+03 [5.01e+03, 5.75e+03] | 313 |
+| noisy | 9 | 0.03 | BP+OSD, qutrit-depth5-qldpc | Rust | 2.36e+04 [2.33e+04, 2.47e+04] | 1.41e+03 |
+| noisy | 9 | 0.03 | BP+OSD, the same with order 0 | Rust | 2.24e+04 [2.2e+04, 2.37e+04] | 1.33e+03 |

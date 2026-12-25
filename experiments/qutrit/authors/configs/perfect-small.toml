@@ -1,0 +1,9 @@
+# The two smallest lattices, where the order of the decoders changes.
+name = "perfect-small"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "clustering", "qldpc_union_find", "bridgeman_clustering", "qtop_renormalization", "ttc_greedy", "bp_osd"]
+distances = [3, 4]
+probabilities = [0.03, 0.05, 0.07, 0.09, 0.11, 0.13]
+shots = 50_000
+seed = 20261225

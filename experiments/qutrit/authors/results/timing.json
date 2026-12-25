@@ -130,12 +130,12 @@
       "qldpc": "0.5.1",
       "qutric": "0.1.0"
     },
-    "git_commit": "1f19e2ac1b94200ac1fcefbf8d25b58735988f6f",
-    "git_dirty": false,
+    "git_commit": "4081cd240421afcdc1e90eea5a86910c6a6aa7a5",
+    "git_dirty": true,
     "load_average": [
-      1.107421875,
-      1.07763671875,
-      0.9609375
+      1.099609375,
+      1.587890625,
+      3.31591796875
     ],
     "counters_available": [
       "page_faults"
@@ -154,11 +154,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 0.4683860000795903,
+      "shots": 50000,
+      "microseconds": 0.3676014399752603,
       "microseconds_range": [
-        0.46644799999739917,
-        0.5099770000924764
+        0.3501506199972937,
+        0.4099706600027275
       ]
     },
     {
@@ -166,11 +166,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 89.41154449996701,
+      "shots": 13837,
+      "microseconds": 84.83523176992779,
       "microseconds_range": [
-        84.40839900003994,
-        108.52994599997602
+        82.79220213921188,
+        86.68233432093645
       ]
     },
     {
@@ -178,11 +178,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 0.4049115000270831,
+      "shots": 50000,
+      "microseconds": 0.4364939400329604,
       "microseconds_range": [
-        0.38681800003814715,
-        0.424646500050585
+        0.4322001000036835,
+        0.4390222599977278
       ]
     },
     {
@@ -190,11 +190,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "bridgeman_clustering",
-      "shots": 2000,
-      "microseconds": 97.91668650007067,
+      "shots": 6249,
+      "microseconds": 109.0635960953767,
       "microseconds_range": [
-        96.1103135000485,
-        113.79178799995772
+        107.85282237168374,
+        112.29373403741927
       ]
     },
     {
@@ -202,11 +202,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "bp_osd",
-      "shots": 2000,
-      "microseconds": 36.29525,
+      "shots": 50000,
+      "microseconds": 35.878312,
       "microseconds_range": [
-        35.91885,
-        37.50860000000001
+        34.839406000000004,
+        37.046246000000004
       ]
     },
     {
@@ -214,11 +214,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "bp_osd_order_0",
-      "shots": 2000,
-      "microseconds": 34.98585,
+      "shots": 50000,
+      "microseconds": 34.775434,
       "microseconds_range": [
-        34.319,
-        39.8374
+        33.364144,
+        35.268602
       ]
     },
     {
@@ -226,11 +226,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "ttc_greedy",
-      "shots": 2000,
-      "microseconds": 12.993950500000103,
+      "shots": 10394,
+      "microseconds": 8.945391091013894,
       "microseconds_range": [
-        12.603334499999995,
-        13.163564499999758
+        8.362250240523396,
+        10.524679526649866
       ]
     },
     {
@@ -238,11 +238,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "qldpc_union_find",
-      "shots": 2000,
-      "microseconds": 210.2204799999754,
+      "shots": 4525,
+      "microseconds": 234.99744486170488,
       "microseconds_range": [
-        201.35428399999,
-        215.052931500054
+        231.36844972369792,
+        245.00071337042655
       ]
     },
     {
@@ -250,11 +250,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "qtop_renormalization",
-      "shots": 2000,
-      "microseconds": 363.3381128311157,
+      "shots": 3077,
+      "microseconds": 370.01935855343544,
       "microseconds_range": [
-        348.97100925445557,
-        389.7511959075928
+        345.81595982752106,
+        387.43437518149875
       ]
     },
     {
@@ -262,11 +262,11 @@
       "distance": 5,
       "p": 0.05,
       "decoder": "qldpc_integer_program",
-      "shots": 23,
-      "microseconds": 45717.261478261134,
+      "shots": 20,
+      "microseconds": 43812.19599999895,
       "microseconds_range": [
-        42683.16713043295,
-        49863.805000007276
+        40510.24669997787,
+        48613.4639500051
       ]
     },
     {
@@ -275,10 +275,10 @@
       "p": 0.05,
       "decoder": "spencer_integer_program",
       "shots": 20,
-      "microseconds": 58713.71580000187,
+      "microseconds": 54180.53930006863,
       "microseconds_range": [
-        55568.924800002154,
-        59965.70719998999
+        51715.95790006904,
+        54721.482500008286
       ]
     },
     {
@@ -286,11 +286,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 0.8530695000672495,
+      "shots": 50000,
+      "microseconds": 0.8481929600020521,
       "microseconds_range": [
-        0.8338659999935771,
-        0.9013149999645975
+        0.8430061800027033,
+        0.9099743399929139
       ]
     },
     {
@@ -298,11 +298,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 122.33591749998142,
+      "shots": 8830,
+      "microseconds": 112.47787248027603,
       "microseconds_range": [
-        110.44926850001956,
-        134.15775049998047
+        109.31596625143082,
+        114.21094960359711
       ]
     },
     {
@@ -310,11 +310,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 0.9243294999805585,
+      "shots": 50000,
+      "microseconds": 1.0040138800104614,
       "microseconds_range": [
-        0.9059415000365334,
-        0.9632929999270345
+        0.9954066200225498,
+        1.0346518200094579
       ]
     },
     {
@@ -322,11 +322,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "bridgeman_clustering",
-      "shots": 2000,
-      "microseconds": 191.62824399995768,
+      "shots": 4156,
+      "microseconds": 203.55086525524854,
       "microseconds_range": [
-        186.97802400004093,
-        225.90705299990077
+        187.6530286332876,
+        210.1923188163673
       ]
     },
     {
@@ -334,11 +334,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "bp_osd",
-      "shots": 2000,
-      "microseconds": 207.66835,
+      "shots": 3719,
+      "microseconds": 210.81984404409786,
       "microseconds_range": [
-        200.37995,
-        231.55655
+        196.08999731110512,
+        220.24224253831676
       ]
     },
     {
@@ -346,11 +346,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "bp_osd_order_0",
-      "shots": 2000,
-      "microseconds": 190.39265,
+      "shots": 4425,
+      "microseconds": 183.75290395480226,
       "microseconds_range": [
-        180.64495000000002,
-        198.97535
+        175.25896045197737,
+        188.8706666666667
       ]
     },
     {
@@ -358,11 +358,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "ttc_greedy",
-      "shots": 2000,
-      "microseconds": 20.976752000000296,
+      "shots": 4927,
+      "microseconds": 18.052690683986125,
       "microseconds_range": [
-        19.775981000000144,
-        23.315942999999844
+        17.705996955551424,
+        18.266006494824357
       ]
     },
     {
@@ -370,11 +370,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "qldpc_union_find",
-      "shots": 2000,
-      "microseconds": 367.57050150004034,
+      "shots": 2894,
+      "microseconds": 330.8189568069755,
       "microseconds_range": [
-        339.5571689999315,
-        401.4220454999986
+        311.8284993086336,
+        339.8162159635934
       ]
     },
     {
@@ -382,11 +382,11 @@
       "distance": 5,
       "p": 0.11,
       "decoder": "qtop_renormalization",
-      "shots": 867,
-      "microseconds": 889.7949117552726,
+      "shots": 1005,
+      "microseconds": 891.8458549537469,
       "microseconds_range": [
-        821.711695317991,
-        981.2676232853838
+        843.5050053382987,
+        928.3877130764633
       ]
     },
     {
@@ -395,10 +395,10 @@
       "p": 0.11,
       "decoder": "qldpc_integer_program",
       "shots": 20,
-      "microseconds": 56428.395850002744,
+      "microseconds": 57114.88710003323,
       "microseconds_range": [
-        51932.740150004975,
-        60480.391950000005
+        55486.93299997468,
+        60554.59999997765
       ]
     },
     {
@@ -407,10 +407,10 @@
       "p": 0.11,
       "decoder": "spencer_integer_program",
       "shots": 20,
-      "microseconds": 172608.8340499928,
+      "microseconds": 159349.76939997796,
       "microseconds_range": [
-        166507.16750000356,
-        178570.36849999306
+        155088.09905004455,
+        163112.72094999367
       ]
     },
     {
@@ -418,11 +418,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 1.2038994999556962,
+      "shots": 50000,
+      "microseconds": 1.1628983599803178,
       "microseconds_range": [
-        1.1698519999754353,
-        1.5392185000564496
+        1.1368320400288212,
+        1.222939219987893
       ]
     },
     {
@@ -430,11 +430,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 198.8602855000181,
+      "shots": 5379,
+      "microseconds": 196.4343563859685,
       "microseconds_range": [
-        192.1377935000237,
-        205.50982550003027
+        192.5613132554625,
+        214.24294738814916
       ]
     },
     {
@@ -442,11 +442,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 1.545465000049262,
+      "shots": 50000,
+      "microseconds": 1.5262396599791828,
       "microseconds_range": [
-        1.445476499952747,
-        1.836043000025711
+        1.5141962800043984,
+        1.5279256199937663
       ]
     },
     {
@@ -454,11 +454,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "bridgeman_clustering",
-      "shots": 2000,
-      "microseconds": 325.22037100000034,
+      "shots": 3535,
+      "microseconds": 333.07577567189026,
       "microseconds_range": [
-        303.3661120000488,
-        340.6885699999975
+        295.4591233378167,
+        368.84974398899857
       ]
     },
     {
@@ -466,11 +466,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "bp_osd",
-      "shots": 2000,
-      "microseconds": 276.11445,
+      "shots": 4075,
+      "microseconds": 273.5551165644172,
       "microseconds_range": [
-        268.67125,
-        302.59894999999995
+        263.1177668711656,
+        296.28250306748464
       ]
     },
     {
@@ -478,11 +478,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "bp_osd_order_0",
-      "shots": 2000,
-      "microseconds": 251.58715,
+      "shots": 4299,
+      "microseconds": 251.72854152128403,
       "microseconds_range": [
-        245.78385,
-        253.42315
+        248.31907420330307,
+        255.19420795533844
       ]
     },
     {
@@ -490,11 +490,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "ttc_greedy",
-      "shots": 2000,
-      "microseconds": 76.25338200000007,
+      "shots": 4440,
+      "microseconds": 69.46001441441436,
       "microseconds_range": [
-        75.37192199999993,
-        79.79178300000014
+        68.20021058558572,
+        72.12862319819847
       ]
     },
     {
@@ -502,11 +502,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "qldpc_union_find",
-      "shots": 2000,
-      "microseconds": 431.29398049995876,
+      "shots": 2637,
+      "microseconds": 416.57029086108116,
       "microseconds_range": [
-        405.3600849999839,
-        468.29503599997224
+        411.8849544939526,
+        455.220980280652
       ]
     },
     {
@@ -514,11 +514,11 @@
       "distance": 9,
       "p": 0.05,
       "decoder": "qtop_renormalization",
-      "shots": 307,
-      "microseconds": 3474.032840045345,
+      "shots": 334,
+      "microseconds": 3314.3280508989346,
       "microseconds_range": [
-        3297.040050891789,
-        3673.8594502501846
+        3149.7100156224415,
+        3443.4110104680776
       ]
     },
     {
@@ -526,11 +526,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 3.1651895000095465,
+      "shots": 50000,
+      "microseconds": 3.169114019983681,
       "microseconds_range": [
-        3.128178499991918,
-        3.2490864999772384
+        3.100011099995754,
+        3.185398960013117
       ]
     },
     {
@@ -538,11 +538,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 311.8425574999719,
+      "shots": 3335,
+      "microseconds": 301.3510071965108,
       "microseconds_range": [
-        294.07319599999937,
-        339.7506205000127
+        287.2106338825802,
+        330.8181178413881
       ]
     },
     {
@@ -550,11 +550,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 3.5074825000265264,
+      "shots": 50000,
+      "microseconds": 3.323752379983489,
       "microseconds_range": [
-        3.4967509999432878,
-        3.592750000052547
+        3.1938820199866313,
+        3.428456859983271
       ]
     },
     {
@@ -562,11 +562,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "bridgeman_clustering",
-      "shots": 1284,
-      "microseconds": 788.2193021807348,
+      "shots": 1480,
+      "microseconds": 741.9962540540369,
       "microseconds_range": [
-        732.8242056076027,
-        845.4976098130835
+        684.3401993247991,
+        779.5341479728401
       ]
     },
     {
@@ -574,11 +574,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "bp_osd",
-      "shots": 678,
-      "microseconds": 1359.4570796460177,
+      "shots": 773,
+      "microseconds": 1254.3155239327295,
       "microseconds_range": [
-        1320.7991150442479,
-        1377.9213864306785
+        1216.828978007762,
+        1322.7479948253558
       ]
     },
     {
@@ -586,11 +586,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "bp_osd_order_0",
-      "shots": 794,
-      "microseconds": 1144.3133501259445,
+      "shots": 818,
+      "microseconds": 1200.3716381418094,
       "microseconds_range": [
-        1112.45,
-        1227.636523929471
+        1131.3710268948655,
+        1213.3909535452324
       ]
     },
     {
@@ -598,11 +598,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "ttc_greedy",
-      "shots": 1482,
-      "microseconds": 161.4292874493931,
+      "shots": 1496,
+      "microseconds": 158.00467647058858,
       "microseconds_range": [
-        156.30864979757067,
-        166.1545715249661
+        156.30752339572203,
+        162.35260762032084
       ]
     },
     {
@@ -610,11 +610,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "qldpc_union_find",
-      "shots": 987,
-      "microseconds": 878.9306818642626,
+      "shots": 1167,
+      "microseconds": 845.9205544127141,
       "microseconds_range": [
-        865.6595572440514,
-        1029.2710962512556
+        750.1635467003895,
+        952.7680839754652
       ]
     },
     {
@@ -622,11 +622,11 @@
       "distance": 9,
       "p": 0.11,
       "decoder": "qtop_renormalization",
-      "shots": 66,
-      "microseconds": 16700.040210377087,
+      "shots": 76,
+      "microseconds": 15054.7372667413,
       "microseconds_range": [
-        15540.607047803474,
-        20409.027735392254
+        13643.71337388691,
+        15295.13534746672
       ]
     },
     {
@@ -634,11 +634,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 2.9489904999309147,
+      "shots": 50000,
+      "microseconds": 2.516563559984206,
       "microseconds_range": [
-        2.7778024999634,
-        3.116838499977348
+        2.454467140014458,
+        2.6023819200054277
       ]
     },
     {
@@ -646,11 +646,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 427.19463699995686,
+      "shots": 2812,
+      "microseconds": 394.00542816497654,
       "microseconds_range": [
-        368.1800534999411,
-        469.7000764999757
+        365.1591806544972,
+        419.5872133714096
       ]
     },
     {
@@ -658,11 +658,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 2.971911499912494,
+      "shots": 50000,
+      "microseconds": 3.0813112599935266,
       "microseconds_range": [
-        2.9203870000173993,
-        3.0268524999428337
+        2.9015980999975,
+        3.1344216000070446
       ]
     },
     {
@@ -670,11 +670,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "bridgeman_clustering",
-      "shots": 1226,
-      "microseconds": 693.3176305058431,
+      "shots": 1491,
+      "microseconds": 693.7743554662981,
       "microseconds_range": [
-        682.4456207176205,
-        793.6040097879792
+        683.4048202551996,
+        709.9666827630449
       ]
     },
     {
@@ -682,11 +682,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "bp_osd",
-      "shots": 988,
-      "microseconds": 1091.3385627530365,
+      "shots": 1131,
+      "microseconds": 1081.8438549955792,
       "microseconds_range": [
-        1083.0061740890687,
-        1152.7601214574897
+        1052.8788682581785,
+        1110.544297082228
       ]
     },
     {
@@ -694,11 +694,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "bp_osd_order_0",
-      "shots": 1261,
-      "microseconds": 988.9012688342585,
+      "shots": 1309,
+      "microseconds": 969.0838044308634,
       "microseconds_range": [
-        972.8367961934972,
-        1052.3624107850912
+        923.2029029793737,
+        1025.7031321619559
       ]
     },
     {
@@ -706,11 +706,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "ttc_greedy",
-      "shots": 718,
-      "microseconds": 319.72195264624,
+      "shots": 820,
+      "microseconds": 291.66254878048863,
       "microseconds_range": [
-        305.0711225626734,
-        322.56968662952556
+        271.2154780487793,
+        331.5009646341467
       ]
     },
     {
@@ -718,11 +718,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "qldpc_union_find",
-      "shots": 953,
-      "microseconds": 993.8127838404446,
+      "shots": 1460,
+      "microseconds": 991.1578534241651,
       "microseconds_range": [
-        931.9215855194601,
-        1166.1964428121514
+        971.0168308218222,
+        1218.7467589035505
       ]
     },
     {
@@ -730,11 +730,11 @@
       "distance": 13,
       "p": 0.05,
       "decoder": "qtop_renormalization",
-      "shots": 37,
-      "microseconds": 25747.13810070141,
+      "shots": 40,
+      "microseconds": 26372.337341308594,
       "microseconds_range": [
-        25443.199518564586,
-        28345.977937853015
+        25688.159465789795,
+        27163.010835647583
       ]
     },
     {
@@ -742,11 +742,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 6.746457000076589,
+      "shots": 50000,
+      "microseconds": 7.599355460006336,
       "microseconds_range": [
-        6.632793999983733,
-        6.899132500052474
+        6.971796619982342,
+        8.05922740000824
       ]
     },
     {
@@ -754,11 +754,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "reference_weighted",
-      "shots": 1411,
-      "microseconds": 751.0144089299025,
+      "shots": 1184,
+      "microseconds": 655.3784957768707,
       "microseconds_range": [
-        725.0109617292698,
-        828.0791063076776
+        650.0544586143602,
+        820.8124273640326
       ]
     },
     {
@@ -766,11 +766,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 9.858064000013655,
+      "shots": 50000,
+      "microseconds": 8.638236840015452,
       "microseconds_range": [
-        8.82443599994076,
-        10.329472999956124
+        8.104216259998793,
+        8.743845999997575
       ]
     },
     {
@@ -778,11 +778,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "bridgeman_clustering",
-      "shots": 419,
-      "microseconds": 1895.6199236275233,
+      "shots": 590,
+      "microseconds": 1728.1391864390432,
       "microseconds_range": [
-        1775.538047733034,
-        1926.471009546557
+        1646.2133067792727,
+        1855.6027389823316
       ]
     },
     {
@@ -790,11 +790,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "bp_osd",
-      "shots": 260,
-      "microseconds": 3461.332307692308,
+      "shots": 332,
+      "microseconds": 3372.0292168674696,
       "microseconds_range": [
-        3378.916538461538,
-        3562.275769230769
+        3359.7027108433736,
+        3403.093072289157
       ]
     },
     {
@@ -802,11 +802,11 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "bp_osd_order_0",
-      "shots": 377,
-      "microseconds": 3018.7259946949607,
+      "shots": 369,
+      "microseconds": 3057.763414634146,
       "microseconds_range": [
-        2851.012201591512,
-        3110.3251989389923
+        2671.627100271003,
+        3097.3067750677506
       ]
     },
     {
@@ -814,23 +814,23 @@
       "distance": 13,
       "p": 0.11,
       "decoder": "ttc_greedy",
-      "shots": 489,
-      "microseconds": 697.644049079755,
-      "microseconds_range": [
-        687.661364008179,
-        736.5860511247455
-      ]
-    },
-    {
-      "noise": "code_capacity",
-      "distance": 13,
-      "p": 0.11,
-      "decoder": "qldpc_union_find",
       "shots": 464,
-      "microseconds": 2267.3901831897692,
+      "microseconds": 765.8404547413795,
       "microseconds_range": [
-        2181.014637931047,
-        2748.8952262929
+        746.0161551724136,
+        844.5439999999982
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "qldpc_union_find",
+      "shots": 491,
+      "microseconds": 2122.0996252548525,
+      "microseconds_range": [
+        2081.0368431778234,
+        2256.7201018307774
       ]
     },
     {
@@ -839,10 +839,10 @@
       "p": 0.11,
       "decoder": "qtop_renormalization",
       "shots": 20,
-      "microseconds": 128937.64972686768,
+      "microseconds": 133778.03564071655,
       "microseconds_range": [
-        123386.29961013794,
-        131663.715839386
+        130979.76446151733,
+        137264.94312286377
       ]
     },
     {
@@ -850,11 +850,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 9.283900000014,
+      "shots": 50000,
+      "microseconds": 9.521786920013255,
       "microseconds_range": [
-        9.215840499905426,
-        9.41181150005832
+        9.275769980013138,
+        9.852663439996832
       ]
     },
     {
@@ -862,11 +862,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "reference_weighted",
-      "shots": 739,
-      "microseconds": 1397.7096576453978,
+      "shots": 776,
+      "microseconds": 1422.3834561853062,
       "microseconds_range": [
-        1329.6965656291575,
-        1470.1625886332708
+        1351.6851675249948,
+        1453.0775335056064
       ]
     },
     {
@@ -874,11 +874,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 11.861926999927164,
+      "shots": 50000,
+      "microseconds": 11.533582099982596,
       "microseconds_range": [
-        11.589712499926463,
-        11.900864499921227
+        10.855061519978335,
+        12.203529459984566
       ]
     },
     {
@@ -886,11 +886,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "bridgeman_clustering",
-      "shots": 316,
-      "microseconds": 2672.757683544487,
+      "shots": 370,
+      "microseconds": 2687.603454054428,
       "microseconds_range": [
-        2559.4007088610438,
-        2735.2613702529957
+        2603.961805402218,
+        2707.6137297282567
       ]
     },
     {
@@ -898,11 +898,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "bp_osd",
-      "shots": 102,
-      "microseconds": 9984.113725490197,
+      "shots": 98,
+      "microseconds": 10161.033673469386,
       "microseconds_range": [
-        9746.30980392157,
-        10302.92254901961
+        9489.75306122449,
+        10407.413265306122
       ]
     },
     {
@@ -910,11 +910,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "bp_osd_order_0",
-      "shots": 125,
-      "microseconds": 8990.1232,
+      "shots": 119,
+      "microseconds": 9110.975630252102,
       "microseconds_range": [
-        8610.0352,
-        9387.7888
+        8602.964705882354,
+        9271.989915966387
       ]
     },
     {
@@ -922,11 +922,11 @@
       "distance": 25,
       "p": 0.05,
       "decoder": "ttc_greedy",
-      "shots": 144,
-      "microseconds": 4538.859493055552,
+      "shots": 163,
+      "microseconds": 4302.591343558282,
       "microseconds_range": [
-        4487.379902777775,
-        4708.696534722224
+        4151.1647546012255,
+        4439.5408159509225
       ]
     },
     {
@@ -934,11 +934,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 27.49082950003867,
+      "shots": 32866,
+      "microseconds": 27.49472713441647,
       "microseconds_range": [
-        27.233538999894336,
-        28.14548300000297
+        26.779692478542795,
+        27.775210034694172
       ]
     },
     {
@@ -946,11 +946,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "reference_weighted",
-      "shots": 377,
-      "microseconds": 2529.3270371353306,
+      "shots": 406,
+      "microseconds": 2276.350881774185,
       "microseconds_range": [
-        2516.513305039702,
-        2895.715639257245
+        2127.405938422786,
+        2364.372847291701
       ]
     },
     {
@@ -958,11 +958,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 44.224213000006785,
+      "shots": 22247,
+      "microseconds": 43.68470054386549,
       "microseconds_range": [
-        43.016236500079685,
-        44.73067100002481
+        43.412716770858935,
+        44.56442441677882
       ]
     },
     {
@@ -970,11 +970,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "bridgeman_clustering",
-      "shots": 115,
-      "microseconds": 8344.739730433583,
+      "shots": 110,
+      "microseconds": 8144.048918174204,
       "microseconds_range": [
-        8147.0734000010025,
-        8817.161069565254
+        7953.856090915162,
+        8755.140745448774
       ]
     },
     {
@@ -982,11 +982,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "bp_osd",
-      "shots": 70,
-      "microseconds": 14554.185714285715,
+      "shots": 74,
+      "microseconds": 13961.141891891892,
       "microseconds_range": [
-        13793.25142857143,
-        14859.94
+        13329.14054054054,
+        14985.56081081081
       ]
     },
     {
@@ -994,11 +994,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "bp_osd_order_0",
-      "shots": 80,
-      "microseconds": 11954.8575,
+      "shots": 90,
+      "microseconds": 12422.418888888888,
       "microseconds_range": [
-        11673.11875,
-        12234.10125
+        11743.818888888889,
+        13789.52
       ]
     },
     {
@@ -1006,11 +1006,11 @@
       "distance": 25,
       "p": 0.11,
       "decoder": "ttc_greedy",
-      "shots": 48,
-      "microseconds": 17334.747124999998,
+      "shots": 52,
+      "microseconds": 16715.963538461543,
       "microseconds_range": [
-        16837.210458333346,
-        17952.445104166673
+        16439.084134615383,
+        17554.078403846153
       ]
     },
     {
@@ -1018,11 +1018,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 0.6760444999827087,
+      "shots": 50000,
+      "microseconds": 0.6421539200164261,
       "microseconds_range": [
-        0.6656384999814691,
-        0.8459030000267376
+        0.5993970400231774,
+        0.6713104600203224
       ]
     },
     {
@@ -1030,11 +1030,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 293.20499649998055,
+      "shots": 3787,
+      "microseconds": 266.1222220751359,
       "microseconds_range": [
-        270.1862635000225,
-        303.1168654999874
+        257.6667272245799,
+        272.9419754422379
       ]
     },
     {
@@ -1042,11 +1042,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 0.8361740000282225,
+      "shots": 50000,
+      "microseconds": 0.8404758599863271,
       "microseconds_range": [
-        0.7944410000391144,
-        0.9225709999327592
+        0.7905852600015351,
+        0.8919461599725764
       ]
     },
     {
@@ -1054,11 +1054,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "bridgeman_clustering",
-      "shots": 2000,
-      "microseconds": 245.58275950005282,
+      "shots": 4059,
+      "microseconds": 229.1808479920701,
       "microseconds_range": [
-        227.10540799994308,
-        263.3215380000138
+        220.31953313624862,
+        236.00754274458714
       ]
     },
     {
@@ -1066,11 +1066,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "bp_osd",
-      "shots": 2000,
-      "microseconds": 168.8207,
+      "shots": 2954,
+      "microseconds": 167.00050778605282,
       "microseconds_range": [
-        167.13685,
-        169.5177
+        154.68899796885577,
+        178.59079214624236
       ]
     },
     {
@@ -1078,11 +1078,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "bp_osd_order_0",
-      "shots": 2000,
-      "microseconds": 170.624,
+      "shots": 2457,
+      "microseconds": 173.81636141636145,
       "microseconds_range": [
-        162.66415,
-        182.40375
+        166.57684167684164,
+        177.0086284086284
       ]
     },
     {
@@ -1090,11 +1090,11 @@
       "distance": 5,
       "p": 0.01,
       "decoder": "qldpc_union_find",
-      "shots": 2000,
-      "microseconds": 287.3710790000814,
+      "shots": 3375,
+      "microseconds": 320.6335149626722,
       "microseconds_range": [
-        275.27386149995436,
-        310.2239739999959
+        310.937100740611,
+        329.4672885930157
       ]
     },
     {
@@ -1102,11 +1102,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 2.3352154998974584,
+      "shots": 50000,
+      "microseconds": 2.7238389199919766,
       "microseconds_range": [
-        2.325166499986153,
-        2.4227950000295095
+        2.5499020000279415,
+        2.850629820022732
       ]
     },
     {
@@ -1114,11 +1114,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "reference_weighted",
-      "shots": 2000,
-      "microseconds": 381.5885304999256,
+      "shots": 2323,
+      "microseconds": 374.0076805856428,
       "microseconds_range": [
-        369.2261955000049,
-        421.6588884999055
+        337.41978045634755,
+        392.1647498923873
       ]
     },
     {
@@ -1126,11 +1126,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 2.822972499984644,
+      "shots": 50000,
+      "microseconds": 3.060159820015542,
       "microseconds_range": [
-        2.7892220000467205,
-        2.9385345000036978
+        3.008379460006836,
+        3.182085700027528
       ]
     },
     {
@@ -1138,11 +1138,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "bridgeman_clustering",
-      "shots": 1498,
-      "microseconds": 650.0628297729482,
+      "shots": 1175,
+      "microseconds": 646.4105540424575,
       "microseconds_range": [
-        617.4538578104181,
-        710.1451061415122
+        635.9428851066425,
+        678.0017182980838
       ]
     },
     {
@@ -1150,11 +1150,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "bp_osd",
-      "shots": 557,
-      "microseconds": 1434.1500897666067,
+      "shots": 583,
+      "microseconds": 1459.0631217838766,
       "microseconds_range": [
-        1370.0558348294435,
-        1474.6676840215441
+        1367.779245283019,
+        1542.660205831904
       ]
     },
     {
@@ -1162,11 +1162,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "bp_osd_order_0",
-      "shots": 661,
-      "microseconds": 1280.9590015128592,
+      "shots": 752,
+      "microseconds": 1337.8691489361702,
       "microseconds_range": [
-        1269.149621785174,
-        1307.0154311649017
+        1276.9222074468084,
+        1381.4889627659572
       ]
     },
     {
@@ -1174,11 +1174,11 @@
       "distance": 5,
       "p": 0.03,
       "decoder": "qldpc_union_find",
-      "shots": 1373,
-      "microseconds": 811.5391558632072,
+      "shots": 1162,
+      "microseconds": 986.4861617901618,
       "microseconds_range": [
-        798.9572738528094,
-        823.3850378732359
+        937.9433123925953,
+        1063.747153184303
       ]
     },
     {
@@ -1186,11 +1186,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 3.657216499959759,
+      "shots": 50000,
+      "microseconds": 5.582104880013503,
       "microseconds_range": [
-        3.4766114999911224,
-        3.677905000017745
+        5.440562959993258,
+        7.127144980004232
       ]
     },
     {
@@ -1198,11 +1198,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "reference_weighted",
-      "shots": 558,
-      "microseconds": 1469.9316594979991,
+      "shots": 396,
+      "microseconds": 2584.240421716881,
       "microseconds_range": [
-        1455.9492204298915,
-        1565.8346290322252
+        1939.215164140772,
+        2882.0247373712646
       ]
     },
     {
@@ -1210,11 +1210,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 5.008181999983208,
+      "shots": 50000,
+      "microseconds": 7.084569179969549,
       "microseconds_range": [
-        4.6218534999979966,
-        6.251382499954161
+        6.459846420002577,
+        8.308542139966448
       ]
     },
     {
@@ -1222,11 +1222,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "bridgeman_clustering",
-      "shots": 537,
-      "microseconds": 1342.276990688848,
+      "shots": 487,
+      "microseconds": 1449.8999897327017,
       "microseconds_range": [
-        1289.1199720670015,
-        1531.6898230912643
+        1344.0550143765158,
+        1816.7999527730333
       ]
     },
     {
@@ -1234,11 +1234,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "bp_osd",
-      "shots": 153,
-      "microseconds": 3879.323529411765,
+      "shots": 171,
+      "microseconds": 3480.4555555555557,
       "microseconds_range": [
-        3676.849673202614,
-        3893.0052287581702
+        3315.634502923976,
+        3677.6573099415205
       ]
     },
     {
@@ -1246,11 +1246,11 @@
       "distance": 9,
       "p": 0.01,
       "decoder": "bp_osd_order_0",
-      "shots": 178,
-      "microseconds": 3465.2651685393257,
+      "shots": 169,
+      "microseconds": 3200.6644970414204,
       "microseconds_range": [
-        3387.3550561797756,
-        3555.1730337078648
+        3071.888165680474,
+        3480.0295857988167
       ]
     },
     {
@@ -1258,11 +1258,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "rust_weighted",
-      "shots": 2000,
-      "microseconds": 13.690087499981018,
+      "shots": 50000,
+      "microseconds": 16.812143360002665,
       "microseconds_range": [
-        13.517720999971061,
-        13.85272499999246
+        14.806228380002722,
+        18.93986628001585
       ]
     },
     {
@@ -1270,11 +1270,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "reference_weighted",
-      "shots": 485,
-      "microseconds": 2068.1096680412516,
+      "shots": 444,
+      "microseconds": 2393.8733828807935,
       "microseconds_range": [
-        2003.264265979467,
-        2098.2820597941304
+        1990.2071644127818,
+        2602.7161193679103
       ]
     },
     {
@@ -1282,11 +1282,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "clustering",
-      "shots": 2000,
-      "microseconds": 16.218517500078633,
+      "shots": 50000,
+      "microseconds": 17.498364179991768,
       "microseconds_range": [
-        15.746333000038248,
-        16.98043249996317
+        16.631451760003984,
+        19.358107560001372
       ]
     },
     {
@@ -1294,11 +1294,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "bridgeman_clustering",
-      "shots": 170,
-      "microseconds": 5016.733488235011,
+      "shots": 172,
+      "microseconds": 5257.122953491151,
       "microseconds_range": [
-        4861.931776469967,
-        5271.873341175973
+        5007.33101744329,
+        5751.916098836583
       ]
     },
     {
@@ -1306,11 +1306,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "bp_osd",
-      "shots": 54,
-      "microseconds": 21113.124074074076,
+      "shots": 42,
+      "microseconds": 23623.414285714287,
       "microseconds_range": [
-        19825.124074074072,
-        22163.318518518518
+        23325.219047619048,
+        24704.321428571428
       ]
     },
     {
@@ -1318,11 +1318,11 @@
       "distance": 9,
       "p": 0.03,
       "decoder": "bp_osd_order_0",
-      "shots": 59,
-      "microseconds": 19956.225423728814,
+      "shots": 42,
+      "microseconds": 22434.416666666668,
       "microseconds_range": [
-        19136.727118644067,
-        20543.92881355932
+        22020.121428571427,
+        23717.50238095238
       ]
     }
   ]

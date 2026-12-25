@@ -18,11 +18,15 @@ from qutric.thresholds import clopper_pearson
 RESULTS = Path(__file__).parent / "results"
 OURS = "rust_weighted"
 CONFIGS = [
+    "perfect-small",
+    "perfect-crossover-low",
+    "perfect-crossover",
     "perfect",
     "perfect-slow",
     "perfect-exact",
     "perfect-exact-small",
     "perfect-low",
+    "noisy-small",
     "noisy",
     "noisy-large",
 ]
@@ -127,15 +131,16 @@ def workload(row: dict) -> tuple[str, int, float]:
 def draw_failures(rows: dict[str, list[dict]]) -> None:
     """Failure rate against distance, at one rate well below threshold and one close to it."""
     figure, axes = plt.subplots(1, 3, figsize=(12.5, 4.4), layout="constrained")
+    perfect = ["perfect-small", "perfect-crossover", "perfect", "perfect-slow"]
     panels = [
-        (["perfect", "perfect-slow"], 0.07, "Perfect measurement, p = 7%"),
-        (["perfect", "perfect-slow"], 0.11, "Perfect measurement, p = 11%"),
-        (["noisy", "noisy-large"], 0.02, "L noisy rounds, p = 2%"),
+        (perfect, 0.07, "Perfect measurement, p = 7%"),
+        (perfect, 0.11, "Perfect measurement, p = 11%"),
+        (["noisy-small", "noisy", "noisy-large"], 0.02, "L noisy rounds, p = 2%"),
     ]
     for axis, (names, p, title) in zip(axes, panels, strict=True):
         chosen = [row for name in names for row in rows[name] if row["p"] == p]
         for name, (label, _, color, marker) in DECODERS.items():
-            # Our decoder is in both files. Keep the one with more shots.
+            # Some decoders are in several files. Keep the point with the most shots.
             points = {}
             for row in sorted(chosen, key=lambda row: row["shots"]):
                 if row["decoder"] == name and row["failures"] > 0:

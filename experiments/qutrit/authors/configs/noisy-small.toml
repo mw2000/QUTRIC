@@ -1,0 +1,9 @@
+# The smallest lattices with noisy measurement.
+name = "noisy-small"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "clustering", "qldpc_union_find", "bridgeman_clustering", "bp_osd"]
+distances = [3, 4]
+probabilities = [0.01, 0.02, 0.03]
+shots = 100_000
+seed = 20261225

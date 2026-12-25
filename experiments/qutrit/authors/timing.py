@@ -24,7 +24,8 @@ import machine
 
 SEED = 20_261_225
 REPEATS = 5
-SHOTS_MIN, SHOTS_MAX = 20, 2_000
+# The upper limit keeps a repeat of the fastest decoder above 10 ms, so that jitter averages out.
+SHOTS_MIN, SHOTS_MAX = 20, 50_000
 SECONDS_PER_REPEAT = 1.0
 FAST = ["rust_weighted", "reference_weighted", "clustering", "bridgeman_clustering", "bp_osd"]
 FLAT = [*FAST, "bp_osd_order_0", "ttc_greedy"]

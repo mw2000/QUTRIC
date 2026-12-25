@@ -5,8 +5,13 @@
 Runs the named files of `configs`, or all of them, into `results`. Finished points are kept.
 """
 
+import os
 import sys
 from pathlib import Path
+
+# qLDPC's field arithmetic starts one Numba thread per core. With a worker process on every core
+# too, the threads wait for each other and decoding becomes over 50 times slower.
+os.environ["NUMBA_NUM_THREADS"] = "1"
 
 import decoders  # noqa: F401  (Registers the decoders.)
 

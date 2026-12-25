@@ -1,0 +1,9 @@
+# The same at a low error rate, where failures are rare.
+name = "perfect-crossover-low"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "qldpc_union_find"]
+distances = [3, 4, 5, 6, 7]
+probabilities = [0.01]
+shots = 2_000_000
+seed = 20261225

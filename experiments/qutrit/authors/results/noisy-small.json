@@ -1,0 +1,44 @@
+{
+  "experiment": {
+    "name": "noisy-small",
+    "noise": "phenomenological",
+    "decoders": [
+      "rust_weighted",
+      "clustering",
+      "qldpc_union_find",
+      "bridgeman_clustering",
+      "bp_osd"
+    ],
+    "distances": [
+      3,
+      4
+    ],
+    "probabilities": [
+      0.01,
+      0.02,
+      0.03
+    ],
+    "shots": 100000,
+    "seed": 20261225,
+    "dimension": 3
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "qldpc": "0.5.1"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "4081cd240421afcdc1e90eea5a86910c6a6aa7a5",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T09:44:19Z"
+    }
+  ]
+}
