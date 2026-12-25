@@ -4,6 +4,7 @@
     "qutrit-rust",
     "qutrit-rust-logicals",
     "qutrit-clustering",
+    "qutrit-clustering-neighbors",
     "qutrit-matching-clustering",
     "qutrit-reference"
   ],

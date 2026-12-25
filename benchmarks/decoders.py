@@ -163,12 +163,19 @@ class QutritClustering:
 
     module = "qutric.qutrit.baselines"
     output = "correction"
+    neighbors = False
 
     def __init__(self, problem: Problem) -> None:
         from qutric.qutrit.baselines import ClusteringDecoder
 
-        decoder = ClusteringDecoder(problem.distance, _layers(problem))
+        decoder = ClusteringDecoder(problem.distance, _layers(problem), neighbors=self.neighbors)
         self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class QutritClusteringNeighbors(QutritClustering):
+    """The same, with the rule for cancelling charges that reproduces Anwar et al."""
+
+    neighbors = True
 
 
 class QutritMatchingClustering:
@@ -276,6 +283,7 @@ QUTRIT_DECODERS = {
     "qutrit-rust": QutritRust,
     "qutrit-rust-logicals": QutritRustLogicals,
     "qutrit-clustering": QutritClustering,
+    "qutrit-clustering-neighbors": QutritClusteringNeighbors,
     "qutrit-matching-clustering": QutritMatchingClustering,
     "qutrit-minimum-weight": QutritMinimumWeight,
     "qutrit-qldpc-union-find": QutritQldpcUnionFind,

@@ -19,6 +19,11 @@ DECODERS = {
     "qutrit-rust": ("#ff7f0e", "D", "Rust, QUTRIC"),
     "qutrit-rust-logicals": ("#9467bd", "*", "Rust, QUTRIC, returns only the logical shifts"),
     "qutrit-clustering": ("#1f77b4", "o", "Rust, our code for a published decoder"),
+    "qutrit-clustering-neighbors": (
+        "#17becf",
+        "p",
+        "Rust, our code, with the charge rule of the paper",
+    ),
     "qutrit-matching-clustering": ("#2ca02c", "^", "Rust, our code for a published decoder"),
     "qutrit-qldpc-union-find": ("#8c564b", "h", "Python, the authors' code"),
     "qutrit-minimum-weight": ("#7f7f7f", "s", "HiGHS called from Python"),
