@@ -1,0 +1,9248 @@
+{
+ "config": {
+  "defaults": {
+   "seed": 20261224,
+   "shots": 10000,
+   "repeats": 5,
+   "seconds": 10,
+   "scaling_seconds": 2,
+   "batch_sizes": [
+    1,
+    32,
+    1024
+   ]
+  },
+  "workloads": [
+   {
+    "noise": "code_capacity",
+    "distance": 5,
+    "probability": 0.05
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 9,
+    "probability": 0.05
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 13,
+    "probability": 0.05
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.05,
+    "scaling": true,
+    "seconds": 30,
+    "batch_sizes": [
+     1,
+     4,
+     16,
+     64,
+     256,
+     1024,
+     4096
+    ]
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 25,
+    "probability": 0.05
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 33,
+    "probability": 0.05
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.001
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.01
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.03
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.08
+   },
+   {
+    "noise": "code_capacity",
+    "distance": 17,
+    "probability": 0.1
+   },
+   {
+    "noise": "phenomenological",
+    "distance": 5,
+    "probability": 0.01
+   },
+   {
+    "noise": "phenomenological",
+    "distance": 9,
+    "probability": 0.01
+   },
+   {
+    "noise": "phenomenological",
+    "distance": 13,
+    "probability": 0.01
+   },
+   {
+    "noise": "phenomenological",
+    "distance": 9,
+    "probability": 0.001
+   },
+   {
+    "noise": "phenomenological",
+    "distance": 9,
+    "probability": 0.025
+   }
+  ]
+ },
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+  "cpu_flags": [
+   "fpu",
+   "vme",
+   "de",
+   "pse",
+   "tsc",
+   "msr",
+   "pae",
+   "mce",
+   "cx8",
+   "apic",
+   "sep",
+   "mtrr",
+   "pge",
+   "mca",
+   "cmov",
+   "pat",
+   "pse36",
+   "clflush",
+   "mmx",
+   "fxsr",
+   "sse",
+   "sse2",
+   "ss",
+   "ht",
+   "syscall",
+   "nx",
+   "pdpe1gb",
+   "rdtscp",
+   "lm",
+   "constant_tsc",
+   "rep_good",
+   "nopl",
+   "xtopology",
+   "nonstop_tsc",
+   "cpuid",
+   "tsc_known_freq",
+   "pni",
+   "pclmulqdq",
+   "ssse3",
+   "fma",
+   "cx16",
+   "pcid",
+   "sse4_1",
+   "sse4_2",
+   "x2apic",
+   "movbe",
+   "popcnt",
+   "tsc_deadline_timer",
+   "aes",
+   "xsave",
+   "avx",
+   "f16c",
+   "rdrand",
+   "hypervisor",
+   "lahf_lm",
+   "abm",
+   "3dnowprefetch",
+   "cpuid_fault",
+   "invpcid_single",
+   "ssbd",
+   "ibrs",
+   "ibpb",
+   "stibp",
+   "ibrs_enhanced",
+   "fsgsbase",
+   "tsc_adjust",
+   "bmi1",
+   "hle",
+   "avx2",
+   "smep",
+   "bmi2",
+   "erms",
+   "invpcid",
+   "rtm",
+   "avx512f",
+   "avx512dq",
+   "rdseed",
+   "adx",
+   "smap",
+   "avx512ifma",
+   "clflushopt",
+   "clwb",
+   "avx512cd",
+   "sha_ni",
+   "avx512bw",
+   "avx512vl",
+   "xsaveopt",
+   "xsavec",
+   "xgetbv1",
+   "xsaves",
+   "arat",
+   "avx512vbmi",
+   "umip",
+   "avx512_vbmi2",
+   "gfni",
+   "vaes",
+   "vpclmulqdq",
+   "avx512_vnni",
+   "avx512_bitalg",
+   "avx512_vpopcntdq",
+   "rdpid",
+   "fsrm",
+   "md_clear",
+   "arch_capabilities"
+  ],
+  "caches": {
+   "L1d cache": "96 KiB (2 instances)",
+   "L1i cache": "64 KiB (2 instances)",
+   "L2 cache": "2.5 MiB (2 instances)",
+   "L3 cache": "54 MiB (1 instance)"
+  },
+  "logical_cpus": 4,
+  "physical_cores": 2,
+  "hypervisor": "KVM",
+  "memory_kib": 8147580,
+  "kernel": "6.1.190+",
+  "python": "3.13.5",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "packages": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "stim": "1.16.0",
+   "pymatching": "2.4.0",
+   "fusion-blossom": "0.2.13",
+   "qutric": "0.1.0"
+  },
+  "git_commit": "844798f3e9e22af80feb7e1a06adc6bfe2730a0d",
+  "git_dirty": false,
+  "load_average": [
+   1.0341796875,
+   2.86572265625,
+   3.5751953125
+  ],
+  "counters_available": [
+   "page_faults"
+  ],
+  "counters_unavailable": {
+   "cycles": "No such file or directory",
+   "instructions": "No such file or directory",
+   "cache_references": "No such file or directory",
+   "cache_misses": "No such file or directory",
+   "branch_misses": "No such file or directory"
+  }
+ },
+ "results": [
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 5,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 50,
+    "simulation_ns_per_shot": {
+     "errors": 614.7738,
+     "syndromes": 614.5301
+    },
+    "syndrome_sha256": "4e43e3c7c9b7c4d7ffb751eb6bbb4dd25501a899a32d070bb30895bd24929842",
+    "imports": [
+     {
+      "ns": 1035528487,
+      "rss_kib": 55768
+     },
+     {
+      "ns": 259871138,
+      "rss_kib": 43680
+     },
+     {
+      "ns": 244372930,
+      "rss_kib": 43716
+     },
+     {
+      "ns": 269140776,
+      "rss_kib": 43688
+     },
+     {
+      "ns": 259266295,
+      "rss_kib": 43732
+     }
+    ],
+    "construction_ns": [
+     474195,
+     263078,
+     245358,
+     233618,
+     210209
+    ],
+    "first_decode_ns": [
+     403735,
+     91758,
+     72992,
+     79282,
+     64703
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 6302.25862,
+     "p50": 5676.0,
+     "p95": 9316.0,
+     "p99": 14968.810000000165,
+     "p99.9": 42116.03699999987
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 5781.2334,
+     "p50": 5460.0,
+     "p95": 8220.05,
+     "p99": 9914.02,
+     "p99.9": 12535.355000000072
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 3963.7909,
+     "p50": 3767.0,
+     "p95": 3924.0,
+     "p99": 7393.320000000007,
+     "p99.9": 32127.097000000223
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       4656.551,
+       4713.2369,
+       4739.4688,
+       4744.3137,
+       4680.9543
+      ],
+      "zero_ns_per_shot": [
+       2477.6225,
+       2467.4973,
+       2689.8777,
+       2593.7399,
+       2676.1306
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1996.523,
+       1977.2449,
+       1963.0201,
+       2005.0217,
+       1967.146
+      ],
+      "zero_ns_per_shot": [
+       117.9463,
+       113.357,
+       145.8735,
+       121.0824,
+       114.521
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1874.2662,
+       1874.5989,
+       1906.4004,
+       1884.314,
+       1860.4364
+      ],
+      "zero_ns_per_shot": [
+       50.4947,
+       38.8698,
+       40.9105,
+       38.3344,
+       38.6072
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1865.8987,
+       1861.0136,
+       1849.8851,
+       1863.3477,
+       1857.7751
+      ],
+      "zero_ns_per_shot": [
+       42.5784,
+       37.4373,
+       41.1582,
+       36.4793,
+       36.3965
+      ]
+     }
+    },
+    "cpu_utilization": 0.99992554000122,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 77408,
+     "after_build": 77408,
+     "after_decode": 82604,
+     "peak": 82604
+    },
+    "defects_per_shot": 8.603,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 615,
+     "shared_shots": 10000,
+     "shared_logical_failures": 615
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 537341.586326935,
+    "syndrome_bits_per_second": 26867079.31634675,
+    "decoding_ns": 1823.5763,
+    "batch_per_shot_overhead_ns": 37.4373,
+    "single_call_overhead_ns": 3729.5627,
+    "batch_call_overhead_ns": 2556.3026
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 44.45,
+    "single_bytes_per_decode": 1908.84,
+    "batch_calls_per_extra_shot": 11.81,
+    "batch_bytes_per_extra_shot": 218.24
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 5,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 50,
+    "simulation_ns_per_shot": {
+     "errors": 653.2822,
+     "syndromes": 625.4952
+    },
+    "syndrome_sha256": "4e43e3c7c9b7c4d7ffb751eb6bbb4dd25501a899a32d070bb30895bd24929842",
+    "imports": [
+     {
+      "ns": 2604535,
+      "rss_kib": 488
+     },
+     {
+      "ns": 3253936,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2662255,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2495240,
+      "rss_kib": 536
+     },
+     {
+      "ns": 2455974,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     281703,
+     30397,
+     15778,
+     12206,
+     11411
+    ],
+    "first_decode_ns": [
+     8573,
+     2315,
+     1492,
+     1333,
+     1265
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 1756.94744,
+     "p50": 1545.0,
+     "p95": 3210.0499999999956,
+     "p99": 4450.0,
+     "p99.9": 18742.01799999994
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1629.6747,
+     "p50": 1475.0,
+     "p95": 3007.2499999999964,
+     "p99": 3981.0300000000007,
+     "p99.9": 4995.04800000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 683.6753,
+     "p50": 639.0,
+     "p95": 824.0,
+     "p99": 1030.0200000000004,
+     "p99.9": 5495.141000000029
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       1860.1947,
+       1815.9367,
+       1763.0875,
+       1765.6761,
+       1752.7617
+      ],
+      "zero_ns_per_shot": [
+       707.8173,
+       693.3333,
+       696.4611,
+       696.8242,
+       711.0337
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1034.2843,
+       1050.232,
+       1038.422,
+       1033.7431,
+       1025.9487
+      ],
+      "zero_ns_per_shot": [
+       72.0426,
+       66.2443,
+       71.7923,
+       69.4319,
+       75.4986
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1318.9697,
+       1047.9043,
+       1010.4821,
+       1005.6431,
+       1010.5709
+      ],
+      "zero_ns_per_shot": [
+       48.0465,
+       43.2221,
+       44.2667,
+       42.6016,
+       44.3209
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1000.3909,
+       994.8298,
+       1009.2993,
+       997.4851,
+       1016.6235
+      ],
+      "zero_ns_per_shot": [
+       46.2667,
+       43.6898,
+       42.5996,
+       43.1448,
+       42.1077
+      ]
+     }
+    },
+    "cpu_utilization": 0.9980968126045144,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 52124,
+     "after_build": 52124,
+     "after_decode": 55848,
+     "peak": 55848
+    },
+    "defects_per_shot": 8.603,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 869,
+     "shared_shots": 10000,
+     "shared_logical_failures": 869
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 999609.2527431027,
+    "syndrome_bits_per_second": 49980462.63715514,
+    "decoding_ns": 957.2461,
+    "batch_per_shot_overhead_ns": 43.1448,
+    "single_call_overhead_ns": 595.8552,
+    "batch_call_overhead_ns": 653.6794
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 5,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 50,
+    "simulation_ns_per_shot": {
+     "errors": 438.0139,
+     "syndromes": 341.4732
+    },
+    "syndrome_sha256": "4e43e3c7c9b7c4d7ffb751eb6bbb4dd25501a899a32d070bb30895bd24929842",
+    "imports": [
+     {
+      "ns": 2574494,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2497299,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2601444,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2557862,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2572180,
+      "rss_kib": 520
+     }
+    ],
+    "construction_ns": [
+     329736,
+     32712,
+     14856,
+     12256,
+     11185
+    ],
+    "first_decode_ns": [
+     12916,
+     2489,
+     1671,
+     1472,
+     1434
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 1694.502,
+     "p50": 1549.0,
+     "p95": 2680.0,
+     "p99": 3539.020000000004,
+     "p99.9": 19530.01499999995
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1574.6329,
+     "p50": 1486.0,
+     "p95": 2512.0,
+     "p99": 3108.0700000000015,
+     "p99.9": 3881.0120000000024
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 690.8009,
+     "p50": 660.0,
+     "p95": 706.0,
+     "p99": 1057.0,
+     "p99.9": 4543.0
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       1743.6443,
+       1764.3422,
+       1728.2281,
+       1727.6979,
+       1747.4157
+      ],
+      "zero_ns_per_shot": [
+       689.4536,
+       678.8901,
+       694.4144,
+       696.6374,
+       701.4227
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1069.6951,
+       1046.3433,
+       1044.5295,
+       1052.7931,
+       1045.7467
+      ],
+      "zero_ns_per_shot": [
+       69.973,
+       66.6047,
+       67.8416,
+       68.4839,
+       66.2573
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1011.3674,
+       1019.445,
+       1008.4983,
+       1008.3402,
+       1022.5711
+      ],
+      "zero_ns_per_shot": [
+       46.6925,
+       43.9005,
+       52.2708,
+       45.6977,
+       42.7731
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1008.5724,
+       1007.8137,
+       1034.9701,
+       1015.4895,
+       1003.2456
+      ],
+      "zero_ns_per_shot": [
+       48.7923,
+       41.92,
+       42.1891,
+       43.7504,
+       43.2297
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999421658033483,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 51780,
+     "after_build": 51780,
+     "after_decode": 56072,
+     "peak": 56072
+    },
+    "defects_per_shot": 8.603,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 825,
+     "shared_shots": 10000,
+     "shared_logical_failures": 825
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 991500.4614443147,
+    "syndrome_bits_per_second": 49575023.072215736,
+    "decoding_ns": 965.3427,
+    "batch_per_shot_overhead_ns": 43.2297,
+    "single_call_overhead_ns": 616.7703,
+    "batch_call_overhead_ns": 651.1847
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 9,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 162,
+    "simulation_ns_per_shot": {
+     "errors": 1455.3574,
+     "syndromes": 945.5313
+    },
+    "syndrome_sha256": "e8a0cdb007735145fbee0056620c51cac84a4ad9f0b20bb2e9524f40fd693343",
+    "imports": [
+     {
+      "ns": 258271588,
+      "rss_kib": 43708
+     },
+     {
+      "ns": 246275853,
+      "rss_kib": 43600
+     },
+     {
+      "ns": 251688660,
+      "rss_kib": 43744
+     },
+     {
+      "ns": 251804401,
+      "rss_kib": 43524
+     },
+     {
+      "ns": 242994762,
+      "rss_kib": 43500
+     }
+    ],
+    "construction_ns": [
+     866016,
+     661604,
+     610915,
+     653951,
+     546490
+    ],
+    "first_decode_ns": [
+     531895,
+     240023,
+     224569,
+     206891,
+     236812
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 11512.27178,
+     "p50": 10372.0,
+     "p95": 18786.09999999999,
+     "p99": 32142.05000000001,
+     "p99.9": 52311.57299999803
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 10607.2758,
+     "p50": 9929.5,
+     "p95": 16457.05,
+     "p99": 20893.120000000003,
+     "p99.9": 28425.665000000135
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4129.5431,
+     "p50": 3819.0,
+     "p95": 4882.049999999999,
+     "p99": 9112.110000000024,
+     "p99.9": 34906.220000000045
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       10062.7431,
+       9799.1883,
+       9654.9576,
+       9860.5186,
+       9639.033
+      ],
+      "zero_ns_per_shot": [
+       2557.2406,
+       2535.0142,
+       2590.8943,
+       2693.0945,
+       2534.6045
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       6828.2922,
+       6782.8645,
+       6775.0502,
+       6790.0608,
+       6775.6345
+      ],
+      "zero_ns_per_shot": [
+       188.2705,
+       190.2525,
+       184.4432,
+       187.7274,
+       182.1958
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       6664.1052,
+       6667.4212,
+       7386.9596,
+       6723.0194,
+       6716.0379
+      ],
+      "zero_ns_per_shot": [
+       118.2144,
+       115.4087,
+       110.403,
+       112.2694,
+       112.8262
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       7964.7734,
+       7617.4708,
+       6606.6183,
+       6616.5218,
+       6648.1677
+      ],
+      "zero_ns_per_shot": [
+       114.6878,
+       110.0398,
+       108.2128,
+       110.7261,
+       109.3246
+      ]
+     }
+    },
+    "cpu_utilization": 0.9992190878204774,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 30.0,
+    "rss_kib": {
+     "before_build": 78304,
+     "after_build": 78304,
+     "after_decode": 84492,
+     "peak": 84492
+    },
+    "defects_per_shot": 27.7548,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 154,
+     "shared_shots": 10000,
+     "shared_logical_failures": 154
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 150417.3849284819,
+    "syndrome_bits_per_second": 24367616.358414065,
+    "decoding_ns": 6538.1279,
+    "batch_per_shot_overhead_ns": 110.0398,
+    "single_call_overhead_ns": 3708.9602,
+    "batch_call_overhead_ns": 2447.2008
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 75.455,
+    "single_bytes_per_decode": 2737.04,
+    "batch_calls_per_extra_shot": 43.35,
+    "batch_bytes_per_extra_shot": 923.2
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 9,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 162,
+    "simulation_ns_per_shot": {
+     "errors": 1447.2695,
+     "syndromes": 945.2313
+    },
+    "syndrome_sha256": "e8a0cdb007735145fbee0056620c51cac84a4ad9f0b20bb2e9524f40fd693343",
+    "imports": [
+     {
+      "ns": 2946167,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2432357,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2546029,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2500054,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2659836,
+      "rss_kib": 536
+     }
+    ],
+    "construction_ns": [
+     324045,
+     52919,
+     23592,
+     20346,
+     20292
+    ],
+    "first_decode_ns": [
+     17369,
+     3606,
+     2527,
+     2124,
+     2229
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 3963.96692,
+     "p50": 3580.0,
+     "p95": 6584.0,
+     "p99": 10435.020000000004,
+     "p99.9": 30305.152999999475
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 3670.196,
+     "p50": 3441.0,
+     "p95": 5761.149999999998,
+     "p99": 8835.300000000007,
+     "p99.9": 11200.009000000002
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 873.5852,
+     "p50": 686.0,
+     "p95": 1377.0,
+     "p99": 1991.090000000002,
+     "p99.9": 18738.400000000285
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       4205.6873,
+       3992.103,
+       3866.3444,
+       3988.0573,
+       3869.1343
+      ],
+      "zero_ns_per_shot": [
+       740.1217,
+       721.3957,
+       716.533,
+       754.2232,
+       748.2084
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       3085.5584,
+       3059.1023,
+       3066.7499,
+       3087.1431,
+       3062.462
+      ],
+      "zero_ns_per_shot": [
+       83.2518,
+       78.929,
+       77.6856,
+       77.5794,
+       74.5348
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       3044.627,
+       3018.837,
+       3023.9172,
+       3009.4444,
+       3036.381
+      ],
+      "zero_ns_per_shot": [
+       54.9143,
+       59.3996,
+       50.695,
+       52.6395,
+       55.396
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       3015.4166,
+       3020.271,
+       3022.8355,
+       3047.98,
+       3243.4949
+      ],
+      "zero_ns_per_shot": [
+       64.5786,
+       51.1644,
+       52.0368,
+       54.5963,
+       51.4557
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999527817368694,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 54372,
+     "after_build": 54372,
+     "after_decode": 58348,
+     "peak": 58348
+    },
+    "defects_per_shot": 27.7548,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 247,
+     "shared_shots": 10000,
+     "shared_logical_failures": 247
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 330815.22299179033,
+    "syndrome_bits_per_second": 53592066.12467003,
+    "decoding_ns": 2970.7987000000003,
+    "batch_per_shot_overhead_ns": 52.0368,
+    "single_call_overhead_ns": 633.9632,
+    "batch_call_overhead_ns": 688.0849000000001
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 9,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 162,
+    "simulation_ns_per_shot": {
+     "errors": 2342.1503,
+     "syndromes": 1543.2164
+    },
+    "syndrome_sha256": "e8a0cdb007735145fbee0056620c51cac84a4ad9f0b20bb2e9524f40fd693343",
+    "imports": [
+     {
+      "ns": 2543021,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2576394,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2489816,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2749457,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2639320,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     325449,
+     44998,
+     24357,
+     21564,
+     18889
+    ],
+    "first_decode_ns": [
+     10898,
+     3752,
+     2448,
+     2072,
+     1980
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 3887.41062,
+     "p50": 3553.0,
+     "p95": 6216.049999999996,
+     "p99": 8499.070000000014,
+     "p99.9": 29919.03499999988
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 3580.0397,
+     "p50": 3406.0,
+     "p95": 5611.0999999999985,
+     "p99": 7013.030000000001,
+     "p99.9": 8577.04900000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 695.2028,
+     "p50": 661.0,
+     "p95": 704.0,
+     "p99": 832.0100000000002,
+     "p99.9": 16151.989000000201
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       3815.4764,
+       3866.6855,
+       3884.7256,
+       3903.9528,
+       3831.5822
+      ],
+      "zero_ns_per_shot": [
+       695.7598,
+       678.4317,
+       702.5848,
+       672.7797,
+       696.1706
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       3294.0362,
+       4205.5075,
+       3257.6189,
+       3291.8481,
+       3338.0173
+      ],
+      "zero_ns_per_shot": [
+       83.5524,
+       97.6715,
+       99.9775,
+       90.7913,
+       85.1542
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       3281.8437,
+       3452.7026,
+       3365.3901,
+       3187.9038,
+       3202.2163
+      ],
+      "zero_ns_per_shot": [
+       63.7484,
+       54.0828,
+       54.1761,
+       52.6838,
+       52.9444
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       3393.0444,
+       3861.4075,
+       3446.2402,
+       3218.824,
+       3406.5991
+      ],
+      "zero_ns_per_shot": [
+       356.567,
+       65.5836,
+       54.7098,
+       60.8953,
+       59.9639
+      ]
+     }
+    },
+    "cpu_utilization": 0.9929932839003683,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 54260,
+     "after_build": 54260,
+     "after_decode": 58248,
+     "peak": 58248
+    },
+    "defects_per_shot": 27.7548,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 237,
+     "shared_shots": 10000,
+     "shared_logical_failures": 237
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 293547.8964930156,
+    "syndrome_bits_per_second": 47554759.23186852,
+    "decoding_ns": 3345.7038,
+    "batch_per_shot_overhead_ns": 60.8953,
+    "single_call_overhead_ns": 600.1047,
+    "batch_call_overhead_ns": 634.8645
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 13,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 338,
+    "simulation_ns_per_shot": {
+     "errors": 3759.6148,
+     "syndromes": 2528.3544
+    },
+    "syndrome_sha256": "fde69f92aaf9dac633a4669fa94c740aa67dc0f2362d3932aaa5fbd738bc5021",
+    "imports": [
+     {
+      "ns": 264317760,
+      "rss_kib": 43520
+     },
+     {
+      "ns": 260542810,
+      "rss_kib": 43680
+     },
+     {
+      "ns": 253074300,
+      "rss_kib": 43488
+     },
+     {
+      "ns": 249221994,
+      "rss_kib": 43516
+     },
+     {
+      "ns": 254463297,
+      "rss_kib": 43640
+     }
+    ],
+    "construction_ns": [
+     1793151,
+     1444280,
+     1168312,
+     1580478,
+     1340889
+    ],
+    "first_decode_ns": [
+     700685,
+     405100,
+     461587,
+     453154,
+     441712
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 19893.53788,
+     "p50": 18137.0,
+     "p95": 32854.049999999996,
+     "p99": 48816.10000000002,
+     "p99.9": 79980.37399999872
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 18077.4328,
+     "p50": 17194.5,
+     "p95": 27021.74999999999,
+     "p99": 33518.22,
+     "p99.9": 43583.81800000017
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 6649.2301,
+     "p50": 6426.5,
+     "p95": 7470.0,
+     "p99": 14787.840000000127,
+     "p99.9": 57258.20900000025
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       20920.609,
+       18642.4482,
+       18082.3521,
+       17805.5635,
+       17971.842
+      ],
+      "zero_ns_per_shot": [
+       2706.1752,
+       2769.111,
+       2664.8807,
+       2602.5555,
+       3366.6478
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       15212.3903,
+       15467.4225,
+       15041.697,
+       14919.5133,
+       14821.963
+      ],
+      "zero_ns_per_shot": [
+       295.5982,
+       289.6287,
+       285.5934,
+       284.3659,
+       279.9301
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       15116.2136,
+       14550.1925,
+       14518.2742,
+       14620.5059,
+       14532.7107
+      ],
+      "zero_ns_per_shot": [
+       223.4255,
+       222.8253,
+       320.984,
+       322.0905,
+       300.1777
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       15376.5606,
+       16032.586,
+       16005.9326,
+       16272.6697,
+       16195.3599
+      ],
+      "zero_ns_per_shot": [
+       232.2463,
+       231.0398,
+       223.7007,
+       213.7114,
+       215.0359
+      ]
+     }
+    },
+    "cpu_utilization": 0.9900226921511457,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 80224,
+     "after_build": 80604,
+     "after_decode": 88516,
+     "peak": 88516
+    },
+    "defects_per_shot": 57.9344,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 38,
+     "shared_shots": 10000,
+     "shared_logical_failures": 38
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 62372.969650685176,
+    "syndrome_bits_per_second": 21082063.74193159,
+    "decoding_ns": 15808.8853,
+    "batch_per_shot_overhead_ns": 223.7007,
+    "single_call_overhead_ns": 6202.7993,
+    "batch_call_overhead_ns": 2482.4745000000003
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 128.72,
+    "single_bytes_per_decode": 4081.88,
+    "batch_calls_per_extra_shot": 92.61,
+    "batch_bytes_per_extra_shot": 1906.24
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 13,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 338,
+    "simulation_ns_per_shot": {
+     "errors": 3389.716,
+     "syndromes": 2357.0888
+    },
+    "syndrome_sha256": "fde69f92aaf9dac633a4669fa94c740aa67dc0f2362d3932aaa5fbd738bc5021",
+    "imports": [
+     {
+      "ns": 2867994,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2948539,
+      "rss_kib": 524
+     },
+     {
+      "ns": 3121733,
+      "rss_kib": 488
+     },
+     {
+      "ns": 3406705,
+      "rss_kib": 488
+     },
+     {
+      "ns": 3616546,
+      "rss_kib": 548
+     }
+    ],
+    "construction_ns": [
+     453766,
+     72947,
+     36121,
+     32094,
+     64395
+    ],
+    "first_decode_ns": [
+     31014,
+     8809,
+     5212,
+     4882,
+     9806
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 8533.75244,
+     "p50": 7692.0,
+     "p95": 13340.049999999996,
+     "p99": 29385.020000000004,
+     "p99.9": 55304.03199999989
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 6819.3045,
+     "p50": 6569.0,
+     "p95": 9670.05,
+     "p99": 12554.540000000012,
+     "p99.9": 18422.19400000004
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 950.7271,
+     "p50": 735.0,
+     "p95": 1450.0,
+     "p99": 1677.0200000000004,
+     "p99.9": 23576.659000000134
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       8215.8748,
+       8072.8855,
+       7905.3097,
+       8324.9255,
+       8399.3792
+      ],
+      "zero_ns_per_shot": [
+       1078.4114,
+       1081.9117,
+       1027.6601,
+       1064.8981,
+       1106.8442
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       7318.278,
+       6659.9796,
+       6360.8111,
+       6505.9423,
+       7059.6415
+      ],
+      "zero_ns_per_shot": [
+       146.8552,
+       134.7405,
+       133.5536,
+       98.7913,
+       95.5501
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       6945.7053,
+       7120.8634,
+       6923.5896,
+       6882.1409,
+       7079.1074
+      ],
+      "zero_ns_per_shot": [
+       115.0626,
+       88.184,
+       77.1082,
+       71.3718,
+       69.0178
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       6929.1283,
+       6752.9146,
+       6994.2241,
+       6935.6966,
+       6823.2589
+      ],
+      "zero_ns_per_shot": [
+       86.8428,
+       79.5775,
+       76.5298,
+       77.3907,
+       75.5609
+      ]
+     }
+    },
+    "cpu_utilization": 0.9946936445676485,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 40.0,
+    "rss_kib": {
+     "before_build": 58368,
+     "after_build": 58368,
+     "after_decode": 61816,
+     "peak": 61816
+    },
+    "defects_per_shot": 57.9344,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 69,
+     "shared_shots": 10000,
+     "shared_logical_failures": 69
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 144318.2975844162,
+    "syndrome_bits_per_second": 48779584.583532676,
+    "decoding_ns": 6851.7376,
+    "batch_per_shot_overhead_ns": 77.3907,
+    "single_call_overhead_ns": 657.6093,
+    "batch_call_overhead_ns": 1001.0206999999999
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 13,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 338,
+    "simulation_ns_per_shot": {
+     "errors": 3726.3934,
+     "syndromes": 2561.0408
+    },
+    "syndrome_sha256": "fde69f92aaf9dac633a4669fa94c740aa67dc0f2362d3932aaa5fbd738bc5021",
+    "imports": [
+     {
+      "ns": 3145384,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2556378,
+      "rss_kib": 536
+     },
+     {
+      "ns": 2659971,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2683173,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2605352,
+      "rss_kib": 520
+     }
+    ],
+    "construction_ns": [
+     330899,
+     60888,
+     36709,
+     41058,
+     32722
+    ],
+    "first_decode_ns": [
+     16408,
+     7305,
+     5279,
+     5011,
+     4550
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 7695.74364,
+     "p50": 7025.0,
+     "p95": 11967.0,
+     "p99": 21786.24000000005,
+     "p99.9": 50475.027999999904
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 6795.9326,
+     "p50": 6564.0,
+     "p95": 9780.149999999998,
+     "p99": 11883.150000000003,
+     "p99.9": 14143.065000000013
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 773.8523,
+     "p50": 716.0,
+     "p95": 903.0,
+     "p99": 1146.0,
+     "p99.9": 17192.53700000011
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       7882.2341,
+       7186.7358,
+       8713.1527,
+       7278.7196,
+       7187.6788
+      ],
+      "zero_ns_per_shot": [
+       811.4121,
+       753.771,
+       755.7715,
+       768.171,
+       756.1409
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       6322.1629,
+       6432.1672,
+       6410.9046,
+       6327.4455,
+       6401.2845
+      ],
+      "zero_ns_per_shot": [
+       108.293,
+       101.9569,
+       97.4931,
+       96.2002,
+       100.0246
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       6228.4404,
+       6233.263,
+       6279.3005,
+       6241.1373,
+       6246.5863
+      ],
+      "zero_ns_per_shot": [
+       83.5357,
+       78.104,
+       69.8853,
+       73.1651,
+       79.5875
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       6231.5111,
+       6268.0628,
+       6256.0136,
+       6221.3002,
+       6248.0089
+      ],
+      "zero_ns_per_shot": [
+       82.6545,
+       79.9389,
+       73.5386,
+       67.796,
+       75.7441
+      ]
+     }
+    },
+    "cpu_utilization": 0.9990003591003159,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 58516,
+     "after_build": 58516,
+     "after_decode": 61944,
+     "peak": 61944
+    },
+    "defects_per_shot": 57.9344,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 87,
+     "shared_shots": 10000,
+     "shared_logical_failures": 87
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 160050.9884036817,
+    "syndrome_bits_per_second": 54097234.08044441,
+    "decoding_ns": 6172.2648,
+    "batch_per_shot_overhead_ns": 75.7441,
+    "single_call_overhead_ns": 640.2559,
+    "batch_call_overhead_ns": 680.3968
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4829.9661,
+     "syndromes": 3003.1352
+    },
+    "syndrome_sha256": "dafd53d13357ef9e1a52e033e88f93d536e115c26060967184da1bf664370e6a",
+    "imports": [
+     {
+      "ns": 247876449,
+      "rss_kib": 43736
+     },
+     {
+      "ns": 243564934,
+      "rss_kib": 43576
+     },
+     {
+      "ns": 250761455,
+      "rss_kib": 43608
+     },
+     {
+      "ns": 283949510,
+      "rss_kib": 43796
+     },
+     {
+      "ns": 274586007,
+      "rss_kib": 43504
+     }
+    ],
+    "construction_ns": [
+     2607447,
+     2217257,
+     2062689,
+     2018919,
+     2038772
+    ],
+    "first_decode_ns": [
+     1081103,
+     724125,
+     821452,
+     757334,
+     779383
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 31418.02906,
+     "p50": 29258.5,
+     "p95": 49073.049999999996,
+     "p99": 67886.79000000015,
+     "p99.9": 104433.87899999699
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 29262.1082,
+     "p50": 28083.0,
+     "p95": 41625.54999999999,
+     "p99": 52008.170000000006,
+     "p99.9": 67825.4870000003
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4483.1813,
+     "p50": 4226.0,
+     "p95": 4724.0,
+     "p99": 8488.350000000008,
+     "p99.9": 40864.4920000001
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       36311.7826,
+       34144.8344,
+       30729.297,
+       33669.0637,
+       29587.3963
+      ],
+      "zero_ns_per_shot": [
+       2983.4996,
+       2927.9961,
+       2968.1967,
+       3007.1348,
+       2958.6354
+      ]
+     },
+     "4": {
+      "ns_per_shot": [
+       27973.3607,
+       27221.144,
+       28398.8191,
+       27037.7112,
+       28994.421
+      ],
+      "zero_ns_per_shot": [
+       1012.5798,
+       1027.5193,
+       1043.7623,
+       1002.2932,
+       1094.5159
+      ]
+     },
+     "16": {
+      "ns_per_shot": [
+       27154.4524,
+       26316.0349,
+       27076.5927,
+       27434.1428,
+       27264.3943
+      ],
+      "zero_ns_per_shot": [
+       713.6963,
+       522.3506,
+       672.3225,
+       527.5804,
+       536.1099
+      ]
+     },
+     "64": {
+      "ns_per_shot": [
+       27591.3684,
+       26594.9864,
+       27172.1622,
+       26586.4291,
+       26354.9509
+      ],
+      "zero_ns_per_shot": [
+       385.5421,
+       373.323,
+       376.5116,
+       374.9566,
+       382.3658
+      ]
+     },
+     "256": {
+      "ns_per_shot": [
+       25706.6829,
+       27123.8265,
+       25887.3325,
+       27245.9508,
+       26975.6843
+      ],
+      "zero_ns_per_shot": [
+       380.2292,
+       393.8598,
+       346.3755,
+       352.0701,
+       354.7209
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       26179.6437,
+       26518.6053,
+       25661.7855,
+       25467.5684,
+       25463.6389
+      ],
+      "zero_ns_per_shot": [
+       353.1828,
+       340.6441,
+       337.6134,
+       332.4805,
+       332.3235
+      ]
+     },
+     "4096": {
+      "ns_per_shot": [
+       25255.9453,
+       25444.4826,
+       25642.2886,
+       25393.6778,
+       25350.2949
+      ],
+      "zero_ns_per_shot": [
+       342.685,
+       334.8898,
+       331.8703,
+       331.7506,
+       329.2576
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       25601.6061,
+       25485.9764,
+       25523.8059,
+       26560.7067,
+       25375.6118
+      ],
+      "zero_ns_per_shot": [
+       338.8656,
+       338.013,
+       346.2709,
+       334.8324,
+       351.0811
+      ]
+     }
+    },
+    "cpu_utilization": 0.999121968345984,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 40.0,
+    "rss_kib": {
+     "before_build": 82716,
+     "after_build": 83356,
+     "after_decode": 93496,
+     "peak": 93496
+    },
+    "defects_per_shot": 99.7312,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 11,
+     "shared_shots": 10000,
+     "shared_logical_failures": 11
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 39179.11004016842,
+    "syndrome_bits_per_second": 22645525.60321735,
+    "decoding_ns": 25184.9403,
+    "batch_per_shot_overhead_ns": 338.8656,
+    "single_call_overhead_ns": 3887.1344,
+    "batch_call_overhead_ns": 2629.3311
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 191.61,
+    "single_bytes_per_decode": 5673.16,
+    "batch_calls_per_extra_shot": 154.95,
+    "batch_bytes_per_extra_shot": 3185.12
+   },
+   "scaling": {
+    "1": {
+     "cpus": [
+      0
+     ],
+     "shots_per_second": [
+      39535.41985135746,
+      38968.5823174668,
+      37229.9037106236,
+      37346.70175232542,
+      38891.66071872199
+     ]
+    },
+    "2": {
+     "cpus": [
+      0,
+      2
+     ],
+     "shots_per_second": [
+      75874.10911704405,
+      77672.11808801536,
+      76356.05323043588,
+      77757.99712003104,
+      74527.01539488992
+     ]
+    },
+    "4": {
+     "cpus": [
+      0,
+      2,
+      1,
+      3
+     ],
+     "shots_per_second": [
+      148124.857874536,
+      147323.37433111243,
+      148235.68568749144,
+      149328.80503369324,
+      148466.67818578196
+     ]
+    }
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5193.3206,
+     "syndromes": 3282.6543
+    },
+    "syndrome_sha256": "dafd53d13357ef9e1a52e033e88f93d536e115c26060967184da1bf664370e6a",
+    "imports": [
+     {
+      "ns": 2538038,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2577238,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2633615,
+      "rss_kib": 532
+     },
+     {
+      "ns": 3065015,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2946947,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     342622,
+     78873,
+     55162,
+     50701,
+     46560
+    ],
+    "first_decode_ns": [
+     33538,
+     16448,
+     12531,
+     10531,
+     9984
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 12926.25964,
+     "p50": 11963.0,
+     "p95": 18751.0,
+     "p99": 37083.270000000055,
+     "p99.9": 60011.4649999984
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 11328.0898,
+     "p50": 11102.0,
+     "p95": 15107.149999999998,
+     "p99": 17389.200000000004,
+     "p99.9": 26822.307000000063
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 912.2171,
+     "p50": 819.0,
+     "p95": 1105.0,
+     "p99": 1565.0200000000004,
+     "p99.9": 20667.256000000052
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       12685.543,
+       14158.6268,
+       13941.6118,
+       13358.472,
+       12135.7109
+      ],
+      "zero_ns_per_shot": [
+       1016.7344,
+       826.6271,
+       827.7066,
+       814.9151,
+       833.5503
+      ]
+     },
+     "4": {
+      "ns_per_shot": [
+       11546.2541,
+       11980.2366,
+       11849.9293,
+       11898.6859,
+       11997.0755
+      ],
+      "zero_ns_per_shot": [
+       320.329,
+       311.3651,
+       304.557,
+       334.5316,
+       319.9937
+      ]
+     },
+     "16": {
+      "ns_per_shot": [
+       10856.0903,
+       10955.2995,
+       10854.1193,
+       11009.1766,
+       10849.6585
+      ],
+      "zero_ns_per_shot": [
+       159.9163,
+       163.2533,
+       145.6309,
+       148.4097,
+       140.122
+      ]
+     },
+     "64": {
+      "ns_per_shot": [
+       10699.2636,
+       10689.6696,
+       10827.1242,
+       10715.5562,
+       10724.394
+      ],
+      "zero_ns_per_shot": [
+       132.8509,
+       122.8415,
+       111.7218,
+       107.32,
+       107.7576
+      ]
+     },
+     "256": {
+      "ns_per_shot": [
+       10703.3995,
+       10778.9236,
+       10708.2104,
+       10810.798,
+       10742.7212
+      ],
+      "zero_ns_per_shot": [
+       126.5722,
+       126.754,
+       110.5497,
+       105.5048,
+       99.6369
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       10663.1929,
+       10664.9667,
+       10682.2946,
+       10812.3252,
+       11004.1775
+      ],
+      "zero_ns_per_shot": [
+       114.2901,
+       122.3495,
+       94.551,
+       89.7965,
+       92.9504
+      ]
+     },
+     "4096": {
+      "ns_per_shot": [
+       11008.7493,
+       10784.151,
+       10677.3665,
+       10661.63,
+       10795.7221
+      ],
+      "zero_ns_per_shot": [
+       116.253,
+       112.7047,
+       100.78,
+       94.4125,
+       93.5692
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       11164.7891,
+       10736.6784,
+       10782.2769,
+       10754.386,
+       10748.3459
+      ],
+      "zero_ns_per_shot": [
+       114.592,
+       108.0235,
+       98.9194,
+       92.5298,
+       91.7426
+      ]
+     }
+    },
+    "cpu_utilization": 0.9989401825554082,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 60.0,
+    "rss_kib": {
+     "before_build": 63948,
+     "after_build": 63948,
+     "after_decode": 66604,
+     "peak": 69500
+    },
+    "defects_per_shot": 99.7312,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 29,
+     "shared_shots": 10000,
+     "shared_logical_failures": 29
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 92985.31780428934,
+    "syndrome_bits_per_second": 53745513.69087923,
+    "decoding_ns": 10655.4666,
+    "batch_per_shot_overhead_ns": 98.9194,
+    "single_call_overhead_ns": 720.0806,
+    "batch_call_overhead_ns": 728.7872
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   },
+   "scaling": {
+    "1": {
+     "cpus": [
+      0
+     ],
+     "shots_per_second": [
+      88283.71988313638,
+      90466.99891103935,
+      90144.50685477386,
+      91872.56885915577,
+      92194.61820303168
+     ]
+    },
+    "2": {
+     "cpus": [
+      0,
+      2
+     ],
+     "shots_per_second": [
+      184068.45617487194,
+      176421.63407651632,
+      181727.67185722667,
+      182579.78872272937,
+      183009.65765791544
+     ]
+    },
+    "4": {
+     "cpus": [
+      0,
+      2,
+      1,
+      3
+     ],
+     "shots_per_second": [
+      368734.6256990858,
+      356241.98282082414,
+      362958.9891425644,
+      360336.91074877715,
+      363063.993983002
+     ]
+    }
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 6314.5373,
+     "syndromes": 4979.1707
+    },
+    "syndrome_sha256": "dafd53d13357ef9e1a52e033e88f93d536e115c26060967184da1bf664370e6a",
+    "imports": [
+     {
+      "ns": 2395834,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2441518,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2410503,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2439257,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2523128,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     370345,
+     83597,
+     51817,
+     48962,
+     46481
+    ],
+    "first_decode_ns": [
+     29248,
+     16531,
+     12265,
+     11166,
+     11279
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 12540.39992,
+     "p50": 11755.0,
+     "p95": 17666.09999999999,
+     "p99": 29501.030000000006,
+     "p99.9": 48964.08499999971
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 11537.0803,
+     "p50": 11291.0,
+     "p95": 15670.64999999999,
+     "p99": 17946.240000000005,
+     "p99.9": 21482.602000000123
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 764.7628,
+     "p50": 701.0,
+     "p95": 856.0,
+     "p99": 1355.0,
+     "p99.9": 13226.568000001134
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       13024.6319,
+       12490.3249,
+       13424.207,
+       12517.2506,
+       12168.3886
+      ],
+      "zero_ns_per_shot": [
+       775.3544,
+       781.8049,
+       755.4868,
+       758.4576,
+       782.4584
+      ]
+     },
+     "4": {
+      "ns_per_shot": [
+       11428.4841,
+       11444.784,
+       11461.8367,
+       11696.833,
+       13605.7088
+      ],
+      "zero_ns_per_shot": [
+       298.9296,
+       333.677,
+       308.1493,
+       293.103,
+       311.5491
+      ]
+     },
+     "16": {
+      "ns_per_shot": [
+       11553.9446,
+       11339.2915,
+       11687.6892,
+       11641.3837,
+       11376.7179
+      ],
+      "zero_ns_per_shot": [
+       158.7205,
+       156.6851,
+       137.1422,
+       157.139,
+       137.3072
+      ]
+     },
+     "64": {
+      "ns_per_shot": [
+       11268.3904,
+       11201.9439,
+       12081.1908,
+       11577.8395,
+       11438.8667
+      ],
+      "zero_ns_per_shot": [
+       122.5428,
+       131.94,
+       105.9359,
+       103.9435,
+       105.9576
+      ]
+     },
+     "256": {
+      "ns_per_shot": [
+       11510.1639,
+       11344.016,
+       11235.4541,
+       11329.5255,
+       11209.8093
+      ],
+      "zero_ns_per_shot": [
+       117.3923,
+       112.7955,
+       97.6108,
+       95.8659,
+       95.9152
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       11496.0857,
+       11186.0794,
+       11340.5809,
+       11439.3377,
+       11606.0263
+      ],
+      "zero_ns_per_shot": [
+       123.1964,
+       114.6457,
+       96.7137,
+       96.9003,
+       102.2849
+      ]
+     },
+     "4096": {
+      "ns_per_shot": [
+       11464.5979,
+       11408.5554,
+       11431.306,
+       11477.4009,
+       11380.3099
+      ],
+      "zero_ns_per_shot": [
+       116.3014,
+       110.4172,
+       97.1292,
+       97.7185,
+       97.553
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       11723.7178,
+       11381.1882,
+       11297.6233,
+       11444.8399,
+       11348.7291
+      ],
+      "zero_ns_per_shot": [
+       113.2152,
+       109.5742,
+       108.2119,
+       93.5993,
+       94.9253
+      ]
+     }
+    },
+    "cpu_utilization": 0.9995930499593507,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 63992,
+     "after_build": 63992,
+     "after_decode": 66660,
+     "peak": 69544
+    },
+    "defects_per_shot": 99.7312,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 22,
+     "shared_shots": 10000,
+     "shared_logical_failures": 22
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 87864.28819444352,
+    "syndrome_bits_per_second": 50785558.57638836,
+    "decoding_ns": 11272.9763,
+    "batch_per_shot_overhead_ns": 108.2119,
+    "single_call_overhead_ns": 592.7881,
+    "batch_call_overhead_ns": 667.1425
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   },
+   "scaling": {
+    "1": {
+     "cpus": [
+      0
+     ],
+     "shots_per_second": [
+      90462.71705226853,
+      86069.91885003616,
+      89446.13591979054,
+      89750.00475407504,
+      90335.37526910937
+     ]
+    },
+    "2": {
+     "cpus": [
+      0,
+      2
+     ],
+     "shots_per_second": [
+      180620.1361208135,
+      176467.61944206845,
+      173439.351290068,
+      178384.60299007775,
+      177683.18738433393
+     ]
+    },
+    "4": {
+     "cpus": [
+      0,
+      2,
+      1,
+      3
+     ],
+     "shots_per_second": [
+      358998.1995057379,
+      358682.8310308864,
+      354280.46524429286,
+      355280.816915927,
+      357572.35822335107
+     ]
+    }
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 25,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 6807,
+    "syndrome_bits": 1250,
+    "simulation_ns_per_shot": {
+     "errors": 10374.0372,
+     "syndromes": 6486.6557
+    },
+    "syndrome_sha256": "0817d70586996a695e13953880eb4cd7009f3c79639675b1c4428adef08585c0",
+    "imports": [
+     {
+      "ns": 245514494,
+      "rss_kib": 43692
+     },
+     {
+      "ns": 237933743,
+      "rss_kib": 43656
+     },
+     {
+      "ns": 235767694,
+      "rss_kib": 43756
+     },
+     {
+      "ns": 241392510,
+      "rss_kib": 43700
+     },
+     {
+      "ns": 235234545,
+      "rss_kib": 43628
+     }
+    ],
+    "construction_ns": [
+     4557598,
+     4195253,
+     4258251,
+     4065790,
+     4109558
+    ],
+    "first_decode_ns": [
+     1708587,
+     1577100,
+     1533710,
+     1569949,
+     1518468
+    ],
+    "latency_ns": {
+     "samples": 34035,
+     "mean": 71491.16538857059,
+     "p50": 65859.0,
+     "p95": 112905.29999999999,
+     "p99": 151399.25999999978,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 6807,
+     "mean": 62554.207727339504,
+     "p50": 61290.0,
+     "p95": 80717.4,
+     "p99": 92621.51999999999,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 6807,
+     "mean": 4525.004994858235,
+     "p50": 4287.0,
+     "p95": 5137.7,
+     "p99": 8516.519999999997,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       66691.04715733803,
+       63725.98295871897,
+       63443.131482297635,
+       64459.84295578081,
+       63508.73350962245
+      ],
+      "zero_ns_per_shot": [
+       3187.9263992948436,
+       3187.1420596444837,
+       3297.695754370501,
+       3189.5190245335684,
+       3170.0073453797563
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       55816.99809020126,
+       55943.22212428383,
+       55999.972381372114,
+       60410.421918613196,
+       62927.401351549874
+      ],
+      "zero_ns_per_shot": [
+       855.8021154693697,
+       830.1335390039665,
+       854.2338768914353,
+       817.2028793888644,
+       810.4170706625532
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       55068.79403555164,
+       55190.01425003673,
+       55340.015131482294,
+       54513.943293668286,
+       55268.01865726458
+      ],
+      "zero_ns_per_shot": [
+       1054.9967680329073,
+       1220.8741001909798,
+       732.3710885852798,
+       716.7363008667548,
+       697.3406787130895
+      ]
+     },
+     "6807": {
+      "ns_per_shot": [
+       60842.82914646687,
+       53233.83105626561,
+       54189.74966945791,
+       54137.87571617452,
+       53902.02996914941
+      ],
+      "zero_ns_per_shot": [
+       724.3540473042457,
+       910.178345820479,
+       752.3023358307624,
+       719.6985456148083,
+       723.4634934626121
+      ]
+     }
+    },
+    "cpu_utilization": 0.9994893144104188,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 95876,
+     "after_build": 96524,
+     "after_decode": 106352,
+     "peak": 106352
+    },
+    "defects_per_shot": 214.98839429998532,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1,
+     "shared_shots": 6807,
+     "shared_logical_failures": 1
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 18471.356453707966,
+    "syndrome_bits_per_second": 23089195.567134958,
+    "decoding_ns": 53413.52166887028,
+    "batch_per_shot_overhead_ns": 724.3540473042457,
+    "single_call_overhead_ns": 3562.645952695754,
+    "batch_call_overhead_ns": 2463.572351990598
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 379.25,
+    "single_bytes_per_decode": 15108.84,
+    "batch_calls_per_extra_shot": 338.1,
+    "batch_bytes_per_extra_shot": 6903.44
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 25,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 1250,
+    "simulation_ns_per_shot": {
+     "errors": 12054.9325,
+     "syndromes": 8601.7317
+    },
+    "syndrome_sha256": "0817d70586996a695e13953880eb4cd7009f3c79639675b1c4428adef08585c0",
+    "imports": [
+     {
+      "ns": 2487656,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2522284,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2489530,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2551265,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2480139,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     471213,
+     136336,
+     94602,
+     87140,
+     85646
+    ],
+    "first_decode_ns": [
+     32567,
+     20659,
+     13877,
+     12526,
+     11536
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 27776.4473,
+     "p50": 25666.0,
+     "p95": 41109.14999999999,
+     "p99": 60835.33000000007,
+     "p99.9": 110900.95099999674
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 23961.5097,
+     "p50": 23757.0,
+     "p95": 29596.249999999996,
+     "p99": 32417.03,
+     "p99.9": 36317.057000000015
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1022.2531,
+     "p50": 822.0,
+     "p95": 1440.0,
+     "p99": 2938.1100000000024,
+     "p99.9": 26395.546000000315
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       25742.3268,
+       25586.0127,
+       25477.6487,
+       25666.8772,
+       25868.3834
+      ],
+      "zero_ns_per_shot": [
+       840.8478,
+       840.0651,
+       928.6343,
+       823.0438,
+       862.6323
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       25090.8365,
+       24892.1352,
+       26374.0935,
+       30254.5644,
+       24547.0003
+      ],
+      "zero_ns_per_shot": [
+       258.8286,
+       251.2977,
+       234.8165,
+       208.0968,
+       193.9354
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       24437.4551,
+       24578.852,
+       24559.5895,
+       24347.9044,
+       25114.2118
+      ],
+      "zero_ns_per_shot": [
+       247.7198,
+       234.8208,
+       210.7625,
+       187.6165,
+       177.134
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       24522.7399,
+       24576.4211,
+       24355.2414,
+       24394.924,
+       24295.4496
+      ],
+      "zero_ns_per_shot": [
+       241.0066,
+       225.1819,
+       198.8032,
+       176.0785,
+       168.55
+      ]
+     }
+    },
+    "cpu_utilization": 0.9997935248784605,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 30.0,
+    "rss_kib": {
+     "before_build": 79512,
+     "after_build": 79512,
+     "after_decode": 82216,
+     "peak": 91488
+    },
+    "defects_per_shot": 214.964,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1,
+     "shared_shots": 6807,
+     "shared_logical_failures": 1
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 40992.13426530864,
+    "syndrome_bits_per_second": 51240167.831635796,
+    "decoding_ns": 24196.1208,
+    "batch_per_shot_overhead_ns": 198.8032,
+    "single_call_overhead_ns": 623.1967999999999,
+    "batch_call_overhead_ns": 642.0446
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 25,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 1250,
+    "simulation_ns_per_shot": {
+     "errors": 13669.1063,
+     "syndromes": 10078.5838
+    },
+    "syndrome_sha256": "0817d70586996a695e13953880eb4cd7009f3c79639675b1c4428adef08585c0",
+    "imports": [
+     {
+      "ns": 2654103,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2702301,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2582545,
+      "rss_kib": 484
+     },
+     {
+      "ns": 3310653,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2499281,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     367978,
+     131671,
+     123619,
+     98504,
+     92319
+    ],
+    "first_decode_ns": [
+     36632,
+     20345,
+     15940,
+     12552,
+     12122
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 26606.83924,
+     "p50": 25046.5,
+     "p95": 37859.14999999999,
+     "p99": 52955.18000000004,
+     "p99.9": 94260.32099999546
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 24429.7191,
+     "p50": 24169.0,
+     "p95": 30528.399999999994,
+     "p99": 33581.18000000001,
+     "p99.9": 37549.176000000036
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 998.663,
+     "p50": 806.0,
+     "p95": 1254.0,
+     "p99": 2846.230000000005,
+     "p99.9": 23549.086000000018
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       26449.2547,
+       25944.7268,
+       25830.474,
+       26006.7493,
+       26572.3972
+      ],
+      "zero_ns_per_shot": [
+       917.5401,
+       898.2625,
+       924.8286,
+       900.3474,
+       921.5808
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       25022.8749,
+       25852.9998,
+       25736.7533,
+       25113.1871,
+       25105.364
+      ],
+      "zero_ns_per_shot": [
+       255.8678,
+       243.9686,
+       214.9576,
+       198.2372,
+       199.3845
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       25072.5516,
+       24768.3028,
+       25003.5757,
+       25364.5553,
+       24932.7621
+      ],
+      "zero_ns_per_shot": [
+       237.8964,
+       237.7983,
+       224.7446,
+       217.0351,
+       208.1023
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       24854.8984,
+       24862.8258,
+       24803.3009,
+       24695.1812,
+       24766.7916
+      ],
+      "zero_ns_per_shot": [
+       230.2454,
+       234.695,
+       208.8719,
+       193.8081,
+       182.184
+      ]
+     }
+    },
+    "cpu_utilization": 0.9993418018546358,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 79604,
+     "after_build": 79604,
+     "after_decode": 82256,
+     "peak": 91644
+    },
+    "defects_per_shot": 214.964,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 6807,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 40317.214391411915,
+    "syndrome_bits_per_second": 50396517.98926489,
+    "decoding_ns": 24594.429,
+    "batch_per_shot_overhead_ns": 208.8719,
+    "single_call_overhead_ns": 597.1281,
+    "batch_call_overhead_ns": 708.6682000000001
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 33,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 3949,
+    "syndrome_bits": 2178,
+    "simulation_ns_per_shot": {
+     "errors": 19836.2343,
+     "syndromes": 14775.4431
+    },
+    "syndrome_sha256": "b2aef7e256c472f115c968cbb4842405262784f79eb67e54491abec14b2c9775",
+    "imports": [
+     {
+      "ns": 248911617,
+      "rss_kib": 43528
+     },
+     {
+      "ns": 256379765,
+      "rss_kib": 43516
+     },
+     {
+      "ns": 268415406,
+      "rss_kib": 43660
+     },
+     {
+      "ns": 262093318,
+      "rss_kib": 43584
+     },
+     {
+      "ns": 260713988,
+      "rss_kib": 43696
+     }
+    ],
+    "construction_ns": [
+     7692929,
+     7509358,
+     7577605,
+     7813222,
+     7637765
+    ],
+    "first_decode_ns": [
+     2978308,
+     2862096,
+     3029697,
+     3015073,
+     3049344
+    ],
+    "latency_ns": {
+     "samples": 19745,
+     "mean": 118956.70934413775,
+     "p50": 112943.0,
+     "p95": 165251.0,
+     "p99": 208485.72000000058,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 3949,
+     "mean": 107177.24233983287,
+     "p50": 105338.0,
+     "p95": 131834.19999999998,
+     "p99": 149212.6,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 3949,
+     "mean": 4643.3580653329955,
+     "p50": 4382.0,
+     "p95": 4838.2,
+     "p99": 8776.799999999997,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       109830.11167384149,
+       110006.38642694353,
+       110772.79133957963,
+       110676.62851354774,
+       110520.75968599645
+      ],
+      "zero_ns_per_shot": [
+       4022.0268422385416,
+       3955.817928589516,
+       3793.539883514814,
+       3737.8693340086097,
+       3897.3162826031908
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       105184.67156242086,
+       101592.80298809825,
+       100900.73031147126,
+       101373.4145353254,
+       99427.70701443404
+      ],
+      "zero_ns_per_shot": [
+       1341.1033172955179,
+       1357.4864522663966,
+       1342.1752342365155,
+       1358.9199797417068,
+       1417.401114206128
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       97816.91592808306,
+       96921.26740947075,
+       96532.27449987338,
+       96632.85869840466,
+       95252.52696885288
+      ],
+      "zero_ns_per_shot": [
+       1239.1197771587745,
+       1219.6778931375031,
+       1222.6280070904027,
+       1216.8556596606736,
+       1199.1653583185616
+      ]
+     },
+     "3949": {
+      "ns_per_shot": [
+       95841.30412762724,
+       109178.59154216257,
+       96982.08381868828,
+       96412.14434033932,
+       98327.71587743732
+      ],
+      "zero_ns_per_shot": [
+       1236.8488224867056,
+       1241.186882755128,
+       1221.1959989870854,
+       1221.8946568751583,
+       1205.9230184856926
+      ]
+     }
+    },
+    "cpu_utilization": 0.9988169242790604,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 90.0,
+    "rss_kib": {
+     "before_build": 117360,
+     "after_build": 118272,
+     "after_decode": 118800,
+     "peak": 122340
+    },
+    "defects_per_shot": 374.8386933400861,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 3949,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 10311.182855892625,
+    "syndrome_bits_per_second": 22457756.260134134,
+    "decoding_ns": 95760.18916181312,
+    "batch_per_shot_overhead_ns": 1221.8946568751583,
+    "single_call_overhead_ns": 3160.105343124842,
+    "batch_call_overhead_ns": 2675.4216257280323
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 626.62,
+    "single_bytes_per_decode": 24827.72,
+    "batch_calls_per_extra_shot": 596.51,
+    "batch_bytes_per_extra_shot": 12275.28
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 33,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 2178,
+    "simulation_ns_per_shot": {
+     "errors": 21161.1312,
+     "syndromes": 16881.1958
+    },
+    "syndrome_sha256": "b2aef7e256c472f115c968cbb4842405262784f79eb67e54491abec14b2c9775",
+    "imports": [
+     {
+      "ns": 2509521,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2456727,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2621646,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2538289,
+      "rss_kib": 512
+     },
+     {
+      "ns": 2630031,
+      "rss_kib": 536
+     }
+    ],
+    "construction_ns": [
+     672872,
+     230991,
+     185886,
+     161608,
+     148429
+    ],
+    "first_decode_ns": [
+     62816,
+     46302,
+     36547,
+     29889,
+     27990
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 44444.08438,
+     "p50": 43058.0,
+     "p95": 57732.09999999999,
+     "p99": 73769.0,
+     "p99.9": 108509.38299999869
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 42038.5047,
+     "p50": 41758.5,
+     "p95": 49479.149999999994,
+     "p99": 53452.090000000004,
+     "p99.9": 57750.002
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1107.7552,
+     "p50": 1018.0,
+     "p95": 1345.0,
+     "p99": 1774.0400000000009,
+     "p99.9": 25102.19900000004
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       44676.9218,
+       44651.1186,
+       44130.1117,
+       44173.0482,
+       44166.1329
+      ],
+      "zero_ns_per_shot": [
+       1083.7375,
+       1060.467,
+       1142.335,
+       1080.6604,
+       1078.2853
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       42871.5287,
+       43015.1142,
+       42866.6212,
+       43412.6792,
+       44138.3201
+      ],
+      "zero_ns_per_shot": [
+       451.3514,
+       447.5561,
+       445.1718,
+       453.5528,
+       442.9994
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       43140.9423,
+       43129.7559,
+       43182.7589,
+       46626.1714,
+       44160.6206
+      ],
+      "zero_ns_per_shot": [
+       422.3511,
+       420.0876,
+       426.1041,
+       415.8413,
+       414.9656
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       43711.696,
+       43009.2935,
+       43908.421,
+       43133.3994,
+       43863.5269
+      ],
+      "zero_ns_per_shot": [
+       418.2994,
+       413.4927,
+       400.0583,
+       402.3144,
+       399.6837
+      ]
+     }
+    },
+    "cpu_utilization": 0.9997393347117111,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 20.0,
+    "rss_kib": {
+     "before_build": 101088,
+     "after_build": 101088,
+     "after_decode": 103524,
+     "peak": 122324
+    },
+    "defects_per_shot": 374.6768,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 3949,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 22877.17227901658,
+    "syndrome_bits_per_second": 49826481.22369811,
+    "decoding_ns": 43309.3816,
+    "batch_per_shot_overhead_ns": 402.3144,
+    "single_call_overhead_ns": 615.6856,
+    "batch_call_overhead_ns": 678.346
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 33,
+   "probability": 0.05,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 2178,
+    "simulation_ns_per_shot": {
+     "errors": 19441.9438,
+     "syndromes": 13617.6859
+    },
+    "syndrome_sha256": "b2aef7e256c472f115c968cbb4842405262784f79eb67e54491abec14b2c9775",
+    "imports": [
+     {
+      "ns": 2742985,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2327393,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2477363,
+      "rss_kib": 532
+     },
+     {
+      "ns": 3785741,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2432930,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     425874,
+     227545,
+     162154,
+     146674,
+     141136
+    ],
+    "first_decode_ns": [
+     56960,
+     46316,
+     36085,
+     32145,
+     29080
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 46241.00574,
+     "p50": 44123.5,
+     "p95": 63405.049999999996,
+     "p99": 83331.10000000002,
+     "p99.9": 123140.4079999986
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 42952.0738,
+     "p50": 42603.0,
+     "p95": 51023.49999999999,
+     "p99": 55557.12,
+     "p99.9": 60315.166000000034
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1400.808,
+     "p50": 1108.0,
+     "p95": 1662.0999999999985,
+     "p99": 6517.300000000094,
+     "p99.9": 30863.236000000048
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       45686.4239,
+       45099.61,
+       44972.0085,
+       44860.2853,
+       46693.4003
+      ],
+      "zero_ns_per_shot": [
+       1144.728,
+       1125.3079,
+       1103.8177,
+       1066.618,
+       1075.1151
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       43872.6954,
+       44304.957,
+       44074.9435,
+       44041.9382,
+       43978.4137
+      ],
+      "zero_ns_per_shot": [
+       441.9488,
+       428.5239,
+       431.3898,
+       433.948,
+       423.6953
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       44016.3076,
+       44009.0,
+       44074.3634,
+       43980.3393,
+       43800.8421
+      ],
+      "zero_ns_per_shot": [
+       414.4699,
+       399.0043,
+       397.2996,
+       398.1984,
+       396.6488
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       43723.6869,
+       43896.3086,
+       43852.2881,
+       43851.9072,
+       44155.2621
+      ],
+      "zero_ns_per_shot": [
+       422.7243,
+       408.3498,
+       400.4753,
+       403.2332,
+       454.5406
+      ]
+     }
+    },
+    "cpu_utilization": 0.99877639948504,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 101004,
+     "after_build": 101004,
+     "after_decode": 103428,
+     "peak": 122248
+    },
+    "defects_per_shot": 374.6768,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 3949,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 22803.82719641943,
+    "syndrome_bits_per_second": 49666735.63380151,
+    "decoding_ns": 43443.938299999994,
+    "batch_per_shot_overhead_ns": 408.3498,
+    "single_call_overhead_ns": 699.6502,
+    "batch_call_overhead_ns": 695.4679000000001
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5215.1631,
+     "syndromes": 3158.3988
+    },
+    "syndrome_sha256": "4fc2426c864a393770d44c9f09918d555bc9dd6aeebde30e4dbfbe2878325d4a",
+    "imports": [
+     {
+      "ns": 241674972,
+      "rss_kib": 43436
+     },
+     {
+      "ns": 270964194,
+      "rss_kib": 43788
+     },
+     {
+      "ns": 247997939,
+      "rss_kib": 43780
+     },
+     {
+      "ns": 244708456,
+      "rss_kib": 43640
+     },
+     {
+      "ns": 234519435,
+      "rss_kib": 43532
+     }
+    ],
+    "construction_ns": [
+     2402680,
+     2023485,
+     1956858,
+     1972293,
+     1919225
+    ],
+    "first_decode_ns": [
+     928126,
+     634440,
+     668645,
+     694468,
+     654413
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 5395.69914,
+     "p50": 5348.0,
+     "p95": 6263.049999999996,
+     "p99": 10908.350000000071,
+     "p99.9": 36452.35299999879
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 5036.5146,
+     "p50": 5264.0,
+     "p95": 5889.049999999999,
+     "p99": 6237.01,
+     "p99.9": 6676.004000000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4373.8252,
+     "p50": 4084.0,
+     "p95": 4996.0,
+     "p99": 7818.050000000001,
+     "p99.9": 35489.30700000026
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       3409.0505,
+       3313.4456,
+       3260.274,
+       3150.8487,
+       3166.992
+      ],
+      "zero_ns_per_shot": [
+       2761.5062,
+       2738.3982,
+       2760.0972,
+       2757.2822,
+       2741.9736
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       688.1473,
+       663.9996,
+       661.1875,
+       662.7064,
+       669.0433
+      ],
+      "zero_ns_per_shot": [
+       413.3755,
+       408.9058,
+       406.3808,
+       425.9042,
+       414.498
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       617.2269,
+       585.109,
+       580.9931,
+       575.7607,
+       577.2128
+      ],
+      "zero_ns_per_shot": [
+       340.2323,
+       351.2202,
+       338.8074,
+       333.9387,
+       331.4562
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       649.6825,
+       582.1266,
+       576.1218,
+       568.7365,
+       563.3106
+      ],
+      "zero_ns_per_shot": [
+       340.6587,
+       333.9364,
+       333.866,
+       329.7779,
+       327.2586
+      ]
+     }
+    },
+    "cpu_utilization": 0.9985257112584385,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 82624,
+     "after_build": 83268,
+     "after_decode": 93164,
+     "peak": 93164
+    },
+    "defects_per_shot": 2.307,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 1735744.0735622223,
+    "syndrome_bits_per_second": 1003260074.5189645,
+    "decoding_ns": 242.25580000000002,
+    "batch_per_shot_overhead_ns": 333.866,
+    "single_call_overhead_ns": 3750.134,
+    "batch_call_overhead_ns": 2423.4162
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 39.195,
+    "single_bytes_per_decode": 1802.52,
+    "batch_calls_per_extra_shot": 2.72,
+    "batch_bytes_per_extra_shot": 37.12
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4787.6877,
+     "syndromes": 2839.0514
+    },
+    "syndrome_sha256": "4fc2426c864a393770d44c9f09918d555bc9dd6aeebde30e4dbfbe2878325d4a",
+    "imports": [
+     {
+      "ns": 2470391,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2444907,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2524398,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2622715,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2490681,
+      "rss_kib": 536
+     }
+    ],
+    "construction_ns": [
+     325732,
+     75651,
+     51105,
+     52854,
+     52388
+    ],
+    "first_decode_ns": [
+     7329,
+     2375,
+     1592,
+     1298,
+     1270
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 937.54394,
+     "p50": 855.0,
+     "p95": 1250.0,
+     "p99": 1699.0,
+     "p99.9": 19339.026999999907
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 832.6574,
+     "p50": 813.0,
+     "p95": 1074.0499999999993,
+     "p99": 1261.0200000000004,
+     "p99.9": 1534.015000000003
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 720.9277,
+     "p50": 690.0,
+     "p95": 785.0499999999993,
+     "p99": 936.0200000000004,
+     "p99.9": 5471.279000000057
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       900.0724,
+       923.68,
+       888.1514,
+       918.4514,
+       1036.4515
+      ],
+      "zero_ns_per_shot": [
+       721.777,
+       741.1775,
+       769.1816,
+       781.7562,
+       774.252
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       311.7208,
+       282.013,
+       279.5684,
+       282.1371,
+       270.3114
+      ],
+      "zero_ns_per_shot": [
+       139.5914,
+       129.8571,
+       116.9413,
+       113.1767,
+       124.4717
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       261.5909,
+       291.8319,
+       414.1095,
+       331.4374,
+       252.9398
+      ],
+      "zero_ns_per_shot": [
+       116.6428,
+       117.2553,
+       105.6213,
+       93.8114,
+       89.8824
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       255.512,
+       247.068,
+       250.2788,
+       243.6628,
+       245.1203
+      ],
+      "zero_ns_per_shot": [
+       113.2788,
+       118.6787,
+       101.2898,
+       98.2329,
+       94.5628
+      ]
+     }
+    },
+    "cpu_utilization": 0.9995812083468971,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63908,
+     "after_build": 63908,
+     "after_decode": 66576,
+     "peak": 69460
+    },
+    "defects_per_shot": 2.307,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 4047468.713066848,
+    "syndrome_bits_per_second": 2339436916.152638,
+    "decoding_ns": 145.77820000000003,
+    "batch_per_shot_overhead_ns": 101.2898,
+    "single_call_overhead_ns": 588.7102,
+    "batch_call_overhead_ns": 667.8918
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4873.852,
+     "syndromes": 3024.2349
+    },
+    "syndrome_sha256": "4fc2426c864a393770d44c9f09918d555bc9dd6aeebde30e4dbfbe2878325d4a",
+    "imports": [
+     {
+      "ns": 2490723,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2440958,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2456070,
+      "rss_kib": 544
+     },
+     {
+      "ns": 2434363,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2491000,
+      "rss_kib": 540
+     }
+    ],
+    "construction_ns": [
+     300552,
+     66396,
+     48711,
+     45397,
+     44367
+    ],
+    "first_decode_ns": [
+     14530,
+     2639,
+     1573,
+     1361,
+     1348
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 956.23762,
+     "p50": 894.0,
+     "p95": 1214.0,
+     "p99": 1484.0,
+     "p99.9": 18738.01799999994
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 877.6952,
+     "p50": 861.0,
+     "p95": 1120.0499999999993,
+     "p99": 1310.0200000000004,
+     "p99.9": 1579.0070000000014
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 766.6578,
+     "p50": 726.0,
+     "p95": 850.0,
+     "p99": 1183.0200000000004,
+     "p99.9": 5333.045000000009
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       987.4111,
+       983.8607,
+       979.0866,
+       984.4834,
+       974.1303
+      ],
+      "zero_ns_per_shot": [
+       807.5511,
+       806.5773,
+       801.1506,
+       806.3429,
+       811.7394
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       286.8549,
+       283.4715,
+       275.0274,
+       271.1982,
+       275.5435
+      ],
+      "zero_ns_per_shot": [
+       136.3289,
+       141.8967,
+       119.5176,
+       116.5702,
+       121.1031
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       257.2279,
+       250.7149,
+       248.7485,
+       238.3637,
+       246.807
+      ],
+      "zero_ns_per_shot": [
+       113.6868,
+       107.6548,
+       99.4641,
+       96.0782,
+       95.3287
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       253.3977,
+       247.3957,
+       254.8481,
+       392.7083,
+       318.2793
+      ],
+      "zero_ns_per_shot": [
+       119.1387,
+       108.8206,
+       112.4004,
+       93.7177,
+       98.0396
+      ]
+     }
+    },
+    "cpu_utilization": 0.9998207815511014,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63932,
+     "after_build": 63932,
+     "after_decode": 66588,
+     "peak": 69484
+    },
+    "defects_per_shot": 2.307,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 3923906.04442411,
+    "syndrome_bits_per_second": 2268017693.6771355,
+    "decoding_ns": 146.02749999999997,
+    "batch_per_shot_overhead_ns": 108.8206,
+    "single_call_overhead_ns": 617.1794,
+    "batch_call_overhead_ns": 697.7567
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4794.1761,
+     "syndromes": 2925.8975
+    },
+    "syndrome_sha256": "4663816f9af7158e1124dda135b799425c92a15e5b213c789a6c023efc5b9420",
+    "imports": [
+     {
+      "ns": 258913185,
+      "rss_kib": 43488
+     },
+     {
+      "ns": 261673270,
+      "rss_kib": 43640
+     },
+     {
+      "ns": 245097964,
+      "rss_kib": 43548
+     },
+     {
+      "ns": 276577166,
+      "rss_kib": 43648
+     },
+     {
+      "ns": 254209009,
+      "rss_kib": 43580
+     }
+    ],
+    "construction_ns": [
+     2993809,
+     2427356,
+     2026684,
+     1921370,
+     1965375
+    ],
+    "first_decode_ns": [
+     981004,
+     646838,
+     680069,
+     690987,
+     613639
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 9242.80784,
+     "p50": 8342.0,
+     "p95": 14556.049999999996,
+     "p99": 28542.210000000043,
+     "p99.9": 50012.02299999992
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 8136.5273,
+     "p50": 8014.5,
+     "p95": 9978.05,
+     "p99": 11030.02,
+     "p99.9": 13199.087000000018
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4294.7279,
+     "p50": 4083.0,
+     "p95": 4380.0,
+     "p99": 8785.060000000001,
+     "p99.9": 34295.20200000004
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       6443.6702,
+       6602.0335,
+       6411.6587,
+       6467.2944,
+       6755.1944
+      ],
+      "zero_ns_per_shot": [
+       2966.9621,
+       2921.5613,
+       2898.0343,
+       2970.2524,
+       2982.7949
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       3522.9037,
+       3447.5904,
+       3502.4853,
+       3487.1476,
+       3438.8756
+      ],
+      "zero_ns_per_shot": [
+       427.4461,
+       420.7916,
+       414.8061,
+       416.8126,
+       414.6018
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       3366.4829,
+       3364.6578,
+       3343.4346,
+       3473.0965,
+       3343.0844
+      ],
+      "zero_ns_per_shot": [
+       341.5428,
+       344.4452,
+       340.13,
+       356.1352,
+       334.3617
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       3398.5094,
+       3374.5917,
+       3327.292,
+       3309.7351,
+       3366.6685
+      ],
+      "zero_ns_per_shot": [
+       341.5575,
+       339.4701,
+       333.5682,
+       330.273,
+       331.8886
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999299541284022,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 82428,
+     "after_build": 83072,
+     "after_decode": 92964,
+     "peak": 92964
+    },
+    "defects_per_shot": 22.3604,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 297029.5412215369,
+    "syndrome_bits_per_second": 171683074.82604834,
+    "decoding_ns": 3033.1003,
+    "batch_per_shot_overhead_ns": 333.5682,
+    "single_call_overhead_ns": 3749.4318,
+    "batch_call_overhead_ns": 2633.3939
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 61.015,
+    "single_bytes_per_decode": 2170.92,
+    "batch_calls_per_extra_shot": 24.33,
+    "batch_bytes_per_extra_shot": 249.28
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4884.1895,
+     "syndromes": 3135.8815
+    },
+    "syndrome_sha256": "4663816f9af7158e1124dda135b799425c92a15e5b213c789a6c023efc5b9420",
+    "imports": [
+     {
+      "ns": 2685967,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2457000,
+      "rss_kib": 532
+     },
+     {
+      "ns": 3659197,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2661896,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2394705,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     361937,
+     96998,
+     103485,
+     82568,
+     64007
+    ],
+    "first_decode_ns": [
+     17444,
+     6317,
+     6337,
+     4797,
+     4399
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 3070.08756,
+     "p50": 2755.0,
+     "p95": 4717.0,
+     "p99": 7125.040000000008,
+     "p99.9": 36685.085999999705
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 2280.7261,
+     "p50": 2214.5,
+     "p95": 3219.0499999999993,
+     "p99": 3687.0200000000004,
+     "p99.9": 4350.063000000013
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 785.4237,
+     "p50": 719.0,
+     "p95": 873.0,
+     "p99": 1360.0400000000009,
+     "p99.9": 17707.350000001497
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       2585.7634,
+       3111.5507,
+       2745.9546,
+       3085.7818,
+       2419.695
+      ],
+      "zero_ns_per_shot": [
+       801.5222,
+       799.8104,
+       816.7172,
+       790.1833,
+       780.6573
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1638.7417,
+       1647.1562,
+       1674.6056,
+       1642.352,
+       1633.6475
+      ],
+      "zero_ns_per_shot": [
+       145.5228,
+       141.3295,
+       137.8155,
+       124.5417,
+       121.1993
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1650.2089,
+       1603.7415,
+       1625.8043,
+       1605.302,
+       1605.7818
+      ],
+      "zero_ns_per_shot": [
+       116.815,
+       110.0009,
+       107.4611,
+       96.2035,
+       95.3983
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1606.6402,
+       1650.8369,
+       1604.3452,
+       2187.0163,
+       1614.4521
+      ],
+      "zero_ns_per_shot": [
+       138.5499,
+       112.9019,
+       116.5918,
+       105.2325,
+       95.637
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999020762463007,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63808,
+     "after_build": 63808,
+     "after_decode": 66464,
+     "peak": 69356
+    },
+    "defects_per_shot": 22.3604,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 619405.18396303,
+    "syndrome_bits_per_second": 358016196.3306313,
+    "decoding_ns": 1501.5502,
+    "batch_per_shot_overhead_ns": 112.9019,
+    "single_call_overhead_ns": 606.0981,
+    "batch_call_overhead_ns": 686.9085
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5302.4538,
+     "syndromes": 3462.1133
+    },
+    "syndrome_sha256": "4663816f9af7158e1124dda135b799425c92a15e5b213c789a6c023efc5b9420",
+    "imports": [
+     {
+      "ns": 3751321,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2435837,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2684604,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2887103,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2507798,
+      "rss_kib": 532
+     }
+    ],
+    "construction_ns": [
+     316386,
+     73696,
+     52345,
+     47233,
+     46641
+    ],
+    "first_decode_ns": [
+     13952,
+     3906,
+     2413,
+     2354,
+     2141
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 2402.57568,
+     "p50": 2243.0,
+     "p95": 3374.0,
+     "p99": 4403.0,
+     "p99.9": 23080.362999998753
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 2232.9135,
+     "p50": 2166.0,
+     "p95": 3174.0499999999993,
+     "p99": 3646.01,
+     "p99.9": 4381.043000000009
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 746.6551,
+     "p50": 700.0,
+     "p95": 827.0,
+     "p99": 1175.050000000001,
+     "p99.9": 5590.7340000001495
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       2350.7183,
+       2385.2647,
+       2373.9478,
+       2375.1941,
+       2442.8058
+      ],
+      "zero_ns_per_shot": [
+       755.9358,
+       766.2918,
+       764.0686,
+       750.5648,
+       843.8147
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1663.0944,
+       1639.0847,
+       1617.3425,
+       1620.4586,
+       1622.0812
+      ],
+      "zero_ns_per_shot": [
+       141.2311,
+       142.0725,
+       133.9059,
+       124.5784,
+       124.4825
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1591.4876,
+       1581.7152,
+       1591.2774,
+       1589.2284,
+       1585.1174
+      ],
+      "zero_ns_per_shot": [
+       126.0211,
+       116.0932,
+       107.1009,
+       101.8512,
+       103.8617
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1596.3873,
+       1604.774,
+       1607.4583,
+       1596.7807,
+       1586.4792
+      ],
+      "zero_ns_per_shot": [
+       125.3098,
+       117.6728,
+       108.8198,
+       102.5027,
+       103.0574
+      ]
+     }
+    },
+    "cpu_utilization": 0.999925681009884,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63804,
+     "after_build": 63804,
+     "after_decode": 66512,
+     "peak": 69352
+    },
+    "defects_per_shot": 22.3604,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 626260.0744109695,
+    "syndrome_bits_per_second": 361978323.0095404,
+    "decoding_ns": 1487.9609,
+    "batch_per_shot_overhead_ns": 108.8198,
+    "single_call_overhead_ns": 591.1802,
+    "batch_call_overhead_ns": 655.2488
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.03,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4906.4294,
+     "syndromes": 3198.0098
+    },
+    "syndrome_sha256": "d1b6ff714a224b650a7e59555b22be5661214809da812577ffd46e97f28a859d",
+    "imports": [
+     {
+      "ns": 255109566,
+      "rss_kib": 43732
+     },
+     {
+      "ns": 258018106,
+      "rss_kib": 43652
+     },
+     {
+      "ns": 248942210,
+      "rss_kib": 43772
+     },
+     {
+      "ns": 258383934,
+      "rss_kib": 43588
+     },
+     {
+      "ns": 242872890,
+      "rss_kib": 43704
+     }
+    ],
+    "construction_ns": [
+     2485733,
+     2241744,
+     2128986,
+     2008920,
+     2045482
+    ],
+    "first_decode_ns": [
+     992594,
+     645745,
+     703708,
+     732463,
+     683416
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 17190.24398,
+     "p50": 16102.0,
+     "p95": 24360.09999999999,
+     "p99": 41953.38000000008,
+     "p99.9": 66874.87099999015
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 15963.1965,
+     "p50": 15593.0,
+     "p95": 21087.1,
+     "p99": 24602.120000000003,
+     "p99.9": 30740.379000000077
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4226.9796,
+     "p50": 4030.0,
+     "p95": 4245.0,
+     "p99": 7849.260000000006,
+     "p99.9": 38835.627000000124
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       14886.6361,
+       14886.0791,
+       15322.3205,
+       14843.5237,
+       20924.3638
+      ],
+      "zero_ns_per_shot": [
+       3009.8527,
+       2988.1208,
+       2974.1966,
+       2838.0529,
+       2839.537
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       12132.3651,
+       13967.0648,
+       11729.0928,
+       14700.6579,
+       12091.5683
+      ],
+      "zero_ns_per_shot": [
+       438.9173,
+       424.2366,
+       502.4401,
+       429.5593,
+       419.2086
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       12253.5306,
+       12609.6321,
+       13354.0668,
+       12727.5144,
+       14383.6877
+      ],
+      "zero_ns_per_shot": [
+       441.2622,
+       366.9415,
+       361.6339,
+       353.7853,
+       427.2729
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       16215.5759,
+       12587.3566,
+       13286.8998,
+       12408.0084,
+       12778.0665
+      ],
+      "zero_ns_per_shot": [
+       347.0814,
+       387.6549,
+       541.8713,
+       370.772,
+       334.5182
+      ]
+     }
+    },
+    "cpu_utilization": 0.9981013603742257,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 20.0,
+    "rss_kib": {
+     "before_build": 82484,
+     "after_build": 83128,
+     "after_decode": 93008,
+     "peak": 93008
+    },
+    "defects_per_shot": 63.1578,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 78259.10124978611,
+    "syndrome_bits_per_second": 45233760.522376366,
+    "decoding_ns": 12407.2945,
+    "batch_per_shot_overhead_ns": 370.772,
+    "single_call_overhead_ns": 3659.228,
+    "batch_call_overhead_ns": 2603.4246000000003
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 118.405,
+    "single_bytes_per_decode": 3461.72,
+    "batch_calls_per_extra_shot": 82.09,
+    "batch_bytes_per_extra_shot": 1246.8
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.03,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 6060.8467,
+     "syndromes": 4029.6921
+    },
+    "syndrome_sha256": "d1b6ff714a224b650a7e59555b22be5661214809da812577ffd46e97f28a859d",
+    "imports": [
+     {
+      "ns": 2855111,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2566296,
+      "rss_kib": 516
+     },
+     {
+      "ns": 2932687,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2654386,
+      "rss_kib": 536
+     },
+     {
+      "ns": 2839006,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     352486,
+     84417,
+     48976,
+     46340,
+     52331
+    ],
+    "first_decode_ns": [
+     21981,
+     7599,
+     5445,
+     4728,
+     4651
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 6720.78252,
+     "p50": 6315.0,
+     "p95": 9520.0,
+     "p99": 14506.10000000002,
+     "p99.9": 40114.06799999977
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 6186.8668,
+     "p50": 6066.0,
+     "p95": 8441.099999999999,
+     "p99": 9673.02,
+     "p99.9": 11591.09600000002
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 796.2865,
+     "p50": 717.0,
+     "p95": 954.0,
+     "p99": 1291.0,
+     "p99.9": 19459.030000000414
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       7316.2539,
+       6618.3733,
+       6488.909,
+       6546.7571,
+       6706.0629
+      ],
+      "zero_ns_per_shot": [
+       859.4649,
+       796.5955,
+       813.3623,
+       811.1568,
+       800.3327
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       5709.0885,
+       5850.4672,
+       5685.8059,
+       5910.4527,
+       5816.534
+      ],
+      "zero_ns_per_shot": [
+       161.0645,
+       151.8942,
+       149.0542,
+       139.2253,
+       163.9088
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       5702.0904,
+       5651.1034,
+       5684.8936,
+       5613.4683,
+       5622.7843
+      ],
+      "zero_ns_per_shot": [
+       126.1915,
+       124.1516,
+       108.373,
+       97.685,
+       94.816
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       5723.9669,
+       5663.6073,
+       5689.9452,
+       5654.7067,
+       5656.2775
+      ],
+      "zero_ns_per_shot": [
+       123.2045,
+       114.414,
+       111.615,
+       105.2181,
+       96.2256
+      ]
+     }
+    },
+    "cpu_utilization": 0.9996938649521699,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 63936,
+     "after_build": 63936,
+     "after_decode": 66588,
+     "peak": 69488
+    },
+    "defects_per_shot": 63.1578,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 176565.914095068,
+    "syndrome_bits_per_second": 102055098.34694931,
+    "decoding_ns": 5551.9923,
+    "batch_per_shot_overhead_ns": 111.615,
+    "single_call_overhead_ns": 605.385,
+    "batch_call_overhead_ns": 699.5418
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.03,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5142.2277,
+     "syndromes": 3444.9038
+    },
+    "syndrome_sha256": "d1b6ff714a224b650a7e59555b22be5661214809da812577ffd46e97f28a859d",
+    "imports": [
+     {
+      "ns": 3191467,
+      "rss_kib": 484
+     },
+     {
+      "ns": 3004075,
+      "rss_kib": 520
+     },
+     {
+      "ns": 3718454,
+      "rss_kib": 484
+     },
+     {
+      "ns": 3592006,
+      "rss_kib": 540
+     },
+     {
+      "ns": 3743245,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     442900,
+     122610,
+     86394,
+     113115,
+     75583
+    ],
+    "first_decode_ns": [
+     24480,
+     12200,
+     8760,
+     10749,
+     8301
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 7704.11698,
+     "p50": 7060.5,
+     "p95": 11687.049999999996,
+     "p99": 19882.05000000001,
+     "p99.9": 52009.350999998795
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 6209.7557,
+     "p50": 6071.0,
+     "p95": 8514.149999999998,
+     "p99": 9917.01,
+     "p99.9": 12062.041000000008
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 756.8235,
+     "p50": 696.0,
+     "p95": 853.0,
+     "p99": 1115.0200000000004,
+     "p99.9": 7768.720000002184
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       6537.6394,
+       7451.6917,
+       7760.9537,
+       6616.0014,
+       6697.5155
+      ],
+      "zero_ns_per_shot": [
+       1102.6705,
+       787.1197,
+       808.3145,
+       812.719,
+       819.5919
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       5695.0388,
+       5704.3784,
+       5696.5829,
+       5746.4387,
+       6243.4146
+      ],
+      "zero_ns_per_shot": [
+       224.5257,
+       140.6442,
+       173.827,
+       229.4605,
+       143.1897
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       5802.8014,
+       5648.494,
+       5655.0716,
+       5628.9282,
+       5642.4085
+      ],
+      "zero_ns_per_shot": [
+       129.0549,
+       116.8671,
+       103.3315,
+       96.0678,
+       101.6411
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       5632.606,
+       5656.455,
+       5652.6139,
+       5766.5668,
+       5639.8704
+      ],
+      "zero_ns_per_shot": [
+       130.6174,
+       119.2092,
+       109.3262,
+       99.2514,
+       93.2647
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999588375723447,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63948,
+     "after_build": 63948,
+     "after_decode": 66624,
+     "peak": 69488
+    },
+    "defects_per_shot": 63.1578,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 176909.30562230686,
+    "syndrome_bits_per_second": 102253578.64969337,
+    "decoding_ns": 5543.2877,
+    "batch_per_shot_overhead_ns": 109.3262,
+    "single_call_overhead_ns": 586.6738,
+    "batch_call_overhead_ns": 703.3928000000001
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.08,
+   "seed": 20261224,
+   "timing": {
+    "shots": 6056,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4915.4354,
+     "syndromes": 3210.379
+    },
+    "syndrome_sha256": "e7f6daf5c53cdc9cfa5394ff0ec0d5d1c083a50a6fbdffbddde945d142da106f",
+    "imports": [
+     {
+      "ns": 261610085,
+      "rss_kib": 43536
+     },
+     {
+      "ns": 280317712,
+      "rss_kib": 43772
+     },
+     {
+      "ns": 290336348,
+      "rss_kib": 43552
+     },
+     {
+      "ns": 303551967,
+      "rss_kib": 43720
+     },
+     {
+      "ns": 279193813,
+      "rss_kib": 43588
+     }
+    ],
+    "construction_ns": [
+     2609756,
+     2139150,
+     2040003,
+     1935378,
+     1980543
+    ],
+    "first_decode_ns": [
+     1118297,
+     806004,
+     811049,
+     755644,
+     782942
+    ],
+    "latency_ns": {
+     "samples": 30280,
+     "mean": 75059.6854689564,
+     "p50": 69643.0,
+     "p95": 121729.2,
+     "p99": 169336.92999999996,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 6056,
+     "mean": 69405.43444517834,
+     "p50": 65640.0,
+     "p95": 108167.25,
+     "p99": 135904.59999999995,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 6056,
+     "mean": 4222.315224570673,
+     "p50": 4010.0,
+     "p95": 4258.0,
+     "p99": 8549.89999999997,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       71931.36674372523,
+       70870.0568031704,
+       70027.74570673711,
+       69765.88474240423,
+       70601.81654557463
+      ],
+      "zero_ns_per_shot": [
+       2753.4616908850726,
+       2765.4151254953763,
+       2762.591644649934,
+       2778.2869881109646,
+       2769.01750330251
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       62776.91347424042,
+       63238.648612945835,
+       63166.81373844122,
+       63017.85105680317,
+       62998.73712021136
+      ],
+      "zero_ns_per_shot": [
+       413.46383751651257,
+       423.0146961690885,
+       412.8120871862616,
+       408.9121532364597,
+       409.1373844121532
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       62611.943361955084,
+       62449.34214002642,
+       62621.78021796566,
+       62542.05317040951,
+       63331.52988771466
+      ],
+      "zero_ns_per_shot": [
+       356.3827608982827,
+       347.5751321003963,
+       332.3252972258917,
+       336.0962681638045,
+       330.50643989431967
+      ]
+     },
+     "6056": {
+      "ns_per_shot": [
+       65134.85171730515,
+       65820.0427675033,
+       66782.82926023778,
+       66576.30531704095,
+       64364.61228533686
+      ],
+      "zero_ns_per_shot": [
+       346.91050198150594,
+       350.6334214002642,
+       333.0520145310436,
+       332.5345112285337,
+       326.8551849405548
+      ]
+     }
+    },
+    "cpu_utilization": 0.9997924578984908,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 82656,
+     "after_build": 83300,
+     "after_decode": 89360,
+     "peak": 89360
+    },
+    "defects_per_shot": 145.2156538969617,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 546,
+     "shared_shots": 6056,
+     "shared_logical_failures": 546
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 15192.94059914711,
+    "syndrome_bits_per_second": 8781519.66630703,
+    "decoding_ns": 65486.990752972255,
+    "batch_per_shot_overhead_ns": 333.0520145310436,
+    "single_call_overhead_ns": 3676.947985468956,
+    "batch_call_overhead_ns": 2432.363110964333
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 360.895,
+    "single_bytes_per_decode": 14606.68,
+    "batch_calls_per_extra_shot": 325.67,
+    "batch_bytes_per_extra_shot": 9769.68
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.08,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4986.12,
+     "syndromes": 3281.5184
+    },
+    "syndrome_sha256": "e7f6daf5c53cdc9cfa5394ff0ec0d5d1c083a50a6fbdffbddde945d142da106f",
+    "imports": [
+     {
+      "ns": 2516480,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2625983,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2578985,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2515040,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2559212,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     370637,
+     84672,
+     50731,
+     46773,
+     47695
+    ],
+    "first_decode_ns": [
+     31991,
+     20483,
+     14386,
+     12888,
+     12795
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 24857.4786,
+     "p50": 21653.0,
+     "p95": 42687.19999999998,
+     "p99": 60175.05000000001,
+     "p99.9": 104908.54199999814
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 21940.463,
+     "p50": 20171.5,
+     "p95": 36578.54999999999,
+     "p99": 41791.01,
+     "p99.9": 45709.10000000002
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 946.9345,
+     "p50": 714.0,
+     "p95": 1402.0,
+     "p99": 2766.090000000002,
+     "p99.9": 25581.33900000007
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       25552.7379,
+       24187.8975,
+       23285.7663,
+       25589.8072,
+       24192.5066
+      ],
+      "zero_ns_per_shot": [
+       743.2078,
+       736.1038,
+       759.7174,
+       1024.9743,
+       778.9737
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       22361.4202,
+       22546.9985,
+       22512.3197,
+       25343.496,
+       22796.7232
+      ],
+      "zero_ns_per_shot": [
+       169.5555,
+       147.6678,
+       136.9613,
+       132.6198,
+       119.9121
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       23635.3496,
+       22633.6206,
+       22892.7821,
+       23539.6812,
+       22298.2189
+      ],
+      "zero_ns_per_shot": [
+       127.7645,
+       117.1727,
+       101.1163,
+       98.7861,
+       93.7507
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       22261.3696,
+       22375.4191,
+       22514.0182,
+       22719.9362,
+       22494.5895
+      ],
+      "zero_ns_per_shot": [
+       132.2233,
+       118.8879,
+       110.2957,
+       95.285,
+       93.3218
+      ]
+     }
+    },
+    "cpu_utilization": 0.9963507932334148,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 64048,
+     "after_build": 64048,
+     "after_decode": 66728,
+     "peak": 69592
+    },
+    "defects_per_shot": 145.1168,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1452,
+     "shared_shots": 6056,
+     "shared_logical_failures": 895
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 44455.13442243523,
+    "syndrome_bits_per_second": 25695067.696167562,
+    "decoding_ns": 22384.2938,
+    "batch_per_shot_overhead_ns": 110.2957,
+    "single_call_overhead_ns": 603.7043,
+    "batch_call_overhead_ns": 649.4217
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.08,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 7002.983,
+     "syndromes": 5097.7576
+    },
+    "syndrome_sha256": "e7f6daf5c53cdc9cfa5394ff0ec0d5d1c083a50a6fbdffbddde945d142da106f",
+    "imports": [
+     {
+      "ns": 2655779,
+      "rss_kib": 516
+     },
+     {
+      "ns": 2861494,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2799313,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2568639,
+      "rss_kib": 536
+     },
+     {
+      "ns": 2503214,
+      "rss_kib": 520
+     }
+    ],
+    "construction_ns": [
+     352067,
+     80902,
+     50056,
+     45918,
+     45374
+    ],
+    "first_decode_ns": [
+     36863,
+     21031,
+     15247,
+     13035,
+     12154
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 22757.69788,
+     "p50": 21490.0,
+     "p95": 33026.14999999999,
+     "p99": 46147.20000000004,
+     "p99.9": 64746.379999998695
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 21245.0128,
+     "p50": 20799.5,
+     "p95": 28513.199999999997,
+     "p99": 32099.210000000006,
+     "p99.9": 35712.024000000005
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 892.7989,
+     "p50": 712.0,
+     "p95": 892.0,
+     "p99": 2761.0600000000013,
+     "p99.9": 21499.25200000005
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       22320.5965,
+       22385.361,
+       23045.8717,
+       23168.5186,
+       22645.3746
+      ],
+      "zero_ns_per_shot": [
+       872.1607,
+       828.5778,
+       815.0526,
+       807.8854,
+       814.0748
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       21401.0995,
+       21409.5903,
+       21682.0617,
+       21512.1052,
+       21348.9356
+      ],
+      "zero_ns_per_shot": [
+       142.8464,
+       145.6428,
+       122.132,
+       116.606,
+       122.154
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       21493.9399,
+       21663.3639,
+       21752.2231,
+       21279.3747,
+       21360.3206
+      ],
+      "zero_ns_per_shot": [
+       123.2893,
+       115.4428,
+       99.1195,
+       100.9865,
+       94.4028
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       21325.6379,
+       21309.8019,
+       21416.4605,
+       21309.8694,
+       21170.0787
+      ],
+      "zero_ns_per_shot": [
+       126.5979,
+       119.3224,
+       97.1569,
+       97.558,
+       100.1894
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999806120305496,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63932,
+     "after_build": 63932,
+     "after_decode": 66628,
+     "peak": 69484
+    },
+    "defects_per_shot": 145.1168,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1388,
+     "shared_shots": 6056,
+     "shared_logical_failures": 835
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 46926.61326211601,
+    "syndrome_bits_per_second": 27123582.465503052,
+    "decoding_ns": 21209.68,
+    "batch_per_shot_overhead_ns": 100.1894,
+    "single_call_overhead_ns": 611.8106,
+    "batch_call_overhead_ns": 714.8632
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.1,
+   "seed": 20261224,
+   "timing": {
+    "shots": 3676,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 4928.4555,
+     "syndromes": 3127.424
+    },
+    "syndrome_sha256": "8f2ef1d38bc131f026108ef06b3f84d1809445315c10db62c4da11f4ce8c084a",
+    "imports": [
+     {
+      "ns": 254083018,
+      "rss_kib": 43920
+     },
+     {
+      "ns": 257268695,
+      "rss_kib": 43620
+     },
+     {
+      "ns": 250739568,
+      "rss_kib": 43688
+     },
+     {
+      "ns": 294272988,
+      "rss_kib": 43612
+     },
+     {
+      "ns": 300677732,
+      "rss_kib": 43632
+     }
+    ],
+    "construction_ns": [
+     2815864,
+     2142688,
+     2018496,
+     2053690,
+     2035425
+    ],
+    "first_decode_ns": [
+     1440827,
+     886094,
+     939728,
+     877837,
+     1020460
+    ],
+    "latency_ns": {
+     "samples": 18380,
+     "mean": 125671.47714907509,
+     "p50": 118208.0,
+     "p95": 204213.5,
+     "p99": 262558.2499999999,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 3676,
+     "mean": 110827.28210010882,
+     "p50": 105769.0,
+     "p95": 167461.0,
+     "p99": 208323.75,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 3676,
+     "mean": 4743.693960826986,
+     "p50": 4052.0,
+     "p95": 7452.5,
+     "p99": 13741.75,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       119203.37976060936,
+       116762.95973884658,
+       117350.06800870512,
+       116024.4695321001,
+       117118.15914036997
+      ],
+      "zero_ns_per_shot": [
+       2825.3645266594126,
+       2798.5914036996737,
+       2806.5081610446136,
+       2854.9306311207833,
+       2811.718443960827
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       106193.00652883569,
+       106584.29760609358,
+       105561.06474428727,
+       105560.02584330794,
+       106042.83487486398
+      ],
+      "zero_ns_per_shot": [
+       418.3974428726877,
+       433.87622415669205,
+       400.8144722524483,
+       420.572633297062,
+       400.7377584330794
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       104255.81828073993,
+       104656.78019586507,
+       104613.59276387378,
+       104975.79325353645,
+       105680.78618063113
+      ],
+      "zero_ns_per_shot": [
+       373.90750816104463,
+       341.22578890097935,
+       339.0138737758433,
+       330.47306855277475,
+       334.87323177366704
+      ]
+     },
+     "3676": {
+      "ns_per_shot": [
+       105168.84113166486,
+       104864.14145810663,
+       111713.89036996735,
+       104761.09276387378,
+       104474.15261153427
+      ],
+      "zero_ns_per_shot": [
+       371.1153427638738,
+       349.1229597388466,
+       334.5707290533188,
+       336.5875952121872,
+       325.5334602829162
+      ]
+     }
+    },
+    "cpu_utilization": 0.999225038409638,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 20.0,
+    "rss_kib": {
+     "before_build": 82284,
+     "after_build": 82928,
+     "after_decode": 86360,
+     "peak": 86360
+    },
+    "defects_per_shot": 170.4608269858542,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1458,
+     "shared_shots": 3676,
+     "shared_logical_failures": 1458
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 9536.148259026193,
+    "syndrome_bits_per_second": 5511893.69371714,
+    "decoding_ns": 104527.55386289445,
+    "batch_per_shot_overhead_ns": 336.5875952121872,
+    "single_call_overhead_ns": 3715.4124047878126,
+    "batch_call_overhead_ns": 2475.1308487486394
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 500.58,
+    "single_bytes_per_decode": 21770.96,
+    "batch_calls_per_extra_shot": 459.39,
+    "batch_bytes_per_extra_shot": 15792.0
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.1,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5044.5267,
+     "syndromes": 3208.3579
+    },
+    "syndrome_sha256": "8f2ef1d38bc131f026108ef06b3f84d1809445315c10db62c4da11f4ce8c084a",
+    "imports": [
+     {
+      "ns": 2617935,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2417036,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2518452,
+      "rss_kib": 488
+     },
+     {
+      "ns": 3245437,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2510104,
+      "rss_kib": 528
+     }
+    ],
+    "construction_ns": [
+     366000,
+     80551,
+     53686,
+     49847,
+     48042
+    ],
+    "first_decode_ns": [
+     67353,
+     43345,
+     30680,
+     24702,
+     22811
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 37499.41564,
+     "p50": 35487.0,
+     "p95": 61092.59999999995,
+     "p99": 80085.37000000008,
+     "p99.9": 119251.56199999464
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 31995.3006,
+     "p50": 28641.5,
+     "p95": 46677.25,
+     "p99": 50459.01,
+     "p99.9": 56062.26000000005
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 871.9759,
+     "p50": 717.0,
+     "p95": 1075.0,
+     "p99": 2248.0200000000004,
+     "p99.9": 22208.951000000194
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       35734.9527,
+       36303.315,
+       35643.9232,
+       36319.6183,
+       34893.0265
+      ],
+      "zero_ns_per_shot": [
+       756.7779,
+       881.6711,
+       779.7274,
+       768.5706,
+       768.61
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       32679.2871,
+       32777.2315,
+       32761.0233,
+       32810.7934,
+       32295.4352
+      ],
+      "zero_ns_per_shot": [
+       149.2048,
+       137.4834,
+       118.9462,
+       116.55,
+       122.949
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       32209.4809,
+       32356.4868,
+       32347.6247,
+       32374.2932,
+       32456.9342
+      ],
+      "zero_ns_per_shot": [
+       122.7697,
+       120.6991,
+       99.9028,
+       94.2783,
+       96.8216
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       32269.2832,
+       32306.0296,
+       32673.8422,
+       32453.6767,
+       32137.5602
+      ],
+      "zero_ns_per_shot": [
+       124.5787,
+       121.0435,
+       108.7105,
+       92.2853,
+       93.0096
+      ]
+     }
+    },
+    "cpu_utilization": 0.9997294709296457,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 30.0,
+    "rss_kib": {
+     "before_build": 63788,
+     "after_build": 63788,
+     "after_decode": 66444,
+     "peak": 69340
+    },
+    "defects_per_shot": 170.3324,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 4698,
+     "shared_shots": 3676,
+     "shared_logical_failures": 1734
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 30953.97399128242,
+    "syndrome_bits_per_second": 17891396.96696124,
+    "decoding_ns": 32197.3191,
+    "batch_per_shot_overhead_ns": 108.7105,
+    "single_call_overhead_ns": 608.2895,
+    "batch_call_overhead_ns": 659.8995
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "code_capacity",
+   "distance": 17,
+   "probability": 0.1,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 578,
+    "simulation_ns_per_shot": {
+     "errors": 5006.7729,
+     "syndromes": 3343.8398
+    },
+    "syndrome_sha256": "8f2ef1d38bc131f026108ef06b3f84d1809445315c10db62c4da11f4ce8c084a",
+    "imports": [
+     {
+      "ns": 2680404,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2759107,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2598146,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2668607,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2613737,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     330466,
+     80081,
+     85841,
+     52047,
+     47409
+    ],
+    "first_decode_ns": [
+     47572,
+     123398,
+     26287,
+     19787,
+     18713
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 29831.30442,
+     "p50": 28455.0,
+     "p95": 43095.14999999999,
+     "p99": 55997.09000000002,
+     "p99.9": 88819.27399999906
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 27573.0741,
+     "p50": 27347.5,
+     "p95": 34974.2,
+     "p99": 38412.19,
+     "p99.9": 42730.29400000006
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 832.5448,
+     "p50": 717.0,
+     "p95": 880.0,
+     "p99": 1709.3800000000083,
+     "p99.9": 21756.19700000004
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       29484.8818,
+       29548.7915,
+       29268.5932,
+       29083.6856,
+       29487.0621
+      ],
+      "zero_ns_per_shot": [
+       842.2951,
+       752.1356,
+       727.1152,
+       728.2471,
+       713.1226
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       29051.0825,
+       28385.7005,
+       28667.5763,
+       28558.0943,
+       28739.7844
+      ],
+      "zero_ns_per_shot": [
+       141.6836,
+       137.3133,
+       120.6123,
+       116.0103,
+       116.3793
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       28231.5313,
+       28182.7307,
+       29235.5731,
+       28668.4037,
+       28261.5059
+      ],
+      "zero_ns_per_shot": [
+       121.2786,
+       117.0721,
+       103.1458,
+       90.8609,
+       93.4157
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       29665.7561,
+       30953.6482,
+       28274.9484,
+       28330.9075,
+       28290.6452
+      ],
+      "zero_ns_per_shot": [
+       125.2637,
+       123.0797,
+       107.3895,
+       94.6716,
+       93.5227
+      ]
+     }
+    },
+    "cpu_utilization": 0.9986138263180467,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 63896,
+     "after_build": 63896,
+     "after_decode": 66600,
+     "peak": 69444
+    },
+    "defects_per_shot": 170.3324,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 4484,
+     "shared_shots": 3676,
+     "shared_logical_failures": 1653
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 35297.13970510828,
+    "syndrome_bits_per_second": 20401746.749552585,
+    "decoding_ns": 28223.518,
+    "batch_per_shot_overhead_ns": 107.3895,
+    "single_call_overhead_ns": 609.6105,
+    "batch_call_overhead_ns": 620.8576
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 5,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 150,
+    "simulation_ns_per_shot": {
+     "errors": 1967.4513,
+     "syndromes": 1218.117
+    },
+    "syndrome_sha256": "70f45b82a1b11b3f8715fa870a75705318bf1316522a3e47d295529b6c438d8b",
+    "imports": [
+     {
+      "ns": 265920854,
+      "rss_kib": 43644
+     },
+     {
+      "ns": 253081272,
+      "rss_kib": 43604
+     },
+     {
+      "ns": 253072031,
+      "rss_kib": 43508
+     },
+     {
+      "ns": 262147074,
+      "rss_kib": 43752
+     },
+     {
+      "ns": 248180244,
+      "rss_kib": 43644
+     }
+    ],
+    "construction_ns": [
+     1151113,
+     851351,
+     773133,
+     745796,
+     793703
+    ],
+    "first_decode_ns": [
+     476299,
+     253314,
+     237499,
+     237602,
+     261770
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 6092.71758,
+     "p50": 5556.0,
+     "p95": 8753.199999999983,
+     "p99": 14245.370000000075,
+     "p99.9": 38467.181999999375
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 5643.2294,
+     "p50": 5415.0,
+     "p95": 7552.449999999993,
+     "p99": 9700.0,
+     "p99.9": 12918.239000000049
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4057.2323,
+     "p50": 3803.0,
+     "p95": 4159.149999999998,
+     "p99": 7944.240000000005,
+     "p99.9": 36746.02100000001
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       4396.4787,
+       4322.1667,
+       4281.7454,
+       4284.827,
+       4341.1882
+      ],
+      "zero_ns_per_shot": [
+       2528.3979,
+       2487.3439,
+       3132.7287,
+       3195.1597,
+       2456.3297
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1719.6815,
+       2029.2741,
+       2216.8356,
+       1687.863,
+       1937.7781
+      ],
+      "zero_ns_per_shot": [
+       176.3375,
+       179.0176,
+       172.8887,
+       178.7184,
+       171.2985
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1616.7397,
+       1729.1785,
+       1690.2787,
+       1606.1106,
+       1616.7979
+      ],
+      "zero_ns_per_shot": [
+       107.7023,
+       103.4291,
+       115.4529,
+       122.4607,
+       105.1691
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1769.1365,
+       1593.9954,
+       1762.51,
+       1776.5922,
+       1752.5698
+      ],
+      "zero_ns_per_shot": [
+       108.2097,
+       102.3638,
+       100.86,
+       103.9133,
+       100.2509
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999325088822912,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 78416,
+     "after_build": 78416,
+     "after_decode": 84608,
+     "peak": 84608
+    },
+    "defects_per_shot": 8.1444,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 14,
+     "shared_shots": 10000,
+     "shared_logical_failures": 14
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 567372.6673891213,
+    "syndrome_bits_per_second": 85105900.10836817,
+    "decoding_ns": 1660.1462,
+    "batch_per_shot_overhead_ns": 102.3638,
+    "single_call_overhead_ns": 3700.6362,
+    "batch_call_overhead_ns": 2426.0341
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 42.26,
+    "single_bytes_per_decode": 1809.4,
+    "batch_calls_per_extra_shot": 9.88,
+    "batch_bytes_per_extra_shot": 155.92
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 5,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 150,
+    "simulation_ns_per_shot": {
+     "errors": 1974.7012,
+     "syndromes": 1199.4234
+    },
+    "syndrome_sha256": "70f45b82a1b11b3f8715fa870a75705318bf1316522a3e47d295529b6c438d8b",
+    "imports": [
+     {
+      "ns": 2541355,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2608581,
+      "rss_kib": 516
+     },
+     {
+      "ns": 2593283,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2541437,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2643533,
+      "rss_kib": 548
+     }
+    ],
+    "construction_ns": [
+     290042,
+     53148,
+     24604,
+     20961,
+     21467
+    ],
+    "first_decode_ns": [
+     12573,
+     3215,
+     1932,
+     1556,
+     1586
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 1635.16412,
+     "p50": 1471.0,
+     "p95": 2640.0,
+     "p99": 4045.010000000002,
+     "p99.9": 20290.41599999857
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1455.0254,
+     "p50": 1367.0,
+     "p95": 2325.0999999999985,
+     "p99": 3181.0200000000004,
+     "p99.9": 4856.150000000031
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 711.8259,
+     "p50": 656.0,
+     "p95": 796.0,
+     "p99": 1340.0400000000009,
+     "p99.9": 16269.285000000058
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       1578.4229,
+       1582.5013,
+       1546.0468,
+       1566.1198,
+       1546.1275
+      ],
+      "zero_ns_per_shot": [
+       715.8767,
+       769.7207,
+       788.4539,
+       794.0517,
+       718.0471
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       973.3492,
+       851.224,
+       968.4659,
+       864.447,
+       854.121
+      ],
+      "zero_ns_per_shot": [
+       92.4411,
+       79.3418,
+       74.4623,
+       76.3517,
+       76.9769
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       824.4322,
+       876.0786,
+       818.5272,
+       811.1588,
+       841.7844
+      ],
+      "zero_ns_per_shot": [
+       58.1075,
+       58.9429,
+       51.6375,
+       58.1206,
+       54.0251
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       822.4384,
+       821.7828,
+       812.8076,
+       813.2056,
+       829.7814
+      ],
+      "zero_ns_per_shot": [
+       56.8403,
+       57.2993,
+       50.5364,
+       52.945,
+       49.2805
+      ]
+     }
+    },
+    "cpu_utilization": 0.9998787631301762,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 55752,
+     "after_build": 55752,
+     "after_decode": 58728,
+     "peak": 58728
+    },
+    "defects_per_shot": 8.1444,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 32,
+     "shared_shots": 10000,
+     "shared_logical_failures": 32
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 1216866.5491660328,
+    "syndrome_bits_per_second": 182529982.3749049,
+    "decoding_ns": 768.8377999999999,
+    "batch_per_shot_overhead_ns": 52.945,
+    "single_call_overhead_ns": 603.055,
+    "batch_call_overhead_ns": 716.7756999999999
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 5,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 150,
+    "simulation_ns_per_shot": {
+     "errors": 1942.6177,
+     "syndromes": 1102.6436
+    },
+    "syndrome_sha256": "70f45b82a1b11b3f8715fa870a75705318bf1316522a3e47d295529b6c438d8b",
+    "imports": [
+     {
+      "ns": 2486303,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2495722,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2538124,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2549052,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2552518,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     321509,
+     43318,
+     24870,
+     23224,
+     21343
+    ],
+    "first_decode_ns": [
+     15682,
+     2964,
+     1887,
+     1696,
+     1699
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 1616.28462,
+     "p50": 1429.0,
+     "p95": 2740.0,
+     "p99": 4061.010000000002,
+     "p99.9": 22646.0579999998
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1416.6332,
+     "p50": 1326.0,
+     "p95": 2291.0,
+     "p99": 3070.0600000000013,
+     "p99.9": 4503.024000000005
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 690.4851,
+     "p50": 655.0,
+     "p95": 751.0,
+     "p99": 935.0300000000007,
+     "p99.9": 5372.897000002016
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       1587.6316,
+       1629.009,
+       1585.9367,
+       1542.8525,
+       1741.176
+      ],
+      "zero_ns_per_shot": [
+       734.7165,
+       729.9098,
+       777.4359,
+       747.6493,
+       731.8066
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       848.9503,
+       870.0502,
+       830.4132,
+       841.6023,
+       825.3707
+      ],
+      "zero_ns_per_shot": [
+       87.3584,
+       78.0089,
+       75.0985,
+       76.6309,
+       77.1902
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       795.3458,
+       796.4761,
+       818.1465,
+       802.2125,
+       818.3289
+      ],
+      "zero_ns_per_shot": [
+       60.3532,
+       54.3231,
+       55.8711,
+       51.2056,
+       68.8879
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       800.1852,
+       814.1659,
+       894.5083,
+       849.7723,
+       868.1035
+      ],
+      "zero_ns_per_shot": [
+       73.7865,
+       59.1502,
+       50.692,
+       52.7382,
+       52.042
+      ]
+     }
+    },
+    "cpu_utilization": 0.9959128017973298,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 55708,
+     "after_build": 55708,
+     "after_decode": 58684,
+     "peak": 58684
+    },
+    "defects_per_shot": 8.1444,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 43,
+     "shared_shots": 10000,
+     "shared_logical_failures": 43
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 1176785.8283919117,
+    "syndrome_bits_per_second": 176517874.25878674,
+    "decoding_ns": 797.0341,
+    "batch_per_shot_overhead_ns": 52.7382,
+    "single_call_overhead_ns": 602.2618,
+    "batch_call_overhead_ns": 681.9783
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 10510.7726,
+     "syndromes": 6181.02
+    },
+    "syndrome_sha256": "df48bbc1005c6c60d3d93240fce4d954790de182a6d0bea8de4313f6f5d8c72b",
+    "imports": [
+     {
+      "ns": 274312264,
+      "rss_kib": 43684
+     },
+     {
+      "ns": 271410109,
+      "rss_kib": 43420
+     },
+     {
+      "ns": 273622422,
+      "rss_kib": 43588
+     },
+     {
+      "ns": 288165869,
+      "rss_kib": 43612
+     },
+     {
+      "ns": 277147105,
+      "rss_kib": 43604
+     }
+    ],
+    "construction_ns": [
+     4438009,
+     4255189,
+     4259418,
+     4233098,
+     4129690
+    ],
+    "first_decode_ns": [
+     1531021,
+     1125813,
+     1180369,
+     1149907,
+     1175983
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 14945.82152,
+     "p50": 13669.5,
+     "p95": 22327.299999999974,
+     "p99": 41923.43000000009,
+     "p99.9": 82783.42299999855
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 13552.5213,
+     "p50": 13142.5,
+     "p95": 18248.199999999997,
+     "p99": 21831.52000000001,
+     "p99.9": 29004.406000000083
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4396.9319,
+     "p50": 4145.0,
+     "p95": 4494.0,
+     "p99": 8477.48000000001,
+     "p99.9": 40897.13600000003
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       12117.8725,
+       11958.4742,
+       11756.9379,
+       11709.2191,
+       11872.9957
+      ],
+      "zero_ns_per_shot": [
+       3015.2016,
+       3064.2636,
+       3057.867,
+       3004.1976,
+       3008.7249
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       8824.6007,
+       9002.0242,
+       8825.508,
+       9480.4472,
+       9766.6663
+      ],
+      "zero_ns_per_shot": [
+       573.9474,
+       614.3438,
+       554.1196,
+       544.466,
+       555.375
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       9378.213,
+       9159.7269,
+       8870.1181,
+       9666.204,
+       8850.2274
+      ],
+      "zero_ns_per_shot": [
+       507.5559,
+       497.2554,
+       489.9087,
+       487.9651,
+       487.3644
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       8650.4998,
+       10078.6902,
+       10046.6779,
+       9305.9678,
+       9041.5637
+      ],
+      "zero_ns_per_shot": [
+       483.8285,
+       464.0936,
+       458.3866,
+       461.1745,
+       459.0069
+      ]
+     }
+    },
+    "cpu_utilization": 0.9997462708258386,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 97184,
+     "after_build": 97568,
+     "after_decode": 100196,
+     "peak": 100196
+    },
+    "defects_per_shot": 44.8098,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 107457.92608480764,
+    "syndrome_bits_per_second": 87040920.12869419,
+    "decoding_ns": 8844.793300000001,
+    "batch_per_shot_overhead_ns": 461.1745,
+    "single_call_overhead_ns": 3683.8255,
+    "batch_call_overhead_ns": 2554.0271
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 91.455,
+    "single_bytes_per_decode": 2818.44,
+    "batch_calls_per_extra_shot": 54.5,
+    "batch_bytes_per_extra_shot": 703.04
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 10901.3911,
+     "syndromes": 6187.2777
+    },
+    "syndrome_sha256": "df48bbc1005c6c60d3d93240fce4d954790de182a6d0bea8de4313f6f5d8c72b",
+    "imports": [
+     {
+      "ns": 2662364,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2406472,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2345706,
+      "rss_kib": 528
+     },
+     {
+      "ns": 2641807,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2440578,
+      "rss_kib": 548
+     }
+    ],
+    "construction_ns": [
+     320451,
+     132197,
+     88228,
+     107257,
+     83680
+    ],
+    "first_decode_ns": [
+     25975,
+     5630,
+     3652,
+     5124,
+     2560
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 5165.85454,
+     "p50": 4825.0,
+     "p95": 7487.0,
+     "p99": 10596.030000000006,
+     "p99.9": 36683.056999999804
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 4789.6008,
+     "p50": 4645.0,
+     "p95": 6773.199999999997,
+     "p99": 7990.030000000001,
+     "p99.9": 10640.20000000004
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1550.649,
+     "p50": 1438.0,
+     "p95": 1688.0,
+     "p99": 2428.01,
+     "p99.9": 29971.63400000013
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       7653.4337,
+       5490.5389,
+       5163.9177,
+       5158.3609,
+       5035.4506
+      ],
+      "zero_ns_per_shot": [
+       799.7936,
+       799.3055,
+       803.8692,
+       799.5984,
+       1154.598
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       4393.6114,
+       4242.8226,
+       4249.3566,
+       4252.5522,
+       4257.7632
+      ],
+      "zero_ns_per_shot": [
+       169.1548,
+       163.8018,
+       155.9696,
+       139.9449,
+       147.0657
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       4252.048,
+       4204.6184,
+       4258.4427,
+       4255.2313,
+       4305.2426
+      ],
+      "zero_ns_per_shot": [
+       167.8921,
+       167.0471,
+       148.7533,
+       146.5618,
+       177.5921
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       4276.2923,
+       4213.2552,
+       5438.112,
+       5128.4631,
+       4234.2074
+      ],
+      "zero_ns_per_shot": [
+       150.2041,
+       143.6017,
+       132.2333,
+       120.4733,
+       127.1061
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999529875627763,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 80556,
+     "after_build": 80556,
+     "after_decode": 83480,
+     "peak": 83480
+    },
+    "defects_per_shot": 44.8098,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1,
+     "shared_shots": 10000,
+     "shared_logical_failures": 1
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 233847.43835214444,
+    "syndrome_bits_per_second": 189416425.06523702,
+    "decoding_ns": 4144.059,
+    "batch_per_shot_overhead_ns": 132.2333,
+    "single_call_overhead_ns": 1305.7667,
+    "batch_call_overhead_ns": 667.5603
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 10247.9348,
+     "syndromes": 5981.5625
+    },
+    "syndrome_sha256": "df48bbc1005c6c60d3d93240fce4d954790de182a6d0bea8de4313f6f5d8c72b",
+    "imports": [
+     {
+      "ns": 2388326,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2468870,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2422986,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2517338,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2585450,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     452011,
+     138706,
+     119730,
+     91910,
+     78440
+    ],
+    "first_decode_ns": [
+     22890,
+     8060,
+     6025,
+     2932,
+     2264
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 5531.27372,
+     "p50": 4976.0,
+     "p95": 8608.049999999996,
+     "p99": 18271.040000000008,
+     "p99.9": 37753.50099999828
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 4829.6199,
+     "p50": 4664.5,
+     "p95": 6923.049999999999,
+     "p99": 8286.110000000002,
+     "p99.9": 11423.180000000037
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 828.9018,
+     "p50": 735.0,
+     "p95": 1122.1499999999978,
+     "p99": 2249.45000000001,
+     "p99.9": 18614.373000000076
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       5190.0119,
+       5125.3765,
+       5112.1178,
+       5088.9627,
+       5185.7824
+      ],
+      "zero_ns_per_shot": [
+       846.482,
+       795.481,
+       812.3272,
+       845.8781,
+       813.528
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       4348.7102,
+       5345.472,
+       5388.5735,
+       4659.8067,
+       4360.0822
+      ],
+      "zero_ns_per_shot": [
+       361.5657,
+       180.8348,
+       165.2314,
+       154.4177,
+       190.8898
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       4404.8549,
+       4386.4445,
+       4324.1716,
+       4459.5059,
+       4318.3538
+      ],
+      "zero_ns_per_shot": [
+       154.7754,
+       149.2113,
+       134.4633,
+       121.3033,
+       126.9348
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       4311.4678,
+       4899.7149,
+       4399.3155,
+       4415.5911,
+       4324.0868
+      ],
+      "zero_ns_per_shot": [
+       160.3316,
+       180.6772,
+       187.0921,
+       129.2374,
+       141.7874
+      ]
+     }
+    },
+    "cpu_utilization": 0.9990639367133173,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 80560,
+     "after_build": 80560,
+     "after_decode": 83484,
+     "peak": 83484
+    },
+    "defects_per_shot": 44.8098,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 1,
+     "shared_shots": 10000,
+     "shared_logical_failures": 1
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 227308.0891788734,
+    "syndrome_bits_per_second": 184119552.23488745,
+    "decoding_ns": 4238.983899999999,
+    "batch_per_shot_overhead_ns": 160.3316,
+    "single_call_overhead_ns": 574.6684,
+    "batch_call_overhead_ns": 653.1964
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 13,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 9966,
+    "syndrome_bits": 2366,
+    "simulation_ns_per_shot": {
+     "errors": 34385.0937,
+     "syndromes": 31133.3428
+    },
+    "syndrome_sha256": "1be9494c6fd954633152a57752be02581b181ecf3748b588de3852c5d57fccdc",
+    "imports": [
+     {
+      "ns": 296984523,
+      "rss_kib": 43656
+     },
+     {
+      "ns": 276724602,
+      "rss_kib": 43624
+     },
+     {
+      "ns": 276038828,
+      "rss_kib": 43756
+     },
+     {
+      "ns": 274643618,
+      "rss_kib": 43520
+     },
+     {
+      "ns": 249836281,
+      "rss_kib": 43500
+     }
+    ],
+    "construction_ns": [
+     12699993,
+     12492401,
+     14307516,
+     16889632,
+     13792429
+    ],
+    "first_decode_ns": [
+     4144573,
+     4142736,
+     4108154,
+     4531508,
+     4385898
+    ],
+    "latency_ns": {
+     "samples": 49830,
+     "mean": 40038.34762191451,
+     "p50": 37168.5,
+     "p95": 62354.59999999995,
+     "p99": 90361.07999999996,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 9966,
+     "mean": 35760.73389524383,
+     "p50": 35274.0,
+     "p95": 44321.25,
+     "p99": 49842.600000000006,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 9966,
+     "mean": 4666.30363234999,
+     "p50": 4441.0,
+     "p95": 4824.75,
+     "p99": 9266.850000000011,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       33409.45033112583,
+       32565.944511338552,
+       32339.85942203492,
+       32483.812964077864,
+       31887.867750351194
+      ],
+      "zero_ns_per_shot": [
+       3846.1504113987558,
+       3833.8878185831827,
+       3789.033413606261,
+       3782.771021473008,
+       3784.3164760184627
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       28307.691551274333,
+       27888.952538631347,
+       28119.683724663857,
+       28104.55789684929,
+       29067.200682319886
+      ],
+      "zero_ns_per_shot": [
+       1413.166064619707,
+       1397.3434677904877,
+       1394.6173991571343,
+       1396.8089504314669,
+       1397.9702990166566
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       27750.915914107965,
+       27313.253762793498,
+       28559.610174593618,
+       27788.209813365444,
+       27463.64338751756
+      ],
+      "zero_ns_per_shot": [
+       1337.33925346177,
+       1368.8882199478226,
+       1324.41059602649,
+       1404.9690949227372,
+       1330.9443106562312
+      ]
+     },
+     "9966": {
+      "ns_per_shot": [
+       27747.095123419625,
+       27687.75095324102,
+       27575.819084888622,
+       28407.165061208107,
+       27887.524382901865
+      ],
+      "zero_ns_per_shot": [
+       1402.9280553883202,
+       1308.985450531808,
+       1317.7595825807746,
+       1323.0543849086896,
+       1308.6236203090507
+      ]
+     }
+    },
+    "cpu_utilization": 0.999114160275558,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 30.0,
+    "rss_kib": {
+     "before_build": 155288,
+     "after_build": 156464,
+     "after_decode": 158296,
+     "peak": 158296
+    },
+    "defects_per_shot": 131.81597431266306,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 9966,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 36039.80869175603,
+    "syndrome_bits_per_second": 85270187.36469477,
+    "decoding_ns": 26429.335540838852,
+    "batch_per_shot_overhead_ns": 1317.7595825807746,
+    "single_call_overhead_ns": 3123.240417419225,
+    "batch_call_overhead_ns": 2471.2738310254863
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 196.875,
+    "single_bytes_per_decode": 8493.16,
+    "batch_calls_per_extra_shot": 159.23,
+    "batch_bytes_per_extra_shot": 2090.48
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 13,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 2366,
+    "simulation_ns_per_shot": {
+     "errors": 35112.5618,
+     "syndromes": 31460.9255
+    },
+    "syndrome_sha256": "1be9494c6fd954633152a57752be02581b181ecf3748b588de3852c5d57fccdc",
+    "imports": [
+     {
+      "ns": 2436310,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2484003,
+      "rss_kib": 516
+     },
+     {
+      "ns": 2521889,
+      "rss_kib": 544
+     },
+     {
+      "ns": 2523661,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2620423,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     633118,
+     265587,
+     207972,
+     292817,
+     222580
+    ],
+    "first_decode_ns": [
+     21083,
+     10940,
+     8204,
+     12012,
+     7838
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 13995.12148,
+     "p50": 13409.0,
+     "p95": 18292.0,
+     "p99": 32153.030000000006,
+     "p99.9": 51324.00299999999
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 13200.0132,
+     "p50": 13050.5,
+     "p95": 16732.149999999998,
+     "p99": 18573.15,
+     "p99.9": 21630.19000000004
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1109.338,
+     "p50": 985.0,
+     "p95": 1401.2499999999964,
+     "p99": 1940.050000000001,
+     "p99.9": 27303.88700000018
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       13909.293,
+       14052.8444,
+       14087.4908,
+       14145.993,
+       13963.2337
+      ],
+      "zero_ns_per_shot": [
+       1132.4222,
+       1130.4178,
+       1147.019,
+       1124.7919,
+       1130.6191
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       13102.6643,
+       13159.1301,
+       13182.6992,
+       13094.2429,
+       13295.8146
+      ],
+      "zero_ns_per_shot": [
+       487.4702,
+       479.9847,
+       481.5055,
+       476.5646,
+       470.9224
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       13298.7638,
+       13028.7452,
+       13002.3235,
+       13040.1569,
+       13428.662
+      ],
+      "zero_ns_per_shot": [
+       467.033,
+       456.5755,
+       452.3488,
+       453.7753,
+       452.9299
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       13574.031,
+       13215.3724,
+       13117.7263,
+       13237.7532,
+       13003.7254
+      ],
+      "zero_ns_per_shot": [
+       445.0726,
+       439.0618,
+       429.4624,
+       429.5798,
+       425.5173
+      ]
+     }
+    },
+    "cpu_utilization": 0.9993410912840102,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 138760,
+     "after_build": 138760,
+     "after_decode": 141704,
+     "peak": 141704
+    },
+    "defects_per_shot": 131.8242,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 9966,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 75669.45294708456,
+    "syndrome_bits_per_second": 179033925.67280206,
+    "decoding_ns": 12785.7926,
+    "batch_per_shot_overhead_ns": 429.5798,
+    "single_call_overhead_ns": 555.4202,
+    "batch_call_overhead_ns": 701.0392999999999
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 13,
+   "probability": 0.01,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 2366,
+    "simulation_ns_per_shot": {
+     "errors": 35046.8646,
+     "syndromes": 29856.1682
+    },
+    "syndrome_sha256": "1be9494c6fd954633152a57752be02581b181ecf3748b588de3852c5d57fccdc",
+    "imports": [
+     {
+      "ns": 2578189,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2540689,
+      "rss_kib": 548
+     },
+     {
+      "ns": 2732343,
+      "rss_kib": 488
+     },
+     {
+      "ns": 2459782,
+      "rss_kib": 540
+     },
+     {
+      "ns": 3014196,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     507294,
+     252737,
+     200094,
+     193251,
+     275043
+    ],
+    "first_decode_ns": [
+     21476,
+     11534,
+     8584,
+     7556,
+     10580
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 14682.86512,
+     "p50": 13826.0,
+     "p95": 20475.049999999996,
+     "p99": 35976.28000000006,
+     "p99.9": 58732.56099999807
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 13409.9127,
+     "p50": 13233.5,
+     "p95": 17262.0,
+     "p99": 19320.07,
+     "p99.9": 22865.05300000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1791.6107,
+     "p50": 1718.0,
+     "p95": 2388.0,
+     "p99": 3325.01,
+     "p99.9": 30779.864000000787
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       14444.7691,
+       14619.2195,
+       15309.9692,
+       15459.424,
+       14405.4601
+      ],
+      "zero_ns_per_shot": [
+       1131.612,
+       1144.4715,
+       1137.0079,
+       1163.0853,
+       1061.4017
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       13763.9352,
+       14260.1826,
+       16367.8835,
+       14133.8173,
+       13880.6314
+      ],
+      "zero_ns_per_shot": [
+       684.8055,
+       452.8012,
+       471.8587,
+       572.087,
+       461.0605
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       13896.3319,
+       13452.4387,
+       13822.143,
+       14302.9016,
+       13452.8156
+      ],
+      "zero_ns_per_shot": [
+       455.2431,
+       446.1939,
+       426.0229,
+       420.7812,
+       406.8733
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       13944.7696,
+       14196.2409,
+       13883.142,
+       13887.299,
+       16074.2932
+      ],
+      "zero_ns_per_shot": [
+       720.035,
+       669.1615,
+       702.9265,
+       688.8292,
+       681.2337
+      ]
+     }
+    },
+    "cpu_utilization": 0.9965493650154592,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 2,
+    "steal_ms": 40.0,
+    "rss_kib": {
+     "before_build": 138684,
+     "after_build": 138684,
+     "after_decode": 141620,
+     "peak": 141620
+    },
+    "defects_per_shot": 131.8242,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 9966,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 71711.4752473214,
+    "syndrome_bits_per_second": 169669350.43516245,
+    "decoding_ns": 13255.9404,
+    "batch_per_shot_overhead_ns": 688.8292,
+    "single_call_overhead_ns": 1029.1707999999999,
+    "batch_call_overhead_ns": 448.17870000000005
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 9919.2306,
+     "syndromes": 5598.3662
+    },
+    "syndrome_sha256": "34be11a9e6e6cb048f92a1125d41c0d6a00b73d1b80a87867d9106be176f6dc8",
+    "imports": [
+     {
+      "ns": 244230634,
+      "rss_kib": 43460
+     },
+     {
+      "ns": 243506744,
+      "rss_kib": 43704
+     },
+     {
+      "ns": 242062828,
+      "rss_kib": 43640
+     },
+     {
+      "ns": 251742214,
+      "rss_kib": 43608
+     },
+     {
+      "ns": 284830712,
+      "rss_kib": 43572
+     }
+    ],
+    "construction_ns": [
+     4353073,
+     4128864,
+     3931786,
+     3868147,
+     3831719
+    ],
+    "first_decode_ns": [
+     1360327,
+     1140909,
+     1134902,
+     1189270,
+     1061125
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 6848.04298,
+     "p50": 6166.0,
+     "p95": 11306.099999999991,
+     "p99": 19953.770000000157,
+     "p99.9": 47625.155999999464
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 5916.2072,
+     "p50": 5962.0,
+     "p95": 6885.0,
+     "p99": 7390.01,
+     "p99.9": 8082.075000000015
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 4379.8001,
+     "p50": 4067.0,
+     "p95": 4470.0999999999985,
+     "p99": 8665.310000000007,
+     "p99.9": 36987.970000000605
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       3771.1244,
+       3888.5036,
+       3725.6896,
+       3718.1702,
+       3699.0207
+      ],
+      "zero_ns_per_shot": [
+       2943.8841,
+       2930.5645,
+       2951.7012,
+       3011.1537,
+       2917.8897
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       1195.2044,
+       1129.2964,
+       1136.5976,
+       1260.7933,
+       1386.8262
+      ],
+      "zero_ns_per_shot": [
+       665.1837,
+       539.206,
+       536.1253,
+       537.5447,
+       536.6847
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       1070.841,
+       1051.4203,
+       1045.4653,
+       1068.1289,
+       1064.4609
+      ],
+      "zero_ns_per_shot": [
+       478.1659,
+       503.4359,
+       492.4065,
+       508.3418,
+       478.4377
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       1051.0073,
+       3084.3973,
+       1064.5213,
+       1033.6553,
+       1136.8791
+      ],
+      "zero_ns_per_shot": [
+       575.5159,
+       462.6698,
+       449.9139,
+       451.1247,
+       449.0091
+      ]
+     }
+    },
+    "cpu_utilization": 0.997765734188342,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 97088,
+     "after_build": 97472,
+     "after_decode": 100108,
+     "peak": 100108
+    },
+    "defects_per_shot": 4.673,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 939389.3762388784,
+    "syndrome_bits_per_second": 760905394.7534915,
+    "decoding_ns": 613.3966,
+    "batch_per_shot_overhead_ns": 451.1247,
+    "single_call_overhead_ns": 3615.8753,
+    "batch_call_overhead_ns": 2492.7594000000004
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 41.45,
+    "single_bytes_per_decode": 1833.8,
+    "batch_calls_per_extra_shot": 4.26,
+    "batch_bytes_per_extra_shot": 50.08
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 10049.3697,
+     "syndromes": 5746.612
+    },
+    "syndrome_sha256": "34be11a9e6e6cb048f92a1125d41c0d6a00b73d1b80a87867d9106be176f6dc8",
+    "imports": [
+     {
+      "ns": 2374441,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2509488,
+      "rss_kib": 532
+     },
+     {
+      "ns": 2534756,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2413114,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2441269,
+      "rss_kib": 488
+     }
+    ],
+    "construction_ns": [
+     332929,
+     104171,
+     104390,
+     77785,
+     72845
+    ],
+    "first_decode_ns": [
+     6803,
+     2144,
+     2784,
+     1430,
+     1185
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 1147.50662,
+     "p50": 1068.0,
+     "p95": 1590.0,
+     "p99": 1985.0,
+     "p99.9": 19626.251999999135
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1058.8729,
+     "p50": 1012.0,
+     "p95": 1490.0499999999993,
+     "p99": 1777.0100000000002,
+     "p99.9": 2125.004000000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 758.0508,
+     "p50": 706.0,
+     "p95": 837.0,
+     "p99": 1099.0,
+     "p99.9": 6540.207000001672
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       1186.4714,
+       1160.9046,
+       1134.6711,
+       1187.0402,
+       1151.6105
+      ],
+      "zero_ns_per_shot": [
+       804.0712,
+       782.0312,
+       806.9677,
+       789.4768,
+       777.168
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       527.18,
+       523.7901,
+       527.1333,
+       515.4687,
+       515.7821
+      ],
+      "zero_ns_per_shot": [
+       172.6429,
+       161.621,
+       148.9018,
+       144.2085,
+       140.9451
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       513.2768,
+       502.7507,
+       496.845,
+       496.0681,
+       493.6346
+      ],
+      "zero_ns_per_shot": [
+       149.1661,
+       143.2826,
+       127.0103,
+       123.3171,
+       117.274
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       502.6043,
+       495.7484,
+       502.5843,
+       482.1616,
+       480.9058
+      ],
+      "zero_ns_per_shot": [
+       151.4978,
+       141.1525,
+       124.7425,
+       117.3078,
+       1108.7292
+      ]
+     }
+    },
+    "cpu_utilization": 0.9999239889750602,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 0.0,
+    "rss_kib": {
+     "before_build": 80640,
+     "after_build": 80640,
+     "after_decode": 83544,
+     "peak": 83544
+    },
+    "defects_per_shot": 4.673,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 2017152.2490037284,
+    "syndrome_bits_per_second": 1633893321.69302,
+    "decoding_ns": 354.59590000000003,
+    "batch_per_shot_overhead_ns": 141.1525,
+    "single_call_overhead_ns": 564.8475,
+    "batch_call_overhead_ns": 648.3243
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.001,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 9904.231,
+     "syndromes": 5589.1528
+    },
+    "syndrome_sha256": "34be11a9e6e6cb048f92a1125d41c0d6a00b73d1b80a87867d9106be176f6dc8",
+    "imports": [
+     {
+      "ns": 2549404,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2541410,
+      "rss_kib": 480
+     },
+     {
+      "ns": 2445983,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2384556,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2509138,
+      "rss_kib": 540
+     }
+    ],
+    "construction_ns": [
+     481038,
+     149856,
+     126374,
+     137948,
+     127177
+    ],
+    "first_decode_ns": [
+     16264,
+     4928,
+     3369,
+     4797,
+     3740
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 2242.27784,
+     "p50": 1840.0,
+     "p95": 2951.0,
+     "p99": 6258.210000000043,
+     "p99.9": 32599.205999999293
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 1107.3326,
+     "p50": 1062.0,
+     "p95": 1626.0,
+     "p99": 2006.0400000000009,
+     "p99.9": 2476.006000000001
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 1556.525,
+     "p50": 1440.0,
+     "p95": 1777.0,
+     "p99": 2779.0300000000007,
+     "p99.9": 28655.137000000028
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       2226.4924,
+       2227.8499,
+       2264.1038,
+       2304.0575,
+       1769.6054
+      ],
+      "zero_ns_per_shot": [
+       806.5954,
+       834.5335,
+       808.6588,
+       837.3905,
+       806.9878
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       524.9917,
+       587.164,
+       585.3039,
+       505.822,
+       502.9424
+      ],
+      "zero_ns_per_shot": [
+       169.9489,
+       156.015,
+       165.5815,
+       142.6446,
+       141.1389
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       619.5345,
+       500.4581,
+       528.5109,
+       504.0075,
+       483.5157
+      ],
+      "zero_ns_per_shot": [
+       171.831,
+       137.9145,
+       128.4204,
+       124.7126,
+       124.5722
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       482.4009,
+       511.0135,
+       626.851,
+       518.31,
+       530.7389
+      ],
+      "zero_ns_per_shot": [
+       147.6222,
+       148.4416,
+       134.4816,
+       127.5345,
+       121.0066
+      ]
+     }
+    },
+    "cpu_utilization": 0.9998735740900141,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 0,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 80476,
+     "after_build": 80476,
+     "after_decode": 83448,
+     "peak": 83448
+    },
+    "defects_per_shot": 4.673,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 0,
+     "shared_shots": 10000,
+     "shared_logical_failures": 0
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 1929347.3018077987,
+    "syndrome_bits_per_second": 1562771314.4643168,
+    "decoding_ns": 383.8284,
+    "batch_per_shot_overhead_ns": 134.4816,
+    "single_call_overhead_ns": 1305.5184,
+    "batch_call_overhead_ns": 674.1772000000001
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "pymatching-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.025,
+   "seed": 20261224,
+   "timing": {
+    "shots": 8830,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 9927.0021,
+     "syndromes": 5660.3866
+    },
+    "syndrome_sha256": "d1f22ff99720bdf8ba29cef47045d6be0001d9d57dc78537db444f4c0033a033",
+    "imports": [
+     {
+      "ns": 276163124,
+      "rss_kib": 43652
+     },
+     {
+      "ns": 243795184,
+      "rss_kib": 43592
+     },
+     {
+      "ns": 290400400,
+      "rss_kib": 43644
+     },
+     {
+      "ns": 242851383,
+      "rss_kib": 43548
+     },
+     {
+      "ns": 240320609,
+      "rss_kib": 43560
+     }
+    ],
+    "construction_ns": [
+     4297886,
+     4040959,
+     3898893,
+     3953986,
+     4045204
+    ],
+    "first_decode_ns": [
+     1561598,
+     1264088,
+     1258429,
+     1423225,
+     1311944
+    ],
+    "latency_ns": {
+     "samples": 44150,
+     "mean": 47797.175243488105,
+     "p50": 42132.5,
+     "p95": 86724.19999999998,
+     "p99": 126285.09000000011,
+     "p99.9": null
+    },
+    "best_of_passes_ns": {
+     "samples": 8830,
+     "mean": 42930.951189127976,
+     "p50": 39137.5,
+     "p95": 71552.54999999997,
+     "p99": 105155.59999999977,
+     "p99.9": null
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 8830,
+     "mean": 4507.58912797282,
+     "p50": 4156.0,
+     "p95": 6810.199999999997,
+     "p99": 8902.169999999976,
+     "p99.9": null
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       43759.88029445073,
+       44478.89365798415,
+       46363.43941109853,
+       52612.54416761042,
+       44972.545866364664
+      ],
+      "zero_ns_per_shot": [
+       3912.437712344281,
+       2970.039750849377,
+       3042.6392978482445,
+       2978.280407701019,
+       3121.404530011325
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       44540.56409966025,
+       40520.42650056625,
+       42810.76998867497,
+       41107.40996602491,
+       40852.27406568517
+      ],
+      "zero_ns_per_shot": [
+       546.7938844847112,
+       532.6466591166478,
+       537.0942242355605,
+       534.781993204983,
+       551.2428086070215
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       40665.34994337486,
+       40224.426387315965,
+       40034.19241223103,
+       40861.565345413364,
+       40225.39297848244
+      ],
+      "zero_ns_per_shot": [
+       475.5600226500566,
+       485.68165345413365,
+       475.0088335220838,
+       501.2246885617214,
+       464.76081540203853
+      ]
+     },
+     "8830": {
+      "ns_per_shot": [
+       40318.67168742922,
+       43993.76296715742,
+       45598.68006795017,
+       40890.51653454133,
+       39784.962740656854
+      ],
+      "zero_ns_per_shot": [
+       480.70056625141564,
+       465.79139297848246,
+       493.424348810872,
+       466.1908267270668,
+       465.7586636466591
+      ]
+     }
+    },
+    "cpu_utilization": 0.9988223395397133,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 20.0,
+    "rss_kib": {
+     "before_build": 97252,
+     "after_build": 97636,
+     "after_decode": 99992,
+     "peak": 99992
+    },
+    "defects_per_shot": 104.31030577576443,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 235,
+     "shared_shots": 8830,
+     "shared_logical_failures": 235
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 24455.548248094954,
+    "syndrome_bits_per_second": 19808994.08095691,
+    "decoding_ns": 40424.32570781426,
+    "batch_per_shot_overhead_ns": 466.1908267270668,
+    "single_call_overhead_ns": 3689.809173272933,
+    "batch_call_overhead_ns": 2576.4484711211776
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 220.365,
+    "single_bytes_per_decode": 7083.68,
+    "batch_calls_per_extra_shot": 180.83,
+    "batch_bytes_per_extra_shot": 4333.12
+   }
+  },
+  {
+   "decoder": "rust-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.025,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 11387.0449,
+     "syndromes": 8178.2515
+    },
+    "syndrome_sha256": "d1f22ff99720bdf8ba29cef47045d6be0001d9d57dc78537db444f4c0033a033",
+    "imports": [
+     {
+      "ns": 2513015,
+      "rss_kib": 520
+     },
+     {
+      "ns": 2614733,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2487382,
+      "rss_kib": 540
+     },
+     {
+      "ns": 2515919,
+      "rss_kib": 516
+     },
+     {
+      "ns": 2677402,
+      "rss_kib": 548
+     }
+    ],
+    "construction_ns": [
+     403130,
+     121629,
+     74998,
+     70401,
+     70210
+    ],
+    "first_decode_ns": [
+     23560,
+     13990,
+     9397,
+     8139,
+     8171
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 16035.23398,
+     "p50": 13977.0,
+     "p95": 32190.44999999996,
+     "p99": 45002.34000000007,
+     "p99.9": 62710.0579999998
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 15168.0523,
+     "p50": 13548.0,
+     "p95": 29235.64999999999,
+     "p99": 39617.97000000002,
+     "p99.9": 51845.40400000008
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 788.2649,
+     "p50": 728.0,
+     "p95": 886.0,
+     "p99": 1418.0400000000009,
+     "p99.9": 7003.864000001195
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       16989.7852,
+       16313.9522,
+       16082.7546,
+       16221.9404,
+       16835.4123
+      ],
+      "zero_ns_per_shot": [
+       822.1278,
+       816.9311,
+       818.1966,
+       814.9353,
+       806.7632
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       15499.9191,
+       15542.5019,
+       15244.8306,
+       15566.3184,
+       15346.893
+      ],
+      "zero_ns_per_shot": [
+       173.4063,
+       168.4557,
+       163.3431,
+       158.7474,
+       145.3027
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       16315.4675,
+       15411.3431,
+       15237.8804,
+       15194.0399,
+       15148.1038
+      ],
+      "zero_ns_per_shot": [
+       158.9939,
+       149.4285,
+       146.8546,
+       140.0313,
+       131.5291
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       15151.656,
+       16002.7048,
+       15486.764,
+       15706.9434,
+       15490.6554
+      ],
+      "zero_ns_per_shot": [
+       145.6615,
+       155.9581,
+       138.021,
+       133.1337,
+       120.586
+      ]
+     }
+    },
+    "cpu_utilization": 0.9990551834920908,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 2,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 80704,
+     "after_build": 80704,
+     "after_decode": 83648,
+     "peak": 83648
+    },
+    "defects_per_shot": 104.3006,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 636,
+     "shared_shots": 8830,
+     "shared_logical_failures": 563
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 64555.04781288983,
+    "syndrome_bits_per_second": 52289588.72844076,
+    "decoding_ns": 15352.634399999999,
+    "batch_per_shot_overhead_ns": 138.021,
+    "single_call_overhead_ns": 589.979,
+    "batch_call_overhead_ns": 678.9101
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  },
+  {
+   "decoder": "rust-joining-logicals",
+   "output": "logicals",
+   "noise": "phenomenological",
+   "distance": 9,
+   "probability": 0.025,
+   "seed": 20261224,
+   "timing": {
+    "shots": 10000,
+    "syndrome_bits": 810,
+    "simulation_ns_per_shot": {
+     "errors": 10383.2596,
+     "syndromes": 6383.5585
+    },
+    "syndrome_sha256": "d1f22ff99720bdf8ba29cef47045d6be0001d9d57dc78537db444f4c0033a033",
+    "imports": [
+     {
+      "ns": 2550322,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2589886,
+      "rss_kib": 524
+     },
+     {
+      "ns": 2528564,
+      "rss_kib": 484
+     },
+     {
+      "ns": 2772468,
+      "rss_kib": 488
+     },
+     {
+      "ns": 4000344,
+      "rss_kib": 484
+     }
+    ],
+    "construction_ns": [
+     563420,
+     173906,
+     106946,
+     91463,
+     75955
+    ],
+    "first_decode_ns": [
+     40597,
+     26028,
+     11643,
+     10223,
+     8412
+    ],
+    "latency_ns": {
+     "samples": 50000,
+     "mean": 16238.51728,
+     "p50": 14627.0,
+     "p95": 27200.499999999956,
+     "p99": 40026.0,
+     "p99.9": 64043.82699999716
+    },
+    "best_of_passes_ns": {
+     "samples": 10000,
+     "mean": 14800.7444,
+     "p50": 14003.0,
+     "p95": 22457.449999999993,
+     "p99": 28544.170000000006,
+     "p99.9": 37312.291000000056
+    },
+    "zero_syndrome_call_ns": {
+     "samples": 10000,
+     "mean": 980.7,
+     "p50": 748.0,
+     "p95": 1465.0499999999993,
+     "p99": 1867.180000000004,
+     "p99.9": 24320.28800000006
+    },
+    "batches": {
+     "1": {
+      "ns_per_shot": [
+       15832.167,
+       15780.9019,
+       16992.5818,
+       15945.795,
+       15893.4283
+      ],
+      "zero_ns_per_shot": [
+       768.0088,
+       770.6222,
+       810.1521,
+       814.1947,
+       812.1167
+      ]
+     },
+     "32": {
+      "ns_per_shot": [
+       15314.6032,
+       15179.7039,
+       14831.9778,
+       14847.7998,
+       14833.7603
+      ],
+      "zero_ns_per_shot": [
+       176.5593,
+       172.7052,
+       170.5107,
+       169.4283,
+       174.9955
+      ]
+     },
+     "1024": {
+      "ns_per_shot": [
+       14792.7967,
+       15185.1745,
+       14719.865,
+       14938.4855,
+       14822.376
+      ],
+      "zero_ns_per_shot": [
+       153.4535,
+       154.0437,
+       142.0781,
+       144.466,
+       149.0495
+      ]
+     },
+     "10000": {
+      "ns_per_shot": [
+       15287.4277,
+       14904.5885,
+       14804.2007,
+       14842.7241,
+       14742.9728
+      ],
+      "zero_ns_per_shot": [
+       150.7829,
+       160.779,
+       160.1444,
+       209.9938,
+       247.7613
+      ]
+     }
+    },
+    "cpu_utilization": 0.9990667827154764,
+    "events_per_shot": {
+     "page_faults": 0.0
+    },
+    "involuntary_context_switches": 1,
+    "steal_ms": 10.0,
+    "rss_kib": {
+     "before_build": 80620,
+     "after_build": 80620,
+     "after_decode": 83552,
+     "peak": 83552
+    },
+    "defects_per_shot": 104.3006,
+    "outcomes": {
+     "syndrome_mismatches": null,
+     "logical_failures": 570,
+     "shared_shots": 8830,
+     "shared_logical_failures": 507
+    },
+    "agreement": {
+     "shots": 10000,
+     "different": 0
+    },
+    "single_matches_batch": true
+   },
+   "stages": {
+    "shots_per_second": 67373.07742586147,
+    "syndrome_bits_per_second": 54572192.71494779,
+    "decoding_ns": 14681.945099999999,
+    "batch_per_shot_overhead_ns": 160.779,
+    "single_call_overhead_ns": 587.221,
+    "batch_call_overhead_ns": 649.3731
+   },
+   "allocations": {
+    "shots": 200,
+    "single_calls_per_decode": 3.015,
+    "single_bytes_per_decode": 456.68,
+    "batch_calls_per_extra_shot": -0.01,
+    "batch_bytes_per_extra_shot": -0.96
+   }
+  }
+ ]
+}

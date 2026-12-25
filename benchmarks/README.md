@@ -50,6 +50,33 @@ Union-find is less accurate. These are the logical failures in the same 10,000 s
 
 [results/logical-flips](results/logical-flips) holds the runs behind idea 3 in the same document.
 
+### The joining-edge forest
+
+[results/joining-edges](results/joining-edges) compares `forest="joining"` with the default forest and PyMatching at commit `844798f`. All three return only the logical flips.
+
+- Joining is 2.0x to 3.6x faster than PyMatching across the 16 workloads. No repeat came out slower.
+- Its speed is close to the default's: 0.88x to 1.22x. Most differences change direction between runs or repeats. At L = 17, p = 0.1 joining was faster in both runs, by 1.11x and 1.14x. At L = 17, p = 0.05 it was slower in both, at 0.98x and 0.94x.
+
+These are the logical failures on the shots that all three decoders finished, for the workloads with at least 200 failures of the default:
+
+| Noise | L | p | Shots | PyMatching | Joining | Default | Speedup over PyMatching |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| perfect | 5 | 0.05 | 10,000 | 615 | 825 | 869 | 1.96x |
+| perfect | 9 | 0.05 | 10,000 | 154 | 237 | 247 | 2.03x |
+| perfect | 17 | 0.08 | 6,447 | 583 | 887 | 955 | 3.03x |
+| perfect | 17 | 0.1 | 3,133 | 1,239 | 1,407 | 1,467 | 3.55x |
+| faulty | 9 | 0.025 | 8,152 | 217 | 470 | 517 | 2.68x |
+
+The other workloads have too few failures to compare, and joining failed more often in two of them. [experiments/README.md](../experiments/README.md#building-corrections-from-joining-edges-helps-but-leaves-most-of-the-gap) has the accuracy measurement.
+
+The numbers come from `quiet.json`, which ran alone. Other work overlapped the start of `overlapped.json`, so it only shows how much runs differ. To print the speeds:
+
+```sh
+R=benchmarks/results/joining-edges/quiet.json
+uv run benchmarks/compare.py rust-joining-logicals --old-decoder pymatching-logicals --old $R --new $R
+uv run benchmarks/compare.py rust-joining-logicals --old-decoder rust-logicals --old $R --new $R
+```
+
 ## What runs
 
 | Noise | Problem |
