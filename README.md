@@ -1,12 +1,12 @@
 # QUTRIC
 
-QUTRIC is a research library for decoding the [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface.
+QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface. A qutrit has three levels where a qubit has two, so its errors add modulo 3 and carry a sign. The goal is a decoder that is fast and accurate next to the existing qutrit decoders.
 
-It builds noisy circuits with [Stim](https://github.com/quantumlib/Stim), and checks its Rust decoders against a readable Python reference. The Rust decoders are 1.5x to 3.0x faster than [PyMatching](https://github.com/oscarhiggott/PyMatching) at returning a full correction, but PyMatching is still more accurate: at L = 17 and p = 5%, it failed on 11 of 10,000 shots and union-find on 29. The goal now is to close that gap and stay faster.
+**The qutrit decoder is in progress.** The qutrit lattice and noise sampling work today, with erasures and repeated noisy measurements, and nothing decodes them yet. **Every published result here is for qubits**, from the finished qubit version that the qutrit one is built beside. This picture is one of them:
 
-![Decoding time of each decoder by distance and error rate](benchmarks/results/2026-12-24-4bda5c5/scaling.png)
+![Decoding time of each qubit decoder by distance and error rate](benchmarks/results/2026-12-24-4bda5c5/scaling.png)
 
-The [benchmarks](benchmarks/README.md) have every timing, and one of the speedups is within noise. Our union-find [thresholds](experiments/README.md) are not a reproduction of the paper's: all of ours are higher. The published runs [probably grew some clusters twice per round](docs/research.md#duplicate-roots-would-explain-most-of-the-gap), which is an inference, because we cannot see their code.
+On qubits, the Rust decoders are 1.5x to 3.0x faster than [PyMatching](https://github.com/oscarhiggott/PyMatching) at returning a full correction, but PyMatching is more accurate: at L = 17 and p = 5%, it failed on 11 of 10,000 shots and union-find on 29. The [benchmarks](benchmarks/README.md) have every timing, and the [experiments](experiments/README.md) have the thresholds. None of these numbers carry over to qutrits.
 
 You can [report bugs and suggest ideas](https://github.com/mw2000/QUTRIC/issues) here on GitHub.
 
@@ -20,28 +20,22 @@ cd QUTRIC
 .agents/setup
 ```
 
-Then decode a batch of samples with `uv run python`:
+Then sample qutrit syndromes with `uv run python`:
 
 ```python
-from qutric import ToricCode, UnionFindDecoder
-from qutric.circuits import code_capacity
-from qutric.noise import DataNoise
+from qutric.qutrit import QutritDataNoise, QutritToricCode, sample_memory
 
-code = ToricCode(distance=5)
-samples = code_capacity(code, DataNoise(depolarizing=0.05)).sample(shots=1000, seed=1)
-syndromes = samples.syndromes[:, 0]
-
-corrections = UnionFindDecoder(distance=5, growth="weighted").decode_batch(syndromes)
-assert (code.syndrome(corrections) == syndromes).all()
-failures = (code.logical_flips(corrections) != samples.logical_flips).any(axis=1).sum()
-print(f"{failures} logical failures in 1000 shots")
+code = QutritToricCode(distance=5)
+noise = QutritDataNoise(depolarizing=0.05)
+samples = sample_memory(code, noise, measurement=0.01, noisy_rounds=5, shots=1000, seed=1)
+print(samples.syndromes.shape)  # (1000, 6, 50): shots, detector layers, checks
 ```
 
-[docs/usage.md](docs/usage.md) covers the other decoders, circuit-level noise and the limits. [docs/conventions.md](docs/conventions.md) defines the array layouts.
+[docs/qutrit-conventions.md](docs/qutrit-conventions.md) defines the signs, array layouts and noise models. For qubits, [docs/usage.md](docs/usage.md) shows how to decode, and [docs/conventions.md](docs/conventions.md) defines the layouts.
 
 #### Testing
 
-A seeded simulator, a fuzzer and an end-to-end suite check that every correction explains its syndrome, and that Rust and Python agree bit for bit:
+The tests check the qutrit code with GF(3) matrices and state vectors. For the qubit decoders, a seeded simulator, a fuzzer and an end-to-end suite check that every correction explains its syndrome, and that Rust and Python agree bit for bit:
 
 ```bash
 uv run pytest

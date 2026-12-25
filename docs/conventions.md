@@ -1,4 +1,6 @@
-# Conventions
+# Qubit conventions
+
+The qutrit code has its own [conventions](qutrit-conventions.md), with signs and directed edges.
 
 This file is the source of truth for numbering, signs and array layouts. `python/qutric/lattice.py` implements it, and `tests/test_lattice.py` checks it against GF(2) parity-check matrices for L = 2, 3, 4, 5 and 8, exhaustively for L = 2 and 3.
 

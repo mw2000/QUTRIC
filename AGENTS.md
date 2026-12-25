@@ -1,11 +1,19 @@
 # QUTRIC
 
-Union-find decoding for the toric code: Python for circuits, reference algorithms and
-experiments, Rust for the fast decoder. `docs/conventions.md` is the source of truth for
-numbering, signs and array layouts. Read it before touching anything that indexes a qubit.
+Union-find decoding for the **qutrit** toric code: Python for lattices, sampling, reference
+algorithms and experiments, Rust for the fast decoder.
 
-The current goal is to close the accuracy gap with PyMatching on toric codes while staying faster
-than PyMatching. Report speed and logical failures together, never one alone.
+The current goal is a fast, accurate union-find decoder for qutrit toric codes, compared with
+existing qutrit decoders. Report speed and logical failures together, never one alone.
+
+The repository holds two versions. Name the version whenever you report a result.
+
+| Version | Code | Source of truth | State |
+| --- | --- | --- | --- |
+| Qutrit | `python/qutric/qutrit/` | `docs/qutrit-conventions.md` | In progress |
+| Qubit | `python/qutric/*.py` | `docs/conventions.md` | Finished. Keep it working |
+
+Read the conventions of the version you work on before touching anything that indexes an edge.
 
 ## Commands
 
@@ -28,12 +36,16 @@ it too; add `--manifest-path benchmarks/native/Cargo.toml` to check it.
 
 - Correctness comes before speed, and speed before convenience.
 - Identify edges by ID, never by endpoints: at L = 2 two edges can join the same pair of nodes.
+- Qutrit edges have a direction: `[tail, head]`, and power k adds k to the tail's charge and -k to
+  the head's. Swapping the ends is a sign error. Store -1 as 2, and widen uint8 before long sums.
 - A correction that leaves a nonzero syndrome is a decoder bug. A correction that leaves a
   logical operator is a logical failure. Count and report them separately.
 - Two decoders may return different valid corrections. Compare syndromes and logical outcomes,
   not correction bits.
 - Every random function takes an explicit seed or generator. Record the seed with the result.
-- Never compare thresholds from different noise models.
+- Never compare thresholds from different noise models, or qubit numbers with qutrit numbers.
+- Qutrit rates are the total chance of any error. Convert a paper's rate before comparing.
+- Stim only samples qubits and PyMatching only decodes them. Sample qutrits with `sample_memory`.
 - Check inputs at public boundaries and raise a specific error. Assert internal invariants.
 - Rust: `qutric-core` and `qutric-decoder` must not depend on Python. No allocation in the
   decoding hot path. `unsafe` is denied; an exception needs a benchmark and a safety comment.

@@ -1,6 +1,8 @@
-# Using QUTRIC
+# Using the qubit decoders
 
-This page covers the decoders, circuit-level sampling and what QUTRIC does not support. Array layouts are in [conventions.md](conventions.md), and the full interface of the Rust decoders is in [_native.pyi](../python/qutric/_native.pyi).
+This page covers qubits only. The qutrit decoder is in progress, and its lattice and sampling are in [qutrit-conventions.md](qutrit-conventions.md).
+
+It covers the decoders, circuit-level sampling and what QUTRIC does not support. Array layouts are in [conventions.md](conventions.md), and the full interface of the Rust decoders is in [_native.pyi](../python/qutric/_native.pyi).
 
 ## Choose a decoder
 
