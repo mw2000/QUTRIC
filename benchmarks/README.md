@@ -14,21 +14,27 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 ## Qutrit decoders
 
-**How QUTRIC's qutrit union-find compares in speed with the clustering decoder is open until new times are in.** The clustering decoder of Anwar et al. and Watson et al. is ours, written in Rust from the papers. The version timed at commit `210aab3` kept some clusters joined that the paper splits again at the next level. It is fixed, and all decoders are being timed again. The accuracy comparison is also still running and will be in [experiments/qutrit](../experiments/qutrit/README.md).
+**QUTRIC's qutrit union-find is the fastest qutrit decoder we timed, by a small margin.** The next one, the clustering decoder of Anwar et al. and Watson et al., takes 1.15 to 1.74 times as long. We wrote that decoder in Rust from the papers, so the margin compares two of our programs and not the authors' code.
 
 Each row compares with `qutrit-rust`, which returns a full correction, on the Z-error sector alone:
 
 | Decoder | Whose code | Time against `qutrit-rust` |
 | --- | --- | --- |
-| Matching-based clustering (Hutter et al.) | Ours, Rust, not optimized | 3.5x to 570x |
-| qLDPC 0.5.1 `GUFDecoder` | Its authors', pure Python | 270x to 700x |
-| Minimum weight by integer program | HiGHS through SciPy | 16,000x to 115,000x |
+| Clustering (Anwar et al., Watson et al.) | Ours, Rust | 1.15x to 1.74x |
+| Matching-based clustering (Hutter et al.) | Ours, Rust, not optimized | 5.5x to 740x |
+| qLDPC 0.5.1 `GUFDecoder` | Its authors', pure Python | 430x to 810x |
+| Minimum weight by integer program | HiGHS through SciPy | 24,000x to 146,000x |
 
-- Returning only the logical shifts makes union-find 1.13x to 1.43x faster than its full correction. Clustering has no such mode here, so do not compare the two as like with like.
+- Union-find has the lower median batch time in all 15 workloads of `qutrit-full` and all 4 of `qutrit-all`. In two of them, L = 17 at p = 0.03 and L = 3 with noisy rounds, the spread between repeats includes a tie.
+- The slowest 1% of single calls do not separate the two: the 99th percentiles are within 7% of each other on 8 of the 15 workloads of `qutrit-full`, and clustering has the lower one on 3 of those.
+- On the same 10,000 shots, union-find failed 901 times and clustering 1,186 times at L = 17, p = 0.1, and 611 against 833 times at L = 9, p = 0.03 with noisy rounds. At L = 5, p = 0.05 clustering failed less often, 282 against 292 times. Most other workloads have too few failures to compare. The full accuracy comparison is still running and will be in [experiments/qutrit](../experiments/qutrit/README.md).
+- Returning only the logical shifts takes 0.73x to 1.66x the time of a full correction. It is faster on most workloads with noisy rounds, and mostly within the spread otherwise.
 - The gap to the matching-based decoder says little about that method. Our version updates a dense table of distances after every merge, which grows as the cube of the number of charges. Its authors sketch a local version that we did not write.
 - The gap to qLDPC compares compiled Rust with Python.
 
-[results/qutrit-full](results/qutrit-full/summary.md) has the compiled decoders and [results/qutrit-all](results/qutrit-all/summary.md) adds the slow ones, both at commit `210aab3` on one CPU of a shared virtual machine. Their clustering rows are the outdated ones.
+[results/qutrit-full](results/qutrit-full/summary.md) has the compiled decoders and [results/qutrit-all](results/qutrit-all/summary.md) adds the slow ones, both at commit `5d61259` on one CPU of a shared virtual machine.
+
+![Decoding time by distance](results/qutrit-full/qutrit-times.png)
 
 ```sh
 uv run benchmarks/suite.py --config qutrit-full --out benchmarks/results/<name>
