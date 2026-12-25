@@ -92,6 +92,58 @@ Matching fails less often at every point, and its lead grows with L below thresh
 
 All three decoders saw the same errors: 100,000 shots per point with perfect measurement and 200,000 with a perfect final round.
 
+## Building corrections from joining edges helps, but leaves most of the gap
+
+**On large lattices this rule closes less than a fifth of the gap to matching, and it does not move the threshold.** Union-find ends with clusters of grown edges, and any spanning forest of them gives a valid correction. The default forest is a breadth-first search over all grown edges. The option `forest="joining"` keeps only the edges that joined two different clusters, taking the edges that each growth step completes in increasing ID. Growth and the final clusters are the same.
+
+All three decoders saw the same errors. These rows cover every point near threshold, with 200,000 shots each, and every 95% interval on the change excludes zero:
+
+| Noise | Failures against the default | Gap to matching closed, smallest L | Gap to matching closed, largest L |
+| --- | --- | --- | --- |
+| Perfect measurement, p = 9.5% to 10.7% | 2.7% to 5.3% fewer | 65% to 74% at L = 10 | 17% to 20% at L = 34 |
+| Perfect final round, p = 2.4% to 3.0% | 10.7% to 13.2% fewer | 49% to 55% at L = 6 | 15% to 18% at L = 18 |
+| Periodic time, p = 2.4% to 3.0% | 9.1% to 14.4% fewer | 40% to 46% at L = 6 | 16% to 18% at L = 18 |
+
+| Threshold, with full range | Default | Joining | Matching |
+| --- | --- | --- | --- |
+| Perfect measurement | 9.98% [9.95%, 10.00%] | 9.98% [9.95%, 10.01%] | 10.33% [10.27%, 10.36%] |
+| Perfect final round | 2.68% [2.63%, 2.70%] | 2.67% [2.61%, 2.69%] | above the sampled range |
+| Periodic time | 2.66% [2.65%, 2.66%] | 2.65% [2.64%, 2.66%] | 2.93% [2.89%, 2.94%] |
+
+The fits with a perfect final round are poor (χ²/dof 144/34 for joining), and so is the periodic matching fit (431/34).
+
+Below threshold the gain is similar where it can be measured. At p = 8% with perfect measurement it is 5.9% to 6.5%, and at p = 2.2% with a perfect final round 9.4% to 13.0%. These points had too few failures to show a difference either way:
+
+- Perfect measurement, 1,000,000 shots: L = 18 at p = 4%, and L = 26 and 34 at p = 4% and 5%. At L = 26, p = 5% joining failed 16% more often, with an interval from 5% fewer to 38% more.
+- Perfect final round, 500,000 shots: L = 10 at p = 1%, L = 14 at p = 1% and 1.4%, and L = 18 at p = 1%, 1.4% and 1.8%.
+
+Joining costs about the same time as the default and is 2.0x to 3.6x faster than PyMatching when all three return only the logical flips. [benchmarks/](../benchmarks/README.md#the-joining-edge-forest) has the timings.
+
+### Shots with a wrapping cluster hold most of the gap
+
+Two forests can disagree about a logical operator only if a cluster wraps around the torus ([Wu et al.](https://arxiv.org/abs/2211.03288), Section 4.4.2). No forest rule can fix the other failures. The syndrome alone decides whether a cluster wraps, so a decoder could hand just those shots to matching. We counted what that would give, on 400,000 shots per point with perfect measurement and 200,000 with a perfect final round:
+
+| Noise | L | Wrapped shots | Default failures | Matching on wrapped shots only | Matching on all shots | Gap closed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Perfect measurement, p = 8% | 18 | 6.9% | 27,442 | 20,928 | 21,693 | 113% ± 6% |
+| Perfect measurement, p = 8% | 34 | 2.3% | 9,499 | 6,389 | 5,785 | 84% ± 4% |
+| Perfect measurement, p = 9.9% | 34 | 21.4% | 102,400 | 81,697 | 78,720 | 87% ± 2% |
+| Perfect final round, p = 2.2% | 10 | 3.6% | 4,548 | 2,342 | 2,492 | 107% ± 5% |
+| Perfect final round, p = 2.2% | 18 | 0.8% | 1,092 | 392 | 263 | 84% ± 5% |
+| Perfect final round, p = 2.6% | 18 | 8.3% | 12,067 | 4,898 | 3,481 | 83% ± 1% |
+
+Above 100% the combination fails less often than matching alone, which happens on the smaller lattices. The share falls as L grows, so larger lattices may keep more of the gap. These are counts from decoding every shot with both decoders. Nobody has built or timed the combination.
+
+### The rule is not new
+
+[qsurface](https://qsurface.readthedocs.io/en/latest/decoders/unionfind.html) has it as `dynamic_forest`, and [Karil et al.](https://arxiv.org/abs/2612.11609) use it as a baseline. A brief search found no published accuracy gain. [Chan and Benjamin](https://arxiv.org/abs/2305.18534) argue that the choice of tree should not visibly change accuracy, at least in the gradient below threshold.
+
+```sh
+uv run python experiments/joining_edges.py run experiments/configs/joining-*.toml
+uv run python experiments/joining_edges.py wrapped       # failures with and without a wrapping cluster
+uv run python experiments/joining_edges.py report        # every point, with intervals
+```
+
 ## Reproduce it
 
 ```sh

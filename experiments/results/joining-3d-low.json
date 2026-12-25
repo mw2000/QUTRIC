@@ -1,0 +1,45 @@
+{
+  "experiment": {
+    "name": "joining-3d-low",
+    "noise": "phenomenological",
+    "decoders": [
+      "joining",
+      "rust_weighted",
+      "pymatching"
+    ],
+    "distances": [
+      6,
+      10,
+      14,
+      18
+    ],
+    "probabilities": [
+      0.01,
+      0.014,
+      0.018,
+      0.022
+    ],
+    "shots": 500000,
+    "seed": 20261225
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "pymatching": "2.4.0",
+        "fusion-blossom": "0.2.13"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "481b6e5417b3818c380405212a74150269f845bd",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-24T21:56:15Z"
+    }
+  ]
+}
