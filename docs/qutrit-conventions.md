@@ -98,3 +98,21 @@ Repeated measurement gives T detector layers. The detector of a check in round t
 | Measurement | A check outcome shifts by 1 or 2, each with probability q/2 |
 
 Papers define p differently, so convert before comparing.
+
+Channels combine: their powers add modulo 3.
+
+## Samples hold what the decoder sees and what really happened
+
+`python/qutric/qutrit/noise.py` draws errors with seeded NumPy, because Stim only handles qubits. `sample_memory(code, noise, shots=…, seed=…, measurement=q, noisy_rounds=T)` applies data noise before each of T + 1 rounds. The first T rounds report wrong charges with rate q, and the last is perfect, so there are T + 1 detector layers. The data errors before the perfect round count. With T = 0 this is the code-capacity model.
+
+| Field | Shape | Meaning |
+| --- | --- | --- |
+| `syndromes` | `(shots, T+1, 2*L*L)` | Detectors, stars first in each layer |
+| `erasures` | `(shots, T+1, 2*L*L)` or `None` | 1 where a qutrit was erased just before the layer |
+| `logical_shifts` | `(shots, 4)` | True shifts of Z₁, Z₂, X₁, X₂ |
+| `data_errors` | `(shots, T+1, 4*L*L)` | X powers, then Z powers, that struck just before each layer |
+| `measurement_errors` | `(shots, T, 2*L*L)` | How far each noisy round reported a charge too high |
+
+A decoder may use only `syndromes` and `erasures`. For the star sector, `syndromes[:, :, :L*L]` flattened over its last two axes follows the space-time node numbering, and `erasures` flattened the same way follows the space edges. Time edges are never erased.
+
+The same arguments replay the same samples for the same NumPy version. Changing the number of shots changes every shot, so record it with the seed.
