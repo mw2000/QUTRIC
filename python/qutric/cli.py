@@ -1,11 +1,13 @@
 """`qutric run` samples an experiment; `qutric analyze` fits and plots stored results."""
 
 import argparse
+import functools
 import json
 import os
 from dataclasses import asdict
 from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -18,14 +20,32 @@ from qutric.thresholds import (
     estimate_threshold,
 )
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
+
 NOISE_LABELS = {
     "code_capacity": "perfect measurement",
     "phenomenological": "L noisy rounds, one perfect round, q = p",
     "phenomenological_periodic": "L noisy rounds, periodic time, q = p",
 }
+MARKERS = "osD^vPX*"
+"""One per lattice size."""
 
 
 def main(argv: list[str] | None = None) -> None:
+    arguments = _parse(argv)
+    if arguments.command == "run":
+        experiment = Experiment.load(arguments.config)
+        report = functools.partial(print, flush=True)
+        print(run(experiment, arguments.output_dir, arguments.workers, report))
+    else:
+        assert arguments.command == "analyze"
+        for path in arguments.results:
+            _analyze(path, arguments.figures_dir)
+
+
+def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="qutric", description="Toric-code decoding experiments")
     commands = parser.add_subparsers(dest="command", required=True)
     run_parser = commands.add_parser("run", help="sample an experiment and store raw counts")
@@ -35,15 +55,7 @@ def main(argv: list[str] | None = None) -> None:
     analyze_parser = commands.add_parser("analyze", help="fit thresholds and draw the figure")
     analyze_parser.add_argument("results", type=Path, nargs="+", help="CSV files written by run")
     analyze_parser.add_argument("--figures-dir", type=Path, default=Path("experiments/figures"))
-    arguments = parser.parse_args(argv)
-    if arguments.command == "run":
-        experiment = Experiment.load(arguments.config)
-        report = lambda line: print(line, flush=True)  # noqa: E731
-        path = run(experiment, arguments.output_dir, arguments.workers, report)
-        print(path)
-    else:
-        for path in arguments.results:
-            _analyze(path, arguments.figures_dir)
+    return parser.parse_args(argv)
 
 
 def _analyze(path: Path, figures_dir: Path) -> None:
@@ -62,37 +74,46 @@ def _analyze(path: Path, figures_dir: Path) -> None:
     estimates = {}
     for decoder in experiment["decoders"]:
         points = Points.from_rows(rows, decoder)
-        estimate = estimates[decoder] = estimate_threshold(points)
-        crossings = {
-            f"{small}-{large}": crossing_interval(points, small, large)
-            for small, large in pairwise(sorted(experiment["distances"]))
-        }
-        fit, interval, full = estimate.main.fit, estimate.main.interval, estimate.range
-        if not _is_resolved(points, estimate):
-            # Fitting a crossing that was not sampled is extrapolation, however tight it looks.
-            summary[decoder] = {"p_th": None, "crossings_95": crossings}
-            print(f"{experiment['name']} {decoder}: the curves do not cross in the sampled range")
-            continue
-        summary[decoder] = {
-            "p_th": fit.p_th,
-            "statistical_95": interval,
-            "full_range": full,
-            "fit_p_value": fit.p_value,
-            "variants": [asdict(variant) for variant in estimate.variants],
-            "crossings_95": crossings,
-            "min_failures_per_point": int(points.failures.min()),
-        }
-        print(
-            f"{experiment['name']} {decoder}: p_th = {fit.p_th:.3%} "
-            f"[{interval[0]:.3%}, {interval[1]:.3%}] statistical 95%, "
-            f"[{full[0]:.3%}, {full[1]:.3%}] with analysis choices, "
-            f"chi2/dof = {fit.chi_squared:.1f}/{fit.degrees_of_freedom} (p = {fit.p_value:.2g})"
-        )
-        for sizes, found in crossings.items():
-            text = "not resolved" if found is None else "{:.3%} [{:.3%}, {:.3%}]".format(*found)
-            print(f"  L = {sizes} cross at {text}")
+        estimates[decoder] = estimate_threshold(points)
+        summary[decoder] = _summarize(points, estimates[decoder])
+        _print_summary(f"{experiment['name']} {decoder}", summary[decoder], estimates[decoder])
     path.with_suffix(".thresholds.json").write_text(json.dumps(summary, indent=2) + "\n")
     _plot(experiment, rows, estimates, figures_dir)
+
+
+def _summarize(points: Points, estimate: Estimate) -> dict:
+    crossings = {
+        f"{small:.0f}-{large:.0f}": crossing_interval(points, small, large)
+        for small, large in pairwise(np.unique(points.distance))
+    }
+    if not _is_resolved(points, estimate):
+        # Fitting a crossing that was not sampled is extrapolation, however tight it looks.
+        return {"p_th": None, "crossings_95": crossings}
+    return {
+        "p_th": estimate.main.fit.p_th,
+        "statistical_95": estimate.main.interval,
+        "full_range": estimate.range,
+        "fit_p_value": estimate.main.fit.p_value,
+        "variants": [asdict(variant) for variant in estimate.variants],
+        "crossings_95": crossings,
+        "min_failures_per_point": int(points.failures.min()),
+    }
+
+
+def _print_summary(name: str, summary: dict, estimate: Estimate) -> None:
+    if summary["p_th"] is None:
+        print(f"{name}: the curves do not cross in the sampled range")
+        return
+    fit, interval, full = estimate.main.fit, estimate.main.interval, estimate.range
+    print(
+        f"{name}: p_th = {fit.p_th:.3%} "
+        f"[{interval[0]:.3%}, {interval[1]:.3%}] statistical 95%, "
+        f"[{full[0]:.3%}, {full[1]:.3%}] with analysis choices, "
+        f"chi2/dof = {fit.chi_squared:.1f}/{fit.degrees_of_freedom} (p = {fit.p_value:.2g})"
+    )
+    for sizes, found in summary["crossings_95"].items():
+        text = "not resolved" if found is None else "{:.3%} [{:.3%}, {:.3%}]".format(*found)
+        print(f"  L = {sizes} cross at {text}")
 
 
 def _is_resolved(points: Points, estimate: Estimate) -> bool:
@@ -127,31 +148,7 @@ def _plot(
         )
         for axis, (decoder, estimate) in zip(axes[0], estimates.items(), strict=True):
             points = Points.from_rows(rows, decoder)
-            colors = plt.get_cmap("viridis")(np.linspace(0, 0.85, len(experiment["distances"])))
-            smooth = np.linspace(points.p.min(), points.p.max(), 200)
-            for distance, color, marker in zip(
-                experiment["distances"], colors, "osD^vPX*"[: len(colors)], strict=True
-            ):
-                one = points.select(points.distance == distance)
-                rate = one.failures / one.shots
-                low, high = clopper_pearson(one.failures, one.shots)
-                axis.errorbar(
-                    100 * one.p,
-                    rate,
-                    yerr=[rate - low, high - rate],
-                    fmt=marker,
-                    color=color,
-                    markersize=3.5,
-                    capsize=2,
-                    linewidth=1,
-                    label=f"L = {distance}",
-                )
-                axis.plot(
-                    100 * smooth,
-                    estimate.main.fit.predict(np.full_like(smooth, distance), smooth),
-                    color=color,
-                    linewidth=1,
-                )
+            _plot_curves(axis, points, estimate, plt.get_cmap("viridis"))
             title = "no crossing in the sampled range"
             if _is_resolved(points, estimate):
                 low, high = estimate.range
@@ -167,3 +164,32 @@ def _plot(
         figure.savefig(stem.with_suffix(".svg"), metadata={"Date": None})
         figure.savefig(stem.with_suffix(".png"), dpi=200)
         plt.close(figure)
+
+
+def _plot_curves(axis: "Axes", points: Points, estimate: Estimate, colormap: "Colormap") -> None:
+    """Measured rates with their 95% intervals, and the main fit through them."""
+    distances = np.unique(points.distance)
+    assert len(distances) <= len(MARKERS), "every size needs its own marker"
+    colors = colormap(np.linspace(0, 0.85, len(distances)))
+    smooth = np.linspace(points.p.min(), points.p.max(), 200)
+    for distance, color, marker in zip(distances, colors, MARKERS, strict=False):
+        one = points.select(points.distance == distance)
+        rate = one.failures / one.shots
+        low, high = clopper_pearson(one.failures, one.shots)
+        axis.errorbar(
+            100 * one.p,
+            rate,
+            yerr=[rate - low, high - rate],
+            fmt=marker,
+            color=color,
+            markersize=3.5,
+            capsize=2,
+            linewidth=1,
+            label=f"L = {distance:.0f}",
+        )
+        axis.plot(
+            100 * smooth,
+            estimate.main.fit.predict(np.full_like(smooth, distance), smooth),
+            color=color,
+            linewidth=1,
+        )

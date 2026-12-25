@@ -14,12 +14,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import OptimizeResult, least_squares
 from scipy.stats import beta, chi2
 
 # Decay exponents of the finite-size correction, chosen on matching data before any union-find run.
 OMEGA = 2.0
 OMEGAS = (1.0, 2.0, 3.0)
+
+STARTS_SCANNED = 21
+"""Trial thresholds across the sampled window before a fit."""
+STARTS_SOLVED = 3
+"""How many of the best trials are refined, in case the likelihood has several optima."""
 
 
 @dataclass(frozen=True)
@@ -31,13 +36,20 @@ class Points:
     shots: np.ndarray
     failures: np.ndarray
 
+    def __post_init__(self) -> None:
+        shapes = {np.shape(column) for column in (self.distance, self.p, self.shots, self.failures)}
+        if len(shapes) != 1:
+            raise ValueError(f"every column must have the same shape, got {sorted(shapes)}")
+        if np.any(self.failures < 0) or np.any(self.failures > self.shots):
+            raise ValueError("failures must lie between 0 and shots")
+
     @classmethod
     def from_rows(cls, rows: Sequence[dict], decoder: str) -> "Points":
         rows = [row for row in rows if row["decoder"] == decoder]
         if not rows:
             raise ValueError(f"no results for decoder {decoder!r}")
         columns = ("distance", "p", "shots", "failures")
-        return cls(*(np.array([row[c] for row in rows], dtype=float) for c in columns))
+        return cls(*(np.array([row[column] for row in rows], dtype=float) for column in columns))
 
     def select(self, mask: np.ndarray) -> "Points":
         return Points(self.distance[mask], self.p[mask], self.shots[mask], self.failures[mask])
@@ -91,8 +103,8 @@ class Estimate:
     def range(self) -> tuple[float, float]:
         """Covers the 95% interval of every variant: sampling error and analysis choices."""
         return (
-            min(v.interval[0] for v in self.variants),
-            max(v.interval[1] for v in self.variants),
+            min(variant.interval[0] for variant in self.variants),
+            max(variant.interval[1] for variant in self.variants),
         )
 
 
@@ -104,6 +116,8 @@ def clopper_pearson(
     failures: np.ndarray, shots: np.ndarray, confidence: float = 0.95
 ) -> tuple[np.ndarray, np.ndarray]:
     """Exact binomial interval for a logical error rate."""
+    if not 0 < confidence < 1:
+        raise ValueError(f"confidence must lie strictly between 0 and 1, got {confidence}")
     k, n = np.asarray(failures, dtype=float), np.asarray(shots, dtype=float)
     tail = (1 - confidence) / 2
     low = np.where(k > 0, beta.ppf(tail, np.maximum(k, 1), n - k + 1), 0.0)
@@ -113,6 +127,7 @@ def clopper_pearson(
 
 def _deviance_residuals(points: Points, probability: np.ndarray) -> np.ndarray:
     """Signed square roots whose squares sum to the binomial deviance."""
+    assert probability.shape == points.failures.shape
     q = np.clip(probability, 1e-12, 1 - 1e-12)
     n, k = points.shots, points.failures
     observed = np.clip(k / n, 1e-300, None)
@@ -129,6 +144,8 @@ def fit_threshold(
         raise ValueError(f"a degree {degree} fit needs three sizes and over {parameters} points")
     # Fit the offset from the window centre in units of the window, so every parameter is O(1).
     centre, width = points.p.mean(), np.ptp(points.p)
+    if width == 0:
+        raise ValueError("a fit needs more than one error rate")
 
     def unpack(theta: np.ndarray) -> Fit:
         p_th = centre + width * theta[0]
@@ -137,14 +154,15 @@ def fit_threshold(
     def residuals(theta: np.ndarray) -> np.ndarray:
         return _deviance_residuals(points, unpack(theta).predict(points.distance, points.p))
 
-    def solve(theta: np.ndarray):
+    def solve(theta: np.ndarray) -> OptimizeResult:
+        assert len(theta) == parameters
         return least_squares(residuals, theta, x_scale="jac", method="trf")
 
     if start is None:
         # The likelihood can have local optima in p_th, so scan it and solve the rest linearly.
         starts = []
-        for offset in np.linspace(-0.5, 0.5, 21):
-            nu = 1.5
+        nu = 1.5
+        for offset in np.linspace(-0.5, 0.5, STARTS_SCANNED):
             x = (points.p - centre - width * offset) * points.distance ** (1 / nu)
             powers = np.vander(x, degree + 1, increasing=True)
             design = np.column_stack([powers, _decay(points.distance, omega)])
@@ -152,7 +170,8 @@ def fit_threshold(
             coefficients = np.linalg.lstsq(design, rate, rcond=None)[0]
             theta = np.array([offset, np.log(nu), *coefficients])
             starts.append((np.sum(residuals(theta) ** 2), tuple(theta)))
-        result = min((solve(np.array(t)) for _, t in sorted(starts)[:3]), key=lambda r: r.cost)
+        best = sorted(starts)[:STARTS_SOLVED]
+        result = min((solve(np.array(theta)) for _, theta in best), key=lambda found: found.cost)
     else:
         offset = (start.p_th - centre) / width
         result = solve(np.array([offset, np.log(start.nu), *start.coefficients, start.correction]))
@@ -169,24 +188,30 @@ def fit_threshold(
 
 
 def _variant(
-    label: str, points: Points, degree: int, omega: float, bootstrap: int, seed: int
+    label: str, points: Points, *, degree: int, omega: float, bootstrap: int, seed: int
 ) -> Variant:
+    assert bootstrap >= 1
     fit = fit_threshold(points, degree, omega)
     rng = np.random.default_rng(seed)
     samples = [
         fit_threshold(points.resample(rng), degree, omega, start=fit).p_th for _ in range(bootstrap)
     ]
     low, high = np.quantile(samples, [0.025, 0.975])
+    assert low <= high
     return Variant(label, fit, (float(low), float(high)))
 
 
 def estimate_threshold(points: Points, bootstrap: int = 1000, seed: int = 0) -> Estimate:
-    variants = [_variant("main", points, 2, OMEGA, bootstrap, seed)]
-    for omega in OMEGAS:
-        if omega != OMEGA:
-            variants.append(_variant(f"omega {omega:g}", points, 2, omega, bootstrap, seed))
-    variants.append(_variant("cubic", points, 3, OMEGA, bootstrap, seed))
-    return Estimate(tuple(variants))
+    """Fit the points in every way the module docstring lists, the main fit first."""
+    choices = [("main", 2, OMEGA)]
+    choices += [(f"omega {omega:g}", 2, omega) for omega in OMEGAS if omega != OMEGA]
+    choices += [("cubic", 3, OMEGA)]
+    return Estimate(
+        tuple(
+            _variant(label, points, degree=degree, omega=omega, bootstrap=bootstrap, seed=seed)
+            for label, degree, omega in choices
+        )
+    )
 
 
 def crossing(points: Points, small: int, large: int, degree: int = 2) -> float | None:
@@ -215,7 +240,7 @@ def crossing_interval(
     value = crossing(points, small, large)
     rng = np.random.default_rng(seed)
     samples = [crossing(points.resample(rng), small, large) for _ in range(bootstrap)]
-    found = [s for s in samples if s is not None]
+    found = [sample for sample in samples if sample is not None]
     # Dropping resamples without a crossing would narrow the interval, so refuse instead.
     if value is None or len(found) < 0.99 * bootstrap:
         return None

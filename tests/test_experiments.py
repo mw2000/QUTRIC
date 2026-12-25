@@ -69,18 +69,20 @@ def test_baselines_find_a_minimum_weight_correction(name: str, distance: int) ->
 
 def test_results_do_not_depend_on_workers_or_interruption(tmp_path) -> None:
     experiment = Experiment(
-        "demo",
-        "phenomenological_periodic",
-        ("reference_weighted", "rust_weighted"),
-        (3, 4),
-        (0.03, 0.08),
-        700,
-        5,
+        name="demo",
+        noise="phenomenological_periodic",
+        decoders=("reference_weighted", "rust_weighted"),
+        distances=(3, 4),
+        probabilities=(0.03, 0.08),
+        shots=700,
+        seed=5,
     )
 
     def outcomes(path):
         rows = load_results(path)
-        return [{k: v for k, v in row.items() if k != "decode_seconds"} for row in rows]
+        for row in rows:
+            del row["decode_seconds"]
+        return rows
 
     whole = run(experiment, tmp_path / "whole", workers=1)
     interrupted = run(experiment, tmp_path / "interrupted", workers=2)
@@ -96,7 +98,15 @@ def test_results_do_not_depend_on_workers_or_interruption(tmp_path) -> None:
 
 
 def test_threshold_fit_recovers_a_known_threshold() -> None:
-    truth = Fit(0.099, 1.5, (0.27, 1.6, 2.0), 0.02, OMEGA, 0.0, 0)
+    truth = Fit(
+        p_th=0.099,
+        nu=1.5,
+        coefficients=(0.27, 1.6, 2.0),
+        correction=0.02,
+        omega=OMEGA,
+        chi_squared=0.0,
+        degrees_of_freedom=0,
+    )
     distance, p = map(np.ravel, np.meshgrid([10.0, 18.0, 26.0, 34.0], np.linspace(0.092, 0.105, 9)))
     shots = np.full(len(p), 100_000.0)
     failures = np.random.default_rng(3).binomial(100_000, truth.predict(distance, p))
