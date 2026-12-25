@@ -6,7 +6,7 @@ QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.
 
 ![Failure rate against decoding time of each qutrit decoder](experiments/qutrit/authors/results/tradeoff.png)
 
-Ours also fails less often than the other public qutrit decoders we ran in [their authors' own code](experiments/qutrit/authors/README.md), apart from a tie with qLDPC on one small lattice. They are written in Python or TypeScript, which explains much of their time: our Python version is only 1.0 to 3.0 times as fast as qLDPC's union-find.
+We also ran other public decoders in [their authors' own code](experiments/qutrit/authors/README.md). Ours fails less often than the union-find, clustering and fusion ones, apart from a tie with qLDPC on one small lattice, and more often than exact minimum weight, the dashed line. The first group is written in Python or TypeScript, which explains much of their time: our Python version is only 1.0 to 3.0 times as fast as qLDPC's union-find.
 
 The closest in speed is a clustering decoder that we [wrote from its papers](benchmarks/baselines/README.md). It takes 1.15x to 1.74x as long in our [benchmarks](benchmarks/README.md#qutrit-decoders), but was slightly faster at L = 5 in the comparison above. It fails about as often as ours on small lattices, and more often on large ones.
 
