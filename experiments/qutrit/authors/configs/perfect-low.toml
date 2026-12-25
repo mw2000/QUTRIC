@@ -1,0 +1,9 @@
+# Rare failures, well below threshold.
+name = "perfect-low"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "bp_osd"]
+distances = [5, 9, 13]
+probabilities = [0.03, 0.05]
+shots = 400_000
+seed = 20261225

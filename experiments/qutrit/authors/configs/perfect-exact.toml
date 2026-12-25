@@ -1,0 +1,9 @@
+# How far each decoder is from a minimum-weight correction.
+name = "perfect-exact"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "bp_osd", "qldpc_integer_program"]
+distances = [5, 9]
+probabilities = [0.05, 0.08, 0.11]
+shots = 5_000
+seed = 20261225

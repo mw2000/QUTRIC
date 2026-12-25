@@ -1,0 +1,9 @@
+# The same noise on larger lattices.
+name = "noisy-large"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "clustering", "bridgeman_clustering", "bp_osd"]
+distances = [9, 11]
+probabilities = [0.02, 0.03]
+shots = 4_000
+seed = 20261225

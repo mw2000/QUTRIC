@@ -1,0 +1,9 @@
+# L noisy rounds and a perfect one, on lattices small enough for qLDPC.
+name = "noisy"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "clustering", "bridgeman_clustering", "qldpc_union_find", "bp_osd", "bp_osd_order_0"]
+distances = [3, 5, 7]
+probabilities = [0.01, 0.02, 0.03]
+shots = 5_000
+seed = 20261225

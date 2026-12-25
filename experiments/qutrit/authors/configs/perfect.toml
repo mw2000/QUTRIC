@@ -1,0 +1,9 @@
+# Every decoder fast enough for large lattices, against ours.
+name = "perfect"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "clustering", "bridgeman_clustering", "ttc_greedy", "bp_osd", "bp_osd_order_0"]
+distances = [5, 9, 13, 17, 25]
+probabilities = [0.05, 0.07, 0.09, 0.11, 0.13]
+shots = 20_000
+seed = 20261225
