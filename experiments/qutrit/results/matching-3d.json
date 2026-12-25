@@ -1,0 +1,48 @@
+{
+  "experiment": {
+    "name": "matching-3d",
+    "noise": "phenomenological",
+    "decoders": [
+      "rust_weighted",
+      "matching_clustering",
+      "clustering"
+    ],
+    "distances": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "probabilities": [
+      0.029,
+      0.03,
+      0.031,
+      0.032,
+      0.033,
+      0.034,
+      0.035,
+      0.036
+    ],
+    "shots": 20000,
+    "seed": 20261225,
+    "dimension": 3
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "5d6125903dc4bc10e887fa8eb02070fab90f6d7a",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T10:21:16Z"
+    }
+  ]
+}

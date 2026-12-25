@@ -1,0 +1,42 @@
+{
+  "experiment": {
+    "name": "check-clustering-d3-large",
+    "noise": "code_capacity",
+    "decoders": [
+      "clustering",
+      "clustering_neighbors"
+    ],
+    "distances": [
+      128,
+      256
+    ],
+    "probabilities": [
+      0.108,
+      0.11,
+      0.112,
+      0.114,
+      0.116
+    ],
+    "shots": 10000,
+    "seed": 20261225,
+    "dimension": 3
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "5d6125903dc4bc10e887fa8eb02070fab90f6d7a",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T10:53:22Z"
+    }
+  ]
+}
