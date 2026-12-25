@@ -1,0 +1,46 @@
+{
+  "experiment": {
+    "name": "small-2d",
+    "noise": "code_capacity",
+    "decoders": [
+      "minimum_weight",
+      "rust_weighted",
+      "clustering",
+      "matching_clustering",
+      "qldpc_union_find"
+    ],
+    "distances": [
+      3,
+      5,
+      7
+    ],
+    "probabilities": [
+      0.05,
+      0.08,
+      0.11,
+      0.14
+    ],
+    "shots": 5000,
+    "seed": 20261225,
+    "dimension": 3
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0",
+        "qldpc": "0.5.1"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "5d6125903dc4bc10e887fa8eb02070fab90f6d7a",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T08:46:59Z"
+    }
+  ]
+}
