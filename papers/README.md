@@ -78,3 +78,7 @@ Links and citations only; no PDFs are stored here. [docs/research.md](../docs/re
 `duplicate_roots.csv` holds simulated failure counts, with seeds, at every published point, for decoders that keep or remove duplicate roots in the growth list. `duplicate_roots.py` writes and compares them, using the same `infer_choices.cpp`.
 
 `growth_profile.py` prints the growth counts behind the shortlist in docs/research.md.
+
+`qutrit_existing_decoders.py` runs qLDPC's decoders and PyMatching on the qutrit toric code, writes `qutrit_existing_decoders.csv`, and prints the two tables in docs/qutrit-research.md. It takes about 10 minutes.
+
+`qutrit_bounds.py` prints the hashing bounds quoted there.
