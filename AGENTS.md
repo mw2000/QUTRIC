@@ -10,7 +10,7 @@ The repository holds two versions. Name the version whenever you report a result
 
 | Version | Code | Source of truth | State |
 | --- | --- | --- | --- |
-| Qutrit | `python/qutric/qutrit/` | `docs/qutrit-conventions.md` | Reference and Rust decoders done, comparison in progress |
+| Qutrit | `python/qutric/qutrit/` | `docs/qutrit-conventions.md` | Decoders and first comparison done |
 | Qubit | `python/qutric/*.py` | `docs/conventions.md` | Finished. Keep it working |
 
 Read the conventions of the version you work on before touching anything that indexes an edge.
