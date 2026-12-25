@@ -34,6 +34,9 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo fmt --check
-      # The benchmark driver is its own workspace, so the commands above skip it.
+      # The benchmark driver and the qutrit baselines are their own workspaces, so the commands
+      # above skip them.
       - run: cargo clippy --manifest-path benchmarks/native/Cargo.toml --locked -- -D warnings
       - run: cargo fmt --manifest-path benchmarks/native/Cargo.toml --check
+      - run: cargo clippy --manifest-path benchmarks/baselines/Cargo.toml --locked -- -D warnings
+      - run: cargo fmt --manifest-path benchmarks/baselines/Cargo.toml --check

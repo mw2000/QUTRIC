@@ -29,8 +29,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 dependency with `uv add` (or `uv add --group dev`) in the commit that first uses it, and commit
 `uv.lock` and `Cargo.lock`.
 
-`benchmarks/native` is its own Cargo workspace, so the commands above skip it. CI lints and formats
-it too; add `--manifest-path benchmarks/native/Cargo.toml` to check it.
+`benchmarks/native` and `benchmarks/baselines` are their own Cargo workspaces, so the commands above
+skip them. CI lints and formats them too; add `--manifest-path benchmarks/native/Cargo.toml`, or the
+same for `baselines`, to check them.
 
 ## Rules
 
