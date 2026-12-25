@@ -28,8 +28,10 @@ from typing import Any
 
 import machine
 import numpy as np
-from decoders import DECODERS
-from workloads import Problem, Samples, problem_for, sample
+from decoders import DECODERS, QUBIT_DECODERS
+from workloads import Problem, Samples, problem_of, sample
+
+from qutric.qutrit.baselines import native_module
 
 HERE = Path(__file__).resolve().parent
 NATIVE = HERE.parent / "target" / "native"
@@ -43,10 +45,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default="quick", help="a name in benchmarks/configs")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--decoders", nargs="+", choices=DECODERS, default=list(DECODERS))
+    parser.add_argument("--decoders", nargs="+", choices=DECODERS)
     arguments = parser.parse_args()
     config = json.loads((HERE / "configs" / f"{arguments.config}.json").read_text())
+    # Qutrit configurations name their decoders. The others run every qubit decoder.
+    decoders = arguments.decoders or config.get("decoders", list(QUBIT_DECODERS))
     build_native()
+    native_module()
     arguments.out.mkdir(parents=True, exist_ok=False)
     offset = machine.clock_offset()
     report = {"config": config, "machine": machine.describe(), "results": []}
@@ -58,7 +63,7 @@ def main() -> None:
         )
         for workload in config["workloads"]:
             entries = []
-            for name in arguments.decoders:
+            for name in decoders:
                 job = {**config["defaults"], **workload, "decoder": name}
                 entries.append(run_job(job, arguments.out, shim))
                 # A paused machine may resume on another host, so its results would not compare.
@@ -220,7 +225,7 @@ def measure_native(
 
 def measure(job: dict) -> dict:
     """Run every timing for one decoder on one workload, inside its own process."""
-    problem = problem_for(job["noise"], job["distance"])
+    problem = problem_of(job)
     samples = sample(problem, job["probability"], job["shots"], job["seed"])
     syndromes, repeats = samples.syndromes, job["repeats"]
     build = DECODERS[job["decoder"]]
@@ -250,9 +255,10 @@ def measure(job: dict) -> dict:
     if hasattr(build, "reference"):
         rust = {
             "agreement": check_agreement(build, problem, used, output),
-            "native": measure_native(build, problem, used, output, repeats),
             "workspace_bytes": decoder.workspace_bytes,
         }
+        if problem.dimension == 2:  # The driver in `native/` only runs the qubit decoders.
+            rust["native"] = measure_native(build, problem, used, output, repeats)
     if hasattr(build, "corrections"):
         rust = {"agreement": check_flips(build, problem, used, output)}
     np.savez_compressed(job["latency_path"], ns=passes.astype(np.uint32))
@@ -348,7 +354,7 @@ def measure_allocations(job: dict) -> dict:
     libc = ctypes.CDLL(None)
     calls, size = libc.qutric_alloc_calls, libc.qutric_alloc_bytes
     calls.restype = size.restype = ctypes.c_ulong
-    problem = problem_for(job["noise"], job["distance"])
+    problem = problem_of(job)
     shots = min(job["shots"], 200)
     syndromes = sample(problem, job["probability"], shots, job["seed"]).syndromes
     decoder = DECODERS[job["decoder"]](problem)
@@ -381,7 +387,7 @@ def measure_allocations(job: dict) -> dict:
 def _scaling_worker(job: dict, cpu: int, barrier: Barrier, queue: Queue) -> None:
     """Decode for a fixed time on one CPU, starting together with the other workers."""
     os.sched_setaffinity(0, {cpu})
-    problem = problem_for(job["noise"], job["distance"])
+    problem = problem_of(job)
     syndromes = sample(problem, job["probability"], 1024, job["seed"]).syndromes
     decoder = DECODERS[job["decoder"]](problem)
     start = clock()

@@ -113,7 +113,7 @@ def describe() -> dict:
         if ":" in line
     )
     versions = {}
-    for package in ("numpy", "scipy", "stim", "pymatching", "fusion-blossom", "qutric"):
+    for package in ("numpy", "scipy", "stim", "pymatching", "fusion-blossom", "qldpc", "qutric"):
         try:
             versions[package] = metadata.version(package)
         except metadata.PackageNotFoundError:

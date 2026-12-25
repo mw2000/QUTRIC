@@ -1,0 +1,20 @@
+{
+  "decoders": [
+    "qutrit-noop",
+    "qutrit-clustering",
+    "qutrit-matching-clustering",
+    "qutrit-reference"
+  ],
+  "defaults": {
+    "dimension": 3,
+    "seed": 20261225,
+    "shots": 2000,
+    "repeats": 3,
+    "seconds": 2,
+    "batch_sizes": [1, 32, 1024]
+  },
+  "workloads": [
+    {"noise": "code_capacity", "distance": 5, "probability": 0.05},
+    {"noise": "phenomenological", "distance": 5, "probability": 0.02}
+  ]
+}

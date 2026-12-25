@@ -9,6 +9,7 @@ from scipy.sparse import csr_array
 
 from qutric import ToricCode
 from qutric.experiments import NOISE_MODELS, build_problem
+from qutric.qutrit.experiments import build_problem as build_qutrit_problem
 
 CHUNK_SHOTS = 500
 
@@ -23,12 +24,16 @@ class Problem:
     edges: np.ndarray
     incidence: csr_array
     logicals: csr_array
+    # 2 for qubits, 3 for qutrits. Errors, syndromes and logical flips are counted modulo this.
+    dimension: int = 2
+    # The error rate of the workload, for the one decoder that uses it.
+    probability: float | None = None
 
     def syndromes(self, errors: np.ndarray) -> np.ndarray:
-        return _parities(self.incidence, errors)
+        return _products(self.incidence, errors, self.dimension)
 
     def logical_flips(self, errors: np.ndarray) -> np.ndarray:
-        return _parities(self.logicals, errors)
+        return _products(self.logicals, errors, self.dimension)
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,28 @@ class Samples:
     error_ns: int
     syndrome_ns: int
     sha256: str
+
+
+def problem_of(job: dict) -> Problem:
+    """The problem of one workload. A qutrit workload sets `dimension` to 3."""
+    if job.get("dimension", 2) == 2:
+        return problem_for(job["noise"], job["distance"])
+    return qutrit_problem_for(job["noise"], job["distance"], job["probability"])
+
+
+def qutrit_problem_for(noise: str, distance: int, probability: float) -> Problem:
+    """The Z-error sector alone, with perfect or with faulty measurement."""
+    problem = build_qutrit_problem(noise, distance)
+    return Problem(
+        noise,
+        distance,
+        problem.incidence.shape[0],
+        problem.edges,
+        problem.incidence,
+        problem.logicals,
+        problem.dimension,
+        probability,
+    )
 
 
 def problem_for(noise: str, distance: int) -> Problem:
@@ -72,10 +99,15 @@ def problem_for(noise: str, distance: int) -> Problem:
 
 
 def sample(problem: Problem, probability: float, shots: int, seed: int) -> Samples:
-    """Flip every edge independently with `probability`."""
+    """Put an error on every edge independently with `probability`.
+
+    A qutrit error has power 1 or 2, equally often.
+    """
     assert 0 < probability < 1
     assert shots > 0
     key = [seed, NOISE_MODELS.index(problem.noise), problem.distance, round(probability * 1e9)]
+    if problem.dimension != 2:
+        key.append(problem.dimension)
     rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence(key)))
     error_ns = syndrome_ns = 0
     syndromes, flips = [], []
@@ -83,6 +115,8 @@ def sample(problem: Problem, probability: float, shots: int, seed: int) -> Sampl
         size = (min(CHUNK_SHOTS, shots - first), len(problem.edges))
         start = time.perf_counter_ns()
         errors = (rng.random(size) < probability).astype(np.uint8)
+        if problem.dimension != 2:
+            errors *= rng.integers(1, problem.dimension, size, dtype=np.uint8)
         sampled = time.perf_counter_ns()
         syndromes.append(problem.syndromes(errors))
         syndrome_ns += time.perf_counter_ns() - sampled
@@ -99,8 +133,8 @@ def sample(problem: Problem, probability: float, shots: int, seed: int) -> Sampl
     )
 
 
-def _parities(matrix: csr_array, bits: np.ndarray) -> np.ndarray:
-    assert bits.shape[1] == matrix.shape[1], "one column per edge"
+def _products(matrix: csr_array, powers: np.ndarray, dimension: int) -> np.ndarray:
+    assert powers.shape[1] == matrix.shape[1], "one column per edge"
     # Logical supports can exceed 255 edges, so count in 32 bits.
-    counts = matrix.astype(np.int32) @ bits.T.astype(np.int32)
-    return np.ascontiguousarray((counts & 1).T.astype(np.uint8))
+    counts = matrix.astype(np.int32) @ powers.T.astype(np.int32)
+    return np.ascontiguousarray((counts % dimension).T.astype(np.uint8))

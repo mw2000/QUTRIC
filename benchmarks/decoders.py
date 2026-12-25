@@ -158,7 +158,78 @@ class RustJoiningLogicals(RustLogicals):
     corrections = RustJoining
 
 
-DECODERS = {
+class QutritClustering:
+    """The clustering decoders of Anwar et al. and Watson et al., in our own Rust code."""
+
+    module = "qutric.qutrit.baselines"
+    output = "correction"
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.baselines import ClusteringDecoder
+
+        decoder = ClusteringDecoder(problem.distance, _layers(problem))
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class QutritMatchingClustering:
+    """The matching-based clustering decoder of Hutter et al., in our own Rust code."""
+
+    module = "qutric.qutrit.baselines"
+    output = "correction"
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.baselines import MatchingClusteringDecoder
+
+        layers = _layers(problem)
+        decoder = MatchingClusteringDecoder(problem.distance, layers, p=problem.probability)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class QutritMinimumWeight:
+    """An exact minimum-weight correction by integer programming, with SciPy's HiGHS."""
+
+    module = "qutric.qutrit.baselines"
+    output = "correction"
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.baselines import MinimumWeightDecoder
+
+        decoder = MinimumWeightDecoder(problem.incidence)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class QutritQldpcUnionFind:
+    """The generalized union-find decoder of qLDPC, in pure Python."""
+
+    module = "qldpc.decoders"
+    output = "correction"
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.baselines import QldpcUnionFindDecoder
+
+        decoder = QldpcUnionFindDecoder(problem.incidence)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
+class QutritReference:
+    """The readable Python union-find decoder for qutrits."""
+
+    module = "qutric.qutrit.reference"
+    output = "correction"
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.reference import DirectedGraph, decode_graph
+
+        graph = DirectedGraph(problem.node_count, problem.edges)
+        self.decode = lambda row: decode_graph(graph, row).correction
+        self.decode_batch = lambda rows: np.stack([self.decode(row) for row in rows])
+
+
+def _layers(problem: Problem) -> int:
+    return problem.node_count // problem.distance**2
+
+
+QUBIT_DECODERS = {
     "noop": Noop,
     "pymatching": PyMatching,
     "pymatching-logicals": PyMatchingLogicals,
@@ -170,4 +241,13 @@ DECODERS = {
     "rust-logicals": RustLogicals,
     "rust-joining-logicals": RustJoiningLogicals,
 }
+QUTRIT_DECODERS = {
+    "qutrit-noop": Noop,
+    "qutrit-clustering": QutritClustering,
+    "qutrit-matching-clustering": QutritMatchingClustering,
+    "qutrit-minimum-weight": QutritMinimumWeight,
+    "qutrit-qldpc-union-find": QutritQldpcUnionFind,
+    "qutrit-reference": QutritReference,
+}
+DECODERS = QUBIT_DECODERS | QUTRIT_DECODERS
 assert all(build.output in ("none", "correction", "logicals") for build in DECODERS.values())
