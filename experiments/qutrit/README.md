@@ -38,7 +38,11 @@ We looked for a bug and found none. A second program that shares no code with th
 
 **What this means for union-find:** its lead in threshold is 1.0 point over our default rule, 0.8 over the paper's rule on the same sizes, and 0.26 over the published value. The default rule fails less often than the paper's on small lattices, so comparing with it does not flatter union-find.
 
-Other authors' own decoders are compared in [authors](authors).
+## Union-find is not the most accurate qutrit decoder
+
+[Other authors' own decoders](authors/README.md) ran on the same errors. A BP+OSD decoder in Rust fails 1.4 to 23 times less often than weighted union-find and takes 78 to 1,540 times as long. The other authors' union-find, clustering and fusion decoders are slower than union-find and fail more often, except for one tie with qLDPC at L = 3.
+
+Our clustering baseline fails far less often than the clustering in the other authors' code, so it is a strong decoder to compare with. With perfect measurement it even fails 2% to 4% less often than union-find at L = 5 from p = 7% up. Union-find leads from L = 13.
 
 ## Reproduce
 
