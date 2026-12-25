@@ -93,7 +93,7 @@ class MinimumWeightDecoder:
 
 
 class QldpcUnionFindDecoder:
-    """The generalized union-find decoder of qLDPC, the only public qutrit decoder we found.
+    """The generalized union-find decoder of qLDPC.
 
     It is pure Python and its authors call it highly unoptimized. It needs `qldpc`, which is not a
     dependency of this repository: run with `uv run --with qldpc==0.5.1`.

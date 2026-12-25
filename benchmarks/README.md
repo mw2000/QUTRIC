@@ -14,7 +14,7 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 ## Qutrit decoders
 
-**QUTRIC's qutrit union-find is the fastest qutrit decoder we timed, by a small margin.** The next one, the clustering decoder of Anwar et al. and Watson et al., takes 1.15 to 1.74 times as long. We wrote that decoder in Rust from the papers, so the margin compares two of our programs and not the authors' code.
+**QUTRIC's qutrit union-find is the fastest qutrit decoder we timed, by a small margin.** The next one, the clustering decoder of Anwar et al. and Watson et al., takes 1.15 to 1.74 times as long. We wrote that decoder in Rust from the papers, so the margin compares two of our programs and not the authors' code. Other authors have public qutrit decoders that are not timed here, one of them compiled. [experiments/qutrit/authors](../experiments/qutrit/authors) runs those.
 
 Each row compares with `qutrit-rust`, which returns a full correction, on the Z-error sector alone:
 
