@@ -1,0 +1,50 @@
+{
+  "experiment": {
+    "name": "check-clustering-noisy-d2",
+    "noise": "phenomenological",
+    "decoders": [
+      "clustering",
+      "clustering_neighbors"
+    ],
+    "distances": [
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "probabilities": [
+      0.019,
+      0.0195,
+      0.02,
+      0.0205,
+      0.021,
+      0.0215,
+      0.022,
+      0.0225,
+      0.023,
+      0.0235
+    ],
+    "shots": 20000,
+    "seed": 20261225,
+    "dimension": 2
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "5d6125903dc4bc10e887fa8eb02070fab90f6d7a",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T08:36:56Z"
+    }
+  ]
+}
