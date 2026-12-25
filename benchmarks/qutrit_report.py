@@ -40,8 +40,9 @@ def main() -> None:
         "P50 and P99 are for single calls from Python.",
         table(["Decoder", "Code"], [[name, DECODERS[name][2]] for name in names_in(results)]),
         "**Speedup** divides the time of `qutrit-clustering` by the time of the row, so below 1 "
-        "is slower. Brackets give the range over repeats. **Failures** count only the shots that "
-        "every decoder in that workload finished.",
+        "is slower. Brackets give the range over repeats. **Failures** are logical failures. Slow "
+        "decoders finish fewer shots, so the last failure column counts only the shots that every "
+        "decoder in that workload finished.",
         workload_table(results),
         "![Decoding time by distance](qutrit-times.png)",
     ]
@@ -73,12 +74,13 @@ def workload_table(results: list[dict]) -> str:
                     speedup(baseline, per_shot(entry)),
                     microseconds(latency["p50"]),
                     microseconds(latency["p99"]),
+                    f"{outcomes['logical_failures']} of {entry['timing']['shots']}",
                     "{shared_logical_failures} of {shared_shots}".format(**outcomes),
                     "n/a" if wrong is None else wrong,
                 ]
             )
     header = ["Noise", "L", "p", "Decoder", "µs per shot", "Speedup", "P50", "P99"]
-    return table([*header, "Failures", "Wrong syndromes"], rows)
+    return table([*header, "Failures", "On shared shots", "Wrong syndromes"], rows)
 
 
 def draw(results: list[dict], folder: Path) -> None:
