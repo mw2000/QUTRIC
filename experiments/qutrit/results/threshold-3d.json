@@ -1,0 +1,56 @@
+{
+  "experiment": {
+    "name": "threshold-3d",
+    "noise": "phenomenological",
+    "decoders": [
+      "rust_weighted",
+      "rust_uniform",
+      "clustering"
+    ],
+    "distances": [
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "probabilities": [
+      0.028,
+      0.0285,
+      0.029,
+      0.0295,
+      0.03,
+      0.0305,
+      0.031,
+      0.0315,
+      0.032,
+      0.0325,
+      0.033,
+      0.0335,
+      0.034,
+      0.0345,
+      0.035
+    ],
+    "shots": 50000,
+    "seed": 20261225,
+    "dimension": 3
+  },
+  "chunk_shots": 500,
+  "runs": [
+    {
+      "python": "3.13.5",
+      "packages": {
+        "qutric": "0.1.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "stim": "1.16.0"
+      },
+      "machine": "x86_64",
+      "cpu_count": 4,
+      "git_commit": "5d6125903dc4bc10e887fa8eb02070fab90f6d7a",
+      "git_dirty": false,
+      "workers": 4,
+      "started": "2026-12-25T07:23:01Z"
+    }
+  ]
+}

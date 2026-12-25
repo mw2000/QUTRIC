@@ -165,11 +165,11 @@ def _plot(
                 title = f"$p_{{th}}$ = {estimate.main.fit.p_th:.2%} [{low:.2%}, {high:.2%}]"
             axis.set_title(f"{decoder}\n{title}", fontsize=9)
             axis.set_xlabel("Physical Z error rate p (%)")
-        axes[0][0].set_ylabel("Logical failure rate (either qubit)")
         axes[0][0].legend(frameon=False)
-        code = "Toric code"
+        code, unit = "Toric code", "qubit"
         if experiment.get("dimension", 2) != 2:
-            code = f"Toric code of dimension {experiment['dimension']}"
+            code, unit = f"Toric code of dimension {experiment['dimension']}", "qudit"
+        axes[0][0].set_ylabel(f"Logical failure rate (either {unit})")
         figure.suptitle(f"{code}, {NOISE_LABELS[experiment['noise']]}", fontsize=10)
         figures_dir.mkdir(parents=True, exist_ok=True)
         stem = figures_dir / experiment["name"]

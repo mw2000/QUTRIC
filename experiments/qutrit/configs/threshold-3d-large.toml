@@ -1,0 +1,9 @@
+# The crossings of threshold-3d still fall with the lattice size, so this goes on to larger ones.
+name = "threshold-3d-large"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "rust_uniform"]
+distances = [24, 32, 40]
+probabilities = [0.0285, 0.029, 0.0295, 0.03, 0.0305, 0.031, 0.0315, 0.032, 0.0325]
+shots = 50_000
+seed = 20261225
