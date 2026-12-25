@@ -2,9 +2,13 @@
 
 QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface. A qutrit has three levels where a qubit has two, so its errors add modulo 3 and carry a sign. The goal is a decoder that is fast and accurate next to the [existing qutrit decoders](docs/qutrit-research.md). Slower union-find decoders for qutrits exist, but we found no fast one, and no published threshold for one on the toric code.
 
-**The qutrit decoder works, and we are still measuring how its speed and accuracy compare with other decoders.** It runs in Rust, handles erasures and repeated noisy measurements, and returns the same corrections as a readable Python [reference](docs/qutrit-decoder.md).
+**The qutrit decoder is the fastest one we timed, by a small margin.** It runs in Rust, handles erasures and repeated noisy measurements, and returns the same corrections as a readable Python [reference](docs/qutrit-decoder.md).
 
-We found and fixed a bug in the clustering decoder we compare with, one of two published decoders that we [wrote from their papers](benchmarks/baselines/README.md). Our first timings of it are out of date, so all the qutrit decoders are being timed again. The [benchmarks](benchmarks/README.md#qutrit-decoders) page keeps the first timings, marked as such, until the new ones land. There are [no qutrit thresholds](experiments/qutrit/README.md) yet.
+![Decoding time of each qutrit decoder by distance](benchmarks/results/qutrit-full/qutrit-times.png)
+
+`qutrit-rust` is our union-find decoder, and `qutrit-rust-logicals` is the same decoder returning only the logical outcome. The next fastest, a published clustering decoder, takes 1.15x to 1.74x as long. **We [wrote both of the other decoders in the picture](benchmarks/baselines/README.md) from their papers**, so this compares our programs and not the authors' code. The slowest 1% of single calls do not separate union-find from clustering.
+
+Union-find also failed less often than clustering in the two hardest workloads, out of the same 10,000 shots: 901 times against 1,186 at L = 17 and p = 10%, and 611 against 833 at L = 9 and p = 3% with noisy measurements. On the smallest lattice the much slower matching-based decoder was more accurate: it failed 78 times and union-find 157 at L = 3 and p = 1% with noisy measurements. The [benchmarks](benchmarks/README.md#qutrit-decoders) have every timing, including two slower decoders. The full accuracy comparison is [still running](experiments/qutrit/README.md), so there are no qutrit thresholds yet.
 
 **Every threshold we have published for our own decoders is for qubits**, from the finished qubit version that the qutrit one is built beside. The [benchmarks](benchmarks/README.md#results) and [experiments](experiments/README.md) pages hold the qubit results, and none of those numbers carry over to qutrits.
 
