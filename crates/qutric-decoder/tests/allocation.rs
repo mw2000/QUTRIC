@@ -9,7 +9,7 @@ use std::{
 };
 
 use qutric_core::ToricLattice;
-use qutric_decoder::{Forest, Growth, LogicalDecoder, ToricDecoder};
+use qutric_decoder::{Charge, FlipDecoder, Forest, Growth, Parity, SectorsDecoder, Trit};
 
 static ALLOCATIONS: AtomicU64 = AtomicU64::new(0);
 
@@ -35,6 +35,12 @@ static ALLOCATOR: CountingAllocator = CountingAllocator;
 
 #[test]
 fn decoding_does_not_allocate() {
+    check_allocations::<Parity>();
+    check_allocations::<Trit>();
+    assert_ne!(ALLOCATIONS.load(Ordering::Relaxed), 0, "the counter must be installed");
+}
+
+fn check_allocations<C: Charge>() {
     let lattice = ToricLattice::new(16).expect("the distance is supported");
     let checks = lattice.checks_per_sector();
     for (growth, forest) in [
@@ -43,10 +49,10 @@ fn decoding_does_not_allocate() {
         (Growth::WeightedEdges, Forest::Search),
         (Growth::Uniform, Forest::Joining),
     ] {
-        let decoder = ToricDecoder::new(lattice, growth, forest);
+        let decoder = SectorsDecoder::<C>::new(lattice, growth, forest);
         let logicals = vec![1; lattice.qubit_count()];
         let logical_decoder =
-            LogicalDecoder::new(lattice.primal_graph(), growth, forest, 1, &logicals)
+            FlipDecoder::<C>::new(lattice.primal_graph(), growth, forest, 1, &logicals)
                 .expect("one logical that crosses every edge");
         let mut flips = [0];
         let mut workspace = decoder.workspace();
@@ -63,19 +69,18 @@ fn decoding_does_not_allocate() {
                 sector.fill(0);
                 for pair in 0..checks / (2 * spacing) {
                     sector[2 * pair * spacing] = 1;
-                    sector[(2 * pair + 1) * spacing] = 1;
+                    sector[(2 * pair + 1) * spacing] = C::POWER_MAX;
                 }
             }
             erasure.fill(u8::from(spacing == checks / 2));
             decoder
                 .decode_with_metrics(&mut workspace, &syndrome, Some(&erasure), &mut correction)
-                .expect("every sector has an even number of defects");
+                .expect("the charges of every sector cancel in pairs");
             logical_decoder
                 .decode(&mut workspace, &syndrome[..checks], Some(&erasure), &mut flips)
-                .expect("every sector has an even number of defects");
+                .expect("the charges of every sector cancel in pairs");
         }
         assert_eq!(ALLOCATIONS.load(Ordering::Relaxed) - before, 0, "{growth:?} {forest:?}");
         assert_eq!(workspace.heap_bytes(), bytes, "{growth:?} {forest:?}");
     }
-    assert_ne!(ALLOCATIONS.load(Ordering::Relaxed), 0, "the counter must be installed");
 }

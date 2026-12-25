@@ -2,7 +2,7 @@
 
 use crate::{DISTANCE_MAX, DISTANCE_MIN, DecodingGraph};
 
-/// The L×L square lattice on a torus, with one data qubit on each of its 2L² edges.
+/// The L×L square lattice on a torus, with one data qubit or qutrit on each of its 2L² edges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ToricLattice {
     distance: u32,
@@ -36,7 +36,7 @@ impl ToricLattice {
         self.distance as usize
     }
 
-    /// Number of data qubits, 2L².
+    /// Number of data qubits or qutrits, 2L².
     #[must_use]
     pub const fn qubit_count(&self) -> usize {
         2 * self.checks_per_sector()
@@ -49,32 +49,38 @@ impl ToricLattice {
     }
 
     /// The graph on which star outcomes locate Z errors. Nodes are vertices and edges are qubits.
+    ///
+    /// Each edge starts at the star that has coefficient +1 on it in `docs/qutrit-conventions.md`.
     #[must_use]
     pub fn primal_graph(&self) -> DecodingGraph {
-        // h(r, c) joins vertices (r, c) and (r, c+1); v(r, c) joins (r, c) and (r+1, c).
-        self.sector_graph([0, 1], [1, 0])
+        // h(r, c) runs from vertex (r, c) to (r, c+1), and v(r, c) from (r, c) to (r+1, c).
+        self.sector_graph([[0, 0], [0, 1]], [[0, 0], [1, 0]])
     }
 
     /// The graph on which plaquette outcomes locate X errors. Nodes are plaquettes and edges are
     /// qubits.
+    ///
+    /// Each edge starts at the plaquette that has coefficient +1 on it.
     #[must_use]
     pub fn dual_graph(&self) -> DecodingGraph {
-        // h(r, c) joins plaquettes (r, c) and (r-1, c); v(r, c) joins (r, c) and (r, c-1).
-        self.sector_graph([self.distance - 1, 0], [0, self.distance - 1])
+        // h(r, c) runs from plaquette (r, c) to (r-1, c), and v(r, c) from (r, c-1) to (r, c).
+        let back = self.distance - 1;
+        self.sector_graph([[0, 0], [back, 0]], [[0, back], [0, 0]])
     }
 
-    /// Builds a graph in which the edge at cell (r, c) joins that cell to the one displaced by the
-    /// given (row, column) step, for horizontal and then vertical edges.
-    fn sector_graph(self, horizontal: [u32; 2], vertical: [u32; 2]) -> DecodingGraph {
+    /// Builds a graph from the (row, column) steps that lead from the cell of an edge to the edge's
+    /// first and second endpoint, for horizontal and then vertical edges.
+    fn sector_graph(self, horizontal: [[u32; 2]; 2], vertical: [[u32; 2]; 2]) -> DecodingGraph {
         let distance = self.distance;
         let mut endpoints = Vec::with_capacity(self.qubit_count());
-        for [row_step, column_step] in [horizontal, vertical] {
-            assert_eq!(row_step.min(column_step), 0, "a step moves along one axis");
+        for steps in [horizontal, vertical] {
             for row in 0..distance {
                 for column in 0..distance {
-                    let row_next = (row + row_step) % distance;
-                    let column_next = (column + column_step) % distance;
-                    endpoints.push([row * distance + column, row_next * distance + column_next]);
+                    endpoints.push(steps.map(|[row_step, column_step]| {
+                        let row = (row + row_step) % distance;
+                        let column = (column + column_step) % distance;
+                        row * distance + column
+                    }));
                 }
             }
         }

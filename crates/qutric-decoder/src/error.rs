@@ -2,8 +2,6 @@
 
 use core::fmt;
 
-use qutric_core::LOGICALS_MAX;
-
 /// Names a decoder argument in an error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Input {
@@ -38,12 +36,32 @@ pub enum DecodeError {
         /// The value.
         value: u8,
     },
+    /// A qutrit argument holds a value above 2.
+    #[error("{input} entries must be 0, 1 or 2, got {value} at index {index}")]
+    NotTernary {
+        /// The argument.
+        input: Input,
+        /// Position of the first such value.
+        index: usize,
+        /// The value.
+        value: u8,
+    },
     /// A connected component of the graph holds an odd number of defects, so no error could have
     /// caused the syndrome.
     #[error(
         "no error produces this syndrome: the checks connected to check {check} have odd parity"
     )]
     Unsatisfiable {
+        /// Syndrome index of the lowest check in that component.
+        check: usize,
+    },
+    /// The qutrit outcomes in a connected component of the graph do not sum to 0 modulo 3, so no
+    /// error could have caused the syndrome.
+    #[error(
+        "no error produces this syndrome: the outcomes of the checks connected to check {check} do \
+         not sum to 0 modulo 3"
+    )]
+    Charged {
         /// Syndrome index of the lowest check in that component.
         check: usize,
     },
@@ -68,11 +86,13 @@ pub enum BatchError {
 /// Why the logical operators of a [`LogicalDecoder`](crate::LogicalDecoder) were rejected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum LogicalsError {
-    /// There are more than [`LOGICALS_MAX`].
-    #[error("{logical_count} logical operators; the limit is {LOGICALS_MAX}")]
+    /// There are more than a crossing mask holds.
+    #[error("{logical_count} logical operators; the limit is {limit}")]
     TooMany {
         /// Requested number of logical operators.
         logical_count: usize,
+        /// The most that this kind of decoder tracks.
+        limit: usize,
     },
     /// There is not one entry per logical operator and edge.
     #[error("logicals must have {expected} entries, got {actual}")]
@@ -82,13 +102,18 @@ pub enum LogicalsError {
         /// Entries given.
         actual: usize,
     },
-    /// An entry is neither 0 nor 1.
-    #[error("logicals entry {index} is {value}, not 0 or 1")]
-    NotBinary {
+    /// An entry is not a power that an edge can have.
+    #[error(
+        "logicals entry {index} is {value}, not {}",
+        if *.power_max == 1 { "0 or 1" } else { "0, 1 or 2" }
+    )]
+    InvalidPower {
         /// Position of the entry.
         index: usize,
         /// The entry.
         value: u8,
+        /// The largest valid entry.
+        power_max: u8,
     },
 }
 

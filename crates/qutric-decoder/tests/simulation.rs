@@ -1,10 +1,10 @@
-//! Seeded simulation of the decoder through its public interface. A failure prints the seed or the
-//! error pattern that replays it.
+//! Seeded simulation of the qubit and qutrit decoders through their public interface. A failure
+//! prints the seed or the error pattern that replays it.
 
 use qutric_core::{DecodingGraph, ToricLattice};
 use qutric_decoder::{
-    BatchError, Capacity, DecodeError, Forest, Growth, Input, ToricDecoder, UnionFindDecoder,
-    Workspace,
+    BatchError, Capacity, Charge, ChargeWorkspace, DecodeError, Forest, GraphDecoder, Growth,
+    Input, Parity, QutritToricDecoder, SectorsDecoder, ToricDecoder, Trit,
 };
 
 const RULES: [(Growth, Forest); 6] = [
@@ -43,6 +43,15 @@ impl Random {
         (0..len).map(|_| u8::from(self.next() % 100 < percent)).collect()
     }
 
+    /// Error powers that are nonzero with a probability of `percent`, and then equally likely.
+    fn powers<C: Charge>(&mut self, len: usize, percent: u64) -> Vec<u8> {
+        let mut powers = self.bits(len, percent);
+        for power in powers.iter_mut().filter(|power| **power != 0) {
+            *power += u8::from(C::POWER_MAX == 2 && self.next() % 2 == 1);
+        }
+        powers
+    }
+
     /// Any multigraph without self-loops, connected or not, with isolated nodes and parallel edges.
     fn graph(&mut self) -> DecodingGraph {
         let nodes = 2 + self.below(CAPACITY.nodes - 1);
@@ -57,14 +66,16 @@ impl Random {
     }
 }
 
-/// The checks that an error flips, computed without the decoder.
-fn syndrome_of(graph: &DecodingGraph, error: &[u8]) -> Vec<u8> {
+/// The outcomes that an error causes, computed without the decoder. Outcomes add up modulo 2 for
+/// qubits and modulo 3 for qutrits.
+fn syndrome_of<C: Charge>(graph: &DecodingGraph, error: &[u8]) -> Vec<u8> {
     assert_eq!(error.len(), graph.edge_count());
+    let modulus = C::POWER_MAX + 1;
     let mut syndrome = vec![0; graph.node_count()];
-    for (edge, &bit) in (0u32..).zip(error) {
-        for node in graph.endpoints(edge) {
-            syndrome[node as usize] ^= bit;
-        }
+    for (edge, &power) in (0u32..).zip(error) {
+        let [tail, head] = graph.endpoints(edge).map(|node| node as usize);
+        syndrome[tail] = (syndrome[tail] + power) % modulus;
+        syndrome[head] = (syndrome[head] + modulus - power) % modulus;
     }
     syndrome
 }
@@ -85,30 +96,36 @@ fn components_of(graph: &DecodingGraph) -> Vec<usize> {
 
 #[test]
 fn corrections_reproduce_the_syndrome_on_random_graphs() {
+    check_random_errors::<Parity>();
+    check_random_errors::<Trit>();
+}
+
+fn check_random_errors<C: Charge>() {
     for (growth, forest) in RULES {
         // One workspace serves every graph, so state left over from any shot would corrupt a later
         // one.
-        let mut reused = Workspace::new(CAPACITY);
+        let mut reused = ChargeWorkspace::<C>::new(CAPACITY);
         for seed in 0..SEEDS {
             let mut random = Random(seed);
-            let decoder = UnionFindDecoder::new(random.graph(), growth, forest);
+            let decoder = GraphDecoder::<C>::new(random.graph(), growth, forest);
             let graph = decoder.graph();
             let error_percent = [2, 10, 30, 50, 100][random.below(5)];
             let erasure_percent = [0, 10, 50, 100][random.below(4)];
             let erasure = random.bits(graph.edge_count(), erasure_percent);
-            let observed = syndrome_of(graph, &random.bits(graph.edge_count(), error_percent));
+            let observed =
+                syndrome_of::<C>(graph, &random.powers::<C>(graph.edge_count(), error_percent));
 
             let mut correction = vec![0; graph.edge_count()];
             let metrics = decoder
                 .decode_with_metrics(&mut reused, &observed, Some(&erasure), &mut correction)
                 .unwrap_or_else(|error| panic!("{growth:?} {forest:?} seed {seed}: {error}"));
             assert_eq!(
-                syndrome_of(graph, &correction),
+                syndrome_of::<C>(graph, &correction),
                 observed,
                 "{growth:?} {forest:?} seed {seed}"
             );
-            let defects: u64 = observed.iter().copied().map(u64::from).sum();
-            assert_eq!(metrics.defects, defects, "{growth:?} {forest:?} seed {seed}");
+            let defects = observed.iter().filter(|&&outcome| outcome != 0).count();
+            assert_eq!(metrics.defects, defects as u64, "{growth:?} {forest:?} seed {seed}");
 
             let mut fresh = vec![0; graph.edge_count()];
             decoder
@@ -119,37 +136,43 @@ fn corrections_reproduce_the_syndrome_on_random_graphs() {
     }
 }
 
-/// A random syndrome is solvable exactly when every connected component has even parity.
+/// A random syndrome is solvable exactly when every connected component has a neutral charge.
 #[test]
 fn unsatisfiable_syndromes_are_reported_and_leave_the_workspace_clean() {
+    check_random_syndromes::<Parity>();
+    check_random_syndromes::<Trit>();
+}
+
+fn check_random_syndromes<C: Charge>() {
     for (growth, forest) in RULES {
-        let mut reused = Workspace::new(CAPACITY);
+        let mut reused = ChargeWorkspace::<C>::new(CAPACITY);
         let mut failures = 0;
         for seed in 0..SEEDS {
             let mut random = Random(seed);
-            let decoder = UnionFindDecoder::new(random.graph(), growth, forest);
+            let decoder = GraphDecoder::<C>::new(random.graph(), growth, forest);
             let graph = decoder.graph();
-            let observed = random.bits(graph.node_count(), 15);
+            let observed = random.powers::<C>(graph.node_count(), 15);
 
             let labels = components_of(graph);
-            let mut odd = vec![false; graph.node_count()];
-            for (node, &bit) in observed.iter().enumerate() {
-                odd[labels[node]] ^= bit == 1;
+            let mut sums = vec![0; graph.node_count()];
+            for (node, &outcome) in observed.iter().enumerate() {
+                sums[labels[node]] += outcome;
             }
+            let charged: Vec<bool> = sums.iter().map(|sum| sum % (C::POWER_MAX + 1) != 0).collect();
 
             let mut correction = vec![0; graph.edge_count()];
             match decoder.decode(&mut reused, &observed, None, &mut correction) {
                 Ok(()) => {
-                    assert!(!odd.contains(&true), "{growth:?} {forest:?} seed {seed}");
+                    assert!(!charged.contains(&true), "{growth:?} {forest:?} seed {seed}");
                     assert_eq!(
-                        syndrome_of(graph, &correction),
+                        syndrome_of::<C>(graph, &correction),
                         observed,
                         "{growth:?} {forest:?} seed {seed}"
                     );
                 }
-                Err(DecodeError::Unsatisfiable { check }) => {
+                Err(DecodeError::Unsatisfiable { check } | DecodeError::Charged { check }) => {
                     // The label of a component is its lowest check.
-                    assert!(odd[check], "{growth:?} {forest:?} seed {seed}: check {check}");
+                    assert!(charged[check], "{growth:?} {forest:?} seed {seed}: check {check}");
                     assert!(
                         correction.iter().all(|&bit| bit == 0),
                         "{growth:?} {forest:?} seed {seed}"
@@ -164,10 +187,10 @@ fn unsatisfiable_syndromes_are_reported_and_leave_the_workspace_clean() {
 }
 
 /// One sector of the toric code, with an independent test for logical errors.
-struct Sector {
+struct Sector<C> {
     distance: usize,
     dual: bool,
-    decoder: UnionFindDecoder,
+    decoder: GraphDecoder<C>,
 }
 
 /// An error and the erased qubits, whose total cost is `erasures + 2 * unerased errors`.
@@ -180,7 +203,7 @@ struct Pattern {
     erasure: Vec<u8>,
 }
 
-impl Sector {
+impl<C: Charge> Sector<C> {
     /// Whether a closed set of edges winds around the torus, from the crossings of one row and one
     /// column of edges.
     fn is_logical(&self, residual: &[u8]) -> bool {
@@ -188,22 +211,22 @@ impl Sector {
         let horizontal = |row: usize, column: usize| residual[row * distance + column];
         let vertical =
             |row: usize, column: usize| residual[distance * distance + row * distance + column];
-        let mut parities = [0, 0];
+        let mut shifts = [0, 0];
         for index in 0..distance {
             if self.dual {
                 // X residuals fail on overlap with Z1 = h(0, c) or Z2 = v(r, 0).
-                parities[0] ^= horizontal(0, index);
-                parities[1] ^= vertical(index, 0);
+                shifts[0] += horizontal(0, index);
+                shifts[1] += vertical(index, 0);
             } else {
                 // Z residuals fail on overlap with X1 = h(r, 0) or X2 = v(0, c).
-                parities[0] ^= horizontal(index, 0);
-                parities[1] ^= vertical(0, index);
+                shifts[0] += horizontal(index, 0);
+                shifts[1] += vertical(0, index);
             }
         }
-        parities != [0, 0]
+        shifts.iter().any(|shift| shift % (C::POWER_MAX + 1) != 0)
     }
 
-    fn check_corrected(&self, workspace: &mut Workspace, pattern: &Pattern) {
+    fn check_corrected(&self, workspace: &mut ChargeWorkspace<C>, pattern: &Pattern) {
         let Pattern { error, erasure, .. } = pattern;
         let context = || {
             let Self { distance, dual, decoder } = self;
@@ -215,10 +238,12 @@ impl Sector {
         let graph = self.decoder.graph();
         let mut correction = vec![0; graph.edge_count()];
         self.decoder
-            .decode(workspace, &syndrome_of(graph, error), Some(erasure), &mut correction)
+            .decode(workspace, &syndrome_of::<C>(graph, error), Some(erasure), &mut correction)
             .unwrap_or_else(|failure| panic!("{failure}: {}", context()));
-        let residual: Vec<u8> = error.iter().zip(&correction).map(|(e, c)| e ^ c).collect();
-        assert!(syndrome_of(graph, &residual).iter().all(|&bit| bit == 0), "{}", context());
+        let modulus = C::POWER_MAX + 1;
+        let residual: Vec<u8> =
+            error.iter().zip(&correction).map(|(e, c)| (e + modulus - c) % modulus).collect();
+        assert!(syndrome_of::<C>(graph, &residual).iter().all(|&bit| bit == 0), "{}", context());
         assert!(!self.is_logical(&residual), "{}", context());
     }
 
@@ -233,7 +258,11 @@ impl Sector {
             self.check_corrected(&mut workspace, &pattern);
             for qubit in pattern.qubit_next..qubits {
                 // Erased without an error, erased with one, or an error alone.
-                for (cost, error, erased) in [(1, 0, 1), (1, 1, 1), (2, 1, 0)] {
+                for (cost, error, erased) in [(1, 0, 1), (1, 1, 1), (2, 1, 0), (1, 2, 1), (2, 2, 0)]
+                {
+                    if error > C::POWER_MAX {
+                        continue;
+                    }
                     // The 4 million mixed patterns per sector at L = 5 would take minutes.
                     let covered = self.distance < 5 || erased == 0;
                     if covered && pattern.cost + cost < self.distance {
@@ -253,13 +282,21 @@ impl Sector {
 /// Theorem 1 of arXiv:1709.06218: t erasures and s errors outside them are corrected when
 /// t + 2s < L. The decoder does not know which erased edges carry an error, so every subset is
 /// tried. L = 5 covers unerased errors only.
+///
+/// The proof carries over to qutrits: the error must leave every charged cluster, so each growth
+/// step still covers a new half-edge of it.
 #[test]
 fn every_error_below_half_the_distance_is_corrected() {
+    check_theorem_1::<Parity>();
+    check_theorem_1::<Trit>();
+}
+
+fn check_theorem_1<C: Charge>() {
     for (growth, forest) in RULES {
         for distance in [2, 3, 4, 5] {
             let lattice = ToricLattice::new(distance).expect("the distance is supported");
             for (graph, dual) in [(lattice.primal_graph(), false), (lattice.dual_graph(), true)] {
-                let decoder = UnionFindDecoder::new(graph, growth, forest);
+                let decoder = GraphDecoder::<C>::new(graph, growth, forest);
                 Sector { distance, dual, decoder }.check_all_patterns();
             }
         }
@@ -270,15 +307,16 @@ fn every_error_below_half_the_distance_is_corrected() {
 fn toric_batches_match_single_shots_and_each_sector() {
     for (distance, percent) in [(2, 30), (3, 10), (8, 10), (17, 8), (32, 12)] {
         for (growth, forest) in RULES {
-            check_toric_batch(distance, percent, growth, forest);
+            check_toric_batch::<Parity>(distance, percent, growth, forest);
+            check_toric_batch::<Trit>(distance, percent, growth, forest);
         }
     }
 }
 
-fn check_toric_batch(distance: usize, percent: u64, growth: Growth, forest: Forest) {
+fn check_toric_batch<C: Charge>(distance: usize, percent: u64, growth: Growth, forest: Forest) {
     let shots = 50;
     let lattice = ToricLattice::new(distance).expect("the distance is supported");
-    let decoder = ToricDecoder::new(lattice, growth, forest);
+    let decoder = SectorsDecoder::<C>::new(lattice, growth, forest);
     let shape = decoder.shape();
     let (primal, dual) = (lattice.primal_graph(), lattice.dual_graph());
     let qubits = lattice.qubit_count();
@@ -287,8 +325,8 @@ fn check_toric_batch(distance: usize, percent: u64, growth: Growth, forest: Fore
     let mut syndromes = Vec::new();
     let mut erasures = Vec::new();
     for _ in 0..shots {
-        syndromes.extend(syndrome_of(&primal, &random.bits(qubits, percent)));
-        syndromes.extend(syndrome_of(&dual, &random.bits(qubits, percent)));
+        syndromes.extend(syndrome_of::<C>(&primal, &random.powers::<C>(qubits, percent)));
+        syndromes.extend(syndrome_of::<C>(&dual, &random.powers::<C>(qubits, percent)));
         erasures.extend(random.bits(qubits, 5));
     }
     let mut workspace = decoder.workspace();
@@ -304,7 +342,8 @@ fn check_toric_batch(distance: usize, percent: u64, growth: Growth, forest: Fore
     for (shot, ((observed, erasure), correction)) in rows.zip(outputs).enumerate() {
         let (x_correction, z_correction) = correction.split_at(qubits);
         let reproduced =
-            [syndrome_of(&primal, z_correction), syndrome_of(&dual, x_correction)].concat();
+            [syndrome_of::<C>(&primal, z_correction), syndrome_of::<C>(&dual, x_correction)]
+                .concat();
         assert_eq!(reproduced, observed, "L={distance} {growth:?} {forest:?} shot {shot}");
 
         let mut single = vec![0; shape.output_len];
@@ -348,4 +387,30 @@ fn malformed_toric_inputs_are_rejected_by_position() {
         decoder.decode_batch(&mut workspace, 2, &batch[1..], None, &mut corrections),
         Err(BatchError::Shape(length(Input::Syndrome, 36, 35)))
     );
+}
+
+#[test]
+fn malformed_qutrit_inputs_are_rejected_by_position() {
+    let lattice = ToricLattice::new(3).expect("the distance is supported");
+    let decoder = QutritToricDecoder::new(lattice, Growth::Weighted, Forest::Search);
+    let mut workspace = decoder.workspace();
+    let mut correction = vec![0; 36];
+    let mut decode = |syndrome: &[u8], erasure: Option<&[u8]>| {
+        decoder.decode(&mut workspace, syndrome, erasure, &mut correction)
+    };
+    let mut syndrome = [0; 18];
+    syndrome[13] = 3;
+    let not_ternary = DecodeError::NotTernary { input: Input::Syndrome, index: 13, value: 3 };
+    assert_eq!(decode(&syndrome, None), Err(not_ternary));
+    // Two equal charges cancel for qubits but not here.
+    syndrome[13] = 1;
+    syndrome[14] = 1;
+    assert_eq!(decode(&syndrome, None), Err(DecodeError::Charged { check: 9 }));
+    syndrome[17] = 1;
+    assert_eq!(decode(&syndrome, None), Ok(()));
+    // An erasure is still a yes or a no.
+    let mut erasure = [0; 18];
+    erasure[4] = 2;
+    let not_binary = DecodeError::NotBinary { input: Input::Erasure, index: 4, value: 2 };
+    assert_eq!(decode(&syndrome, Some(&erasure)), Err(not_binary));
 }

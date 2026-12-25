@@ -3,7 +3,7 @@
 //! Each public decode call checks its inputs here, once. Past this point the arrays are trusted,
 //! and a broken expectation is a bug that panics.
 
-use crate::{BatchError, DecodeError, Input};
+use crate::{BatchError, Charge, DecodeError, Input, Parity};
 
 /// Entries in each array of one shot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,12 +17,13 @@ pub struct ShotShape {
 }
 
 impl ShotShape {
-    /// Checks every array against its length, and every input entry against {0, 1}.
+    /// Checks every array against its length, every outcome against the values of `C`, and every
+    /// erasure entry against {0, 1}.
     ///
     /// # Errors
     ///
     /// Names the first argument that fails, and where.
-    pub fn check_inputs(
+    pub fn check_inputs<C: Charge>(
         &self,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
@@ -30,10 +31,10 @@ impl ShotShape {
     ) -> Result<(), DecodeError> {
         Self::check_length(Input::Syndrome, syndrome, self.syndrome_len)?;
         Self::check_length(Input::Correction, output, self.output_len)?;
-        Self::check_binary(Input::Syndrome, syndrome)?;
+        Self::check_entries::<C>(Input::Syndrome, syndrome)?;
         if let Some(erasure) = erasure {
             Self::check_length(Input::Erasure, erasure, self.erasure_len)?;
-            Self::check_binary(Input::Erasure, erasure)?;
+            Self::check_entries::<Parity>(Input::Erasure, erasure)?;
         }
         Ok(())
     }
@@ -83,13 +84,14 @@ impl ShotShape {
         }
     }
 
-    fn check_binary(input: Input, array: &[u8]) -> Result<(), DecodeError> {
+    fn check_entries<C: Charge>(input: Input, array: &[u8]) -> Result<(), DecodeError> {
         // The fold has no early exit, so it vectorizes. The search for the culprit runs only on
         // failure.
-        if array.iter().fold(0, |bits, &value| bits | value) <= 1 {
+        if array.iter().fold(0, |largest, &value| value.max(largest)) <= C::POWER_MAX {
             return Ok(());
         }
-        let index = array.iter().position(|&value| value > 1).expect("some entry exceeds 1");
-        Err(DecodeError::NotBinary { input, index, value: array[index] })
+        let index =
+            array.iter().position(|&value| value > C::POWER_MAX).expect("some entry is too large");
+        Err(C::invalid_entry(input, index, array[index]))
     }
 }

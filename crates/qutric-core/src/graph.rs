@@ -3,6 +3,9 @@
 //! The incidences of all nodes sit in one array, in the compressed sparse row layout. Parallel
 //! edges are allowed, because the L = 2 toric lattice has them. So an edge is identified by its ID,
 //! never by its endpoints.
+//!
+//! Edges have a direction, which only qutrits use: an error of power p on an edge adds p to the
+//! outcome of the edge's first endpoint and subtracts p from that of its second, modulo 3.
 
 use crate::{EDGES_MAX, NODES_MAX};
 
@@ -129,7 +132,7 @@ impl DecodingGraph {
         self.endpoints.len()
     }
 
-    /// The two endpoints of an edge.
+    /// The two endpoints of an edge, in the order given to [`new`](Self::new).
     #[inline]
     #[must_use]
     pub fn endpoints(&self, edge: u32) -> [u32; 2] {

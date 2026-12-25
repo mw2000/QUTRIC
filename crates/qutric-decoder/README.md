@@ -25,11 +25,19 @@ assert_eq!(correction.iter().position(|&bit| bit == 1), Some(2 * 5 * 5));
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Corrections equal those of `python/qutric/reference.py` bit for bit.
+The decoders are generic over `Charge`, the type of outcome that checks add
+up: `Parity` for qubits and `Trit`, modulo 3, for qutrits. The names above are
+the qubit versions. `QutritToricDecoder`, `QutritUnionFindDecoder` and
+`QutritLogicalDecoder` are the qutrit ones. For them each edge of the graph runs
+from its first endpoint to its second, as `docs/qutrit-conventions.md` defines,
+and `Forest::Joining` fails less often than `Forest::Search`.
+
+Corrections equal those of `python/qutric/reference.py`, and for qutrits those
+of `python/qutric/qutrit/reference.py`, bit for bit.
 `decode_with_metrics` also counts and times the work; the other calls contain
 no counting code. With the `tracing` feature, each measured decode emits a
 `TRACE` event and each batch runs in a `DEBUG` span.
 
 Every edge counts as equally likely, there are no open boundaries, and the
 toric sectors are decoded separately, which ignores the X-Z correlation of Y
-errors. A decode uses one thread; give each thread its own workspace.
+errors and of mixed qutrit errors. A decode uses one thread; give each thread its own workspace.

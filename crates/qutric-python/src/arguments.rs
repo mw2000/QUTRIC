@@ -16,8 +16,8 @@ pub(crate) struct Argument<'a, 'py> {
     value: &'a Bound<'py, PyAny>,
 }
 
-/// The bytes of a borrowed `uint8` or `bool` array. The decoder checks that each is 0 or 1.
-pub(crate) struct Bits<'py>(PyReadonlyArrayDyn<'py, u8>);
+/// The bytes of a borrowed `uint8` or `bool` array. The decoder checks their values.
+pub(crate) struct Entries<'py>(PyReadonlyArrayDyn<'py, u8>);
 
 impl<'a, 'py> Argument<'a, 'py> {
     pub(crate) fn new(name: &'static str, value: &'a Bound<'py, PyAny>) -> Self {
@@ -25,7 +25,7 @@ impl<'a, 'py> Argument<'a, 'py> {
     }
 
     /// Accepts a `uint8` or `bool` array of exactly this shape.
-    pub(crate) fn bits(self, shape: &[usize]) -> PyResult<Bits<'py>> {
+    pub(crate) fn entries(self, shape: &[usize]) -> PyResult<Entries<'py>> {
         let array = self.array()?;
         if array.shape() != shape {
             return Err(PyValueError::new_err(format!(
@@ -38,9 +38,9 @@ impl<'a, 'py> Argument<'a, 'py> {
             // A `NumPy` bool can hold any byte, but a Rust `bool` other than 0 or 1 is undefined
             // behavior.
             let bytes = self.value.call_method1("view", (u8::get_dtype(self.value.py()),))?;
-            Ok(Bits(bytes.extract()?))
+            Ok(Entries(bytes.extract()?))
         } else if Self::has_dtype::<u8>(array) {
-            Ok(Bits(self.value.extract()?))
+            Ok(Entries(self.value.extract()?))
         } else {
             Err(self.dtype_error("uint8 or bool", array))
         }
@@ -111,7 +111,7 @@ impl<'a, 'py> Argument<'a, 'py> {
     }
 }
 
-impl Bits<'_> {
+impl Entries<'_> {
     /// The entries in row-major order, copied only when the array is not contiguous.
     pub(crate) fn as_row_major(&self) -> Cow<'_, [u8]> {
         // `as_slice` also accepts column-major order, so check the order first.

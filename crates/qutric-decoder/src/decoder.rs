@@ -1,16 +1,21 @@
 //! The decoder for one general graph.
 
+use core::marker::PhantomData;
 use std::time::Instant;
 
 use qutric_core::DecodingGraph;
 
 use crate::workspace::Shot;
-use crate::{BatchError, Capacity, DecodeError, DecodeMetrics, ShotShape, Workspace};
+use crate::{
+    BatchError, Capacity, Charge, ChargeWorkspace, DecodeError, DecodeMetrics, Parity, ShotShape,
+    Trit,
+};
 
-/// The order in which odd clusters grow.
+/// The order in which charged clusters grow: for qubits, the clusters with an odd number of
+/// defects.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Growth {
-    /// Each step grows the odd cluster with the fewest boundary nodes (section 5 of
+    /// Each step grows the charged cluster with the fewest boundary nodes (section 5 of
     /// arXiv:1709.06218). Ties go to the cluster that has waited longest, then to the lowest node.
     #[default]
     Weighted,
@@ -18,7 +23,7 @@ pub enum Growth {
     /// incident edges that are not fully grown. Such an edge with both ends in the cluster counts
     /// twice. The paper's text does not rule this reading out.
     WeightedEdges,
-    /// Each round grows every odd cluster (Algorithm 2 of arXiv:1709.06218).
+    /// Each round grows every charged cluster (Algorithm 2 of arXiv:1709.06218).
     Uniform,
 }
 
@@ -35,21 +40,28 @@ pub enum Forest {
 
 /// Union-find decoder for one [`DecodingGraph`].
 ///
-/// A syndrome has one byte per node and a correction one byte per edge, each 0 or 1. The decoder is
-/// immutable; all working memory is in a [`Workspace`], so threads can share a decoder if each has
-/// its own workspace.
+/// A syndrome has one byte per node and a correction one byte per edge, each 0 or 1 for qubits and
+/// 0, 1 or 2 for qutrits. The decoder is immutable; all working memory is in a [`ChargeWorkspace`],
+/// so threads can share a decoder if each has its own workspace.
 #[derive(Clone, Debug)]
-pub struct UnionFindDecoder {
+pub struct GraphDecoder<C> {
     graph: DecodingGraph,
     growth: Growth,
     forest: Forest,
+    charge: PhantomData<C>,
 }
 
-impl UnionFindDecoder {
+/// Union-find decoder for qubits.
+pub type UnionFindDecoder = GraphDecoder<Parity>;
+
+/// Union-find decoder for qutrits, on directed edges.
+pub type QutritUnionFindDecoder = GraphDecoder<Trit>;
+
+impl<C: Charge> GraphDecoder<C> {
     /// Creates a decoder that owns its graph.
     #[must_use]
     pub const fn new(graph: DecodingGraph, growth: Growth, forest: Forest) -> Self {
-        Self { graph, growth, forest }
+        Self { graph, growth, forest, charge: PhantomData }
     }
 
     /// The decoding graph.
@@ -82,8 +94,11 @@ impl UnionFindDecoder {
 
     /// Allocates a workspace for this decoder.
     #[must_use]
-    pub fn workspace(&self) -> Workspace {
-        Workspace::new(Capacity { nodes: self.graph.node_count(), edges: self.graph.edge_count() })
+    pub fn workspace(&self) -> ChargeWorkspace<C> {
+        ChargeWorkspace::new(Capacity {
+            nodes: self.graph.node_count(),
+            edges: self.graph.edge_count(),
+        })
     }
 
     /// Writes a correction that reproduces `syndrome`. Panics if `workspace` is too small.
@@ -96,12 +111,12 @@ impl UnionFindDecoder {
     /// syndrome, which leaves it all zeros.
     pub fn decode(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<(), DecodeError> {
-        self.shape().check_inputs(syndrome, erasure, correction)?;
+        self.shape().check_inputs::<C>(syndrome, erasure, correction)?;
         self.decode_checked::<false>(workspace, syndrome, erasure, correction)?;
         Ok(())
     }
@@ -113,12 +128,12 @@ impl UnionFindDecoder {
     /// As for [`decode`](Self::decode).
     pub fn decode_with_metrics(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<DecodeMetrics, DecodeError> {
-        self.shape().check_inputs(syndrome, erasure, correction)?;
+        self.shape().check_inputs::<C>(syndrome, erasure, correction)?;
         self.decode_checked::<true>(workspace, syndrome, erasure, correction)
     }
 
@@ -129,7 +144,7 @@ impl UnionFindDecoder {
     /// Stops at the first failed shot.
     pub fn decode_batch(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         shots: usize,
         syndromes: &[u8],
         erasures: Option<&[u8]>,
@@ -147,14 +162,14 @@ impl UnionFindDecoder {
     /// Decodes inputs that already passed [`ShotShape::check_inputs`].
     pub(crate) fn decode_checked<const METRICS: bool>(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<DecodeMetrics, DecodeError> {
         let start = METRICS.then(Instant::now);
         correction.fill(0);
-        let Self { graph, growth, forest } = self;
+        let Self { graph, growth, forest, .. } = self;
         let shot = Shot { graph, growth: *growth, forest: *forest, syndrome, erasure };
         let metrics = workspace.decode::<METRICS>(&shot, correction)?;
         Ok(match start {

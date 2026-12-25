@@ -3,35 +3,42 @@
 use qutric_core::ToricLattice;
 
 use crate::{
-    BatchError, DecodeError, DecodeMetrics, Forest, Growth, ShotShape, UnionFindDecoder, Workspace,
+    BatchError, Charge, ChargeWorkspace, DecodeError, DecodeMetrics, Forest, GraphDecoder, Growth,
+    Parity, ShotShape, Trit,
 };
 
 /// Decodes both sectors of the toric code with perfect syndrome measurement.
 ///
 /// A syndrome holds the L² star outcomes and then the L² plaquette outcomes. A correction holds 2L²
-/// X bits and then 2L² Z bits. The optional erasure has one entry per qubit and applies to both
+/// X powers and then 2L² Z powers. The optional erasure has one entry per edge and applies to both
 /// sectors.
 ///
 /// The sectors are decoded separately. That ignores the correlation between X and Z errors that Y
-/// errors create, so accuracy under depolarizing noise is below what a correlated decoder can
-/// reach.
+/// errors, and the mixed errors of qutrits, create, so accuracy under depolarizing noise is below
+/// what a correlated decoder can reach.
 #[derive(Clone, Debug)]
-pub struct ToricDecoder {
+pub struct SectorsDecoder<C> {
     lattice: ToricLattice,
     /// Star outcomes to Z corrections.
-    primal: UnionFindDecoder,
+    primal: GraphDecoder<C>,
     /// Plaquette outcomes to X corrections.
-    dual: UnionFindDecoder,
+    dual: GraphDecoder<C>,
 }
 
-impl ToricDecoder {
+/// Toric code decoder for qubits.
+pub type ToricDecoder = SectorsDecoder<Parity>;
+
+/// Toric code decoder for qutrits.
+pub type QutritToricDecoder = SectorsDecoder<Trit>;
+
+impl<C: Charge> SectorsDecoder<C> {
     /// Builds the primal and dual graphs of a lattice.
     #[must_use]
     pub fn new(lattice: ToricLattice, growth: Growth, forest: Forest) -> Self {
         Self {
             lattice,
-            primal: UnionFindDecoder::new(lattice.primal_graph(), growth, forest),
-            dual: UnionFindDecoder::new(lattice.dual_graph(), growth, forest),
+            primal: GraphDecoder::new(lattice.primal_graph(), growth, forest),
+            dual: GraphDecoder::new(lattice.dual_graph(), growth, forest),
         }
     }
 
@@ -41,7 +48,7 @@ impl ToricDecoder {
         self.lattice
     }
 
-    /// Array lengths of one shot: 2L² checks, 2L² erased qubits and 4L² correction bits.
+    /// Array lengths of one shot: 2L² checks, 2L² erased edges and 4L² correction entries.
     #[must_use]
     pub const fn shape(&self) -> ShotShape {
         let qubit_count = self.lattice.qubit_count();
@@ -54,7 +61,7 @@ impl ToricDecoder {
 
     /// Allocates a workspace, which both sectors share.
     #[must_use]
-    pub fn workspace(&self) -> Workspace {
+    pub fn workspace(&self) -> ChargeWorkspace<C> {
         self.primal.workspace()
     }
 
@@ -65,7 +72,7 @@ impl ToricDecoder {
     /// Fails on an invalid argument or an unsatisfiable syndrome. Then ignore `correction`.
     pub fn decode(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
@@ -81,7 +88,7 @@ impl ToricDecoder {
     /// As for [`decode`](Self::decode).
     pub fn decode_with_metrics(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
@@ -96,7 +103,7 @@ impl ToricDecoder {
     /// Stops at the first failed shot.
     pub fn decode_batch(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         shots: usize,
         syndromes: &[u8],
         erasures: Option<&[u8]>,
@@ -113,12 +120,12 @@ impl ToricDecoder {
 
     fn decode_sectors<const METRICS: bool>(
         &self,
-        workspace: &mut Workspace,
+        workspace: &mut ChargeWorkspace<C>,
         syndrome: &[u8],
         erasure: Option<&[u8]>,
         correction: &mut [u8],
     ) -> Result<DecodeMetrics, DecodeError> {
-        self.shape().check_inputs(syndrome, erasure, correction)?;
+        self.shape().check_inputs::<C>(syndrome, erasure, correction)?;
         let checks = self.lattice.checks_per_sector();
         let (stars, plaquettes) = syndrome.split_at(checks);
         // The blocks are in opposite orders: stars detect Z errors, whose corrections come second.
@@ -134,6 +141,7 @@ impl ToricDecoder {
                 DecodeError::Unsatisfiable { check } => {
                     DecodeError::Unsatisfiable { check: check + checks }
                 }
+                DecodeError::Charged { check } => DecodeError::Charged { check: check + checks },
                 other => other,
             })?;
         Ok(z_metrics.merge(&x_metrics))

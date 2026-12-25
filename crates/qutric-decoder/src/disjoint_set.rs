@@ -1,18 +1,20 @@
 //! Disjoint sets with union by size and path halving.
 //!
-//! Each element can also carry a crossing mask: the parity, for up to eight cuts, of how often a
-//! path from the element to its root crosses each cut. The mask shares a word with the parent, so
-//! it costs no memory. Sets that need masks use the `_crossing` methods throughout. The plain
+//! Each element can also carry a crossing mask: the powers with which a path from the element to
+//! its root acts on the logical operators (see [`Charge`]). The mask shares a word with the parent,
+//! so it costs no memory. Sets that need masks use the `_crossing` methods throughout. The plain
 //! methods are faster, and assume that every mask is zero.
 
-use qutric_core::{LOGICALS_MAX, NODES_MAX};
+use qutric_core::NODES_MAX;
+
+use crate::Charge;
 
 /// Position of the crossing mask in a parent entry. The bits below it hold the parent.
 const CROSSING_SHIFT: u32 = 24;
 const PARENT_MASK: u32 = (1 << CROSSING_SHIFT) - 1;
 
 const _: () = assert!(NODES_MAX == 1 << CROSSING_SHIFT);
-const _: () = assert!(CROSSING_SHIFT as usize + LOGICALS_MAX == u32::BITS as usize);
+const _: () = assert!(CROSSING_SHIFT + u8::BITS == u32::BITS);
 
 /// Disjoint sets over the integers `0..len`.
 #[derive(Clone, Debug)]
@@ -49,19 +51,22 @@ impl DisjointSet {
 
     /// Like [`find`](Self::find), and also returns the element's crossing mask.
     #[inline]
-    pub fn find_crossing(&mut self, mut element: u32) -> (u32, u8) {
+    pub fn find_crossing<C: Charge>(&mut self, mut element: u32) -> (u32, u8) {
         let mut crossing = 0;
+        let crossing_of = |entry: u32| (entry >> CROSSING_SHIFT) as u8;
         loop {
             let entry = self.parents[element as usize];
             let parent = entry & PARENT_MASK;
             if parent == element {
-                return (element, (crossing >> CROSSING_SHIFT) as u8);
+                return (element, crossing);
             }
             // Skipping the parent adds its mask to this step's. A root's own mask is zero.
-            let shortcut = self.parents[parent as usize] ^ (entry & !PARENT_MASK);
-            self.parents[element as usize] = shortcut;
-            crossing ^= shortcut & !PARENT_MASK;
-            element = shortcut & PARENT_MASK;
+            let parent_entry = self.parents[parent as usize];
+            let step = C::add_crossings(crossing_of(entry), crossing_of(parent_entry));
+            let grandparent = parent_entry & PARENT_MASK;
+            self.parents[element as usize] = grandparent | u32::from(step) << CROSSING_SHIFT;
+            crossing = C::add_crossings(crossing, step);
+            element = grandparent;
         }
     }
 
@@ -82,12 +87,11 @@ impl DisjointSet {
         (root, absorbed)
     }
 
-    /// Like [`union_roots`](Self::union_roots), for roots joined by a path with this crossing mask.
+    /// Records the crossing mask of the path from a root that was just absorbed to its new root.
     #[inline]
-    pub fn union_roots_crossing(&mut self, first: u32, second: u32, crossing: u8) -> (u32, u32) {
-        let (root, absorbed) = self.union_roots(first, second);
+    pub fn set_crossing(&mut self, absorbed: u32, crossing: u8) {
+        assert!(!self.is_root(absorbed));
         self.parents[absorbed as usize] |= u32::from(crossing) << CROSSING_SHIFT;
-        (root, absorbed)
     }
 
     /// Number of elements in the set of a root.
