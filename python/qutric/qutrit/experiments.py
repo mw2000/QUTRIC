@@ -26,6 +26,7 @@ from qutric.qutrit.baselines import (
     MinimumWeightDecoder,
     QldpcUnionFindDecoder,
 )
+from qutric.qutrit.decoders import QutritGraphUnionFindDecoder
 from qutric.qutrit.lattice import QutritToricCode
 from qutric.qutrit.reference import DirectedGraph, Forest, Growth, decode_graph
 
@@ -74,10 +75,19 @@ class ReferenceUnionFind:
 
 # Each factory takes (problem, p) and returns a BatchDecoder.
 DECODERS: dict[str, Callable[[QutritProblem, float], BatchDecoder]] = {
+    "rust_weighted": lambda problem, p: QutritGraphUnionFindDecoder(
+        problem.incidence.shape[0], problem.edges, growth="weighted"
+    ),
+    "rust_uniform": lambda problem, p: QutritGraphUnionFindDecoder(
+        problem.incidence.shape[0], problem.edges, growth="uniform"
+    ),
     "reference_weighted": lambda problem, p: ReferenceUnionFind(problem, "weighted", "joining"),
     "reference_uniform": lambda problem, p: ReferenceUnionFind(problem, "uniform", "joining"),
     "clustering": lambda problem, p: ClusteringDecoder(
         problem.distance, problem.layers, dimension=problem.dimension
+    ),
+    "clustering_neighbors": lambda problem, p: ClusteringDecoder(
+        problem.distance, problem.layers, dimension=problem.dimension, neighbors=True
     ),
     "matching_clustering": lambda problem, p: MatchingClusteringDecoder(
         problem.distance, problem.layers, p=p, dimension=problem.dimension
@@ -85,7 +95,7 @@ DECODERS: dict[str, Callable[[QutritProblem, float], BatchDecoder]] = {
     "minimum_weight": lambda problem, p: MinimumWeightDecoder(problem.incidence),
     "qldpc_union_find": lambda problem, p: QldpcUnionFindDecoder(problem.incidence),
 }
-ANY_DIMENSION = {"clustering", "matching_clustering"}
+ANY_DIMENSION = {"clustering", "clustering_neighbors", "matching_clustering"}
 """The decoders that accept a dimension other than 3."""
 
 

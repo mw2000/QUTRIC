@@ -1,6 +1,8 @@
 {
   "decoders": [
     "qutrit-noop",
+    "qutrit-rust",
+    "qutrit-rust-logicals",
     "qutrit-clustering",
     "qutrit-matching-clustering",
     "qutrit-reference"
@@ -11,7 +13,11 @@
     "shots": 2000,
     "repeats": 3,
     "seconds": 2,
-    "batch_sizes": [1, 32, 1024]
+    "batch_sizes": [
+      1,
+      32,
+      1024
+    ]
   },
   "workloads": [
     {"noise": "code_capacity", "distance": 5, "probability": 0.05},

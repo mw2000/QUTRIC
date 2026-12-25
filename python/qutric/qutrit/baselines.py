@@ -28,11 +28,18 @@ class ClusteringDecoder:
 
     One layer uses the first paper's finely graded distances. More layers use the second paper's
     Manhattan distance, which doubles at each level.
+
+    The papers leave open how the charges of a cluster cancel, which matters when the cluster wraps
+    around the torus. By default they move along the links that joined the cluster. With
+    `neighbors=True` each moves to the nearest one left, our closest reading of the first paper. It
+    fails more often.
     """
 
-    def __init__(self, distance: int, layers: int, *, dimension: int = 3) -> None:
+    def __init__(
+        self, distance: int, layers: int, *, dimension: int = 3, neighbors: bool = False
+    ) -> None:
         native = native_module().Baseline
-        self._decoder = native.clustering(distance, layers, dimension, layers == 1)
+        self._decoder = native.clustering(distance, layers, dimension, layers == 1, neighbors)
         self.decode, self.decode_batch = self._decoder.decode, self._decoder.decode_batch
 
 

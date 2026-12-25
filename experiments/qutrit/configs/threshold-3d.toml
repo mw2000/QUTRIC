@@ -1,0 +1,9 @@
+# Around the union-find threshold with L noisy rounds and a perfect one.
+name = "threshold-3d"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "rust_uniform", "clustering"]
+distances = [8, 12, 16, 20, 24]
+probabilities = [0.028, 0.0285, 0.029, 0.0295, 0.03, 0.0305, 0.031, 0.0315, 0.032, 0.0325, 0.033, 0.0335, 0.034, 0.0345, 0.035]
+shots = 50_000
+seed = 20261225

@@ -79,7 +79,7 @@ def test_baselines_leave_no_syndrome_at_any_error_rate(noise: str, dimension: in
             dimension=dimension,
         )
         counts, _ = run_chunk(experiment, distance, p, chunk=0)
-        assert [count.syndrome_mismatches for count in counts] == [0, 0]
+        assert [count.syndrome_mismatches for count in counts] == [0] * len(ANY_DIMENSION)
 
 
 @pytest.mark.parametrize("name", sorted(ANY_DIMENSION))

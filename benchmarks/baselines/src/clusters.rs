@@ -67,10 +67,10 @@ impl Clusters {
     }
 
     /// Joins the clusters of two charged nodes and remembers the link if they were separate.
-    pub(crate) fn join(&mut self, lattice: &Lattice, first: u32, second: u32) -> bool {
+    pub(crate) fn join(&mut self, lattice: &Lattice, first: u32, second: u32) {
         let (mut large, mut small) = (self.find(first), self.find(second));
         if large == small {
-            return false;
+            return;
         }
         if self.size[large as usize] < self.size[small as usize] {
             (large, small) = (small, large);
@@ -80,7 +80,6 @@ impl Clusters {
         let sum = lattice.add(self.charge[large as usize], self.charge[small as usize]);
         self.charge[large as usize] = sum;
         self.links.push([first, second]);
-        true
     }
 
     /// Annihilates every cluster by moving charges along its links, from the leaves inwards.

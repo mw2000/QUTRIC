@@ -5,7 +5,7 @@ use numpy::{PyUntypedArrayMethods, ndarray::Axis};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
-use crate::{BaselineError, ClusteringDecoder, Lattice, Levels, MatchingDecoder};
+use crate::{Annihilation, BaselineError, ClusteringDecoder, Lattice, Levels, MatchingDecoder};
 
 enum Kind {
     Clustering(ClusteringDecoder),
@@ -39,17 +39,20 @@ fn invalid(error: BaselineError) -> PyErr {
 
 #[pymethods]
 impl Baseline {
-    /// Anwar et al. with `refined`, else Watson et al.
+    /// Anwar et al. with `refined`, else Watson et al. `neighbors` picks `Annihilation`.
     #[staticmethod]
     fn clustering(
         distance: usize,
         layers: usize,
         dimension: usize,
         refined: bool,
+        neighbors: bool,
     ) -> PyResult<Self> {
         let lattice = Lattice::new(distance, layers, dimension).map_err(invalid)?;
         let levels = if refined { Levels::Refined } else { Levels::Doubling };
-        Ok(Self(Kind::Clustering(ClusteringDecoder::new(lattice, levels).map_err(invalid)?)))
+        let annihilation = if neighbors { Annihilation::Neighbors } else { Annihilation::Links };
+        let decoder = ClusteringDecoder::new(lattice, levels, annihilation).map_err(invalid)?;
+        Ok(Self(Kind::Clustering(decoder)))
     }
 
     /// Hutter, Loss and Wootton.

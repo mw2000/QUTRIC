@@ -225,6 +225,36 @@ class QutritReference:
         self.decode_batch = lambda rows: np.stack([self.decode(row) for row in rows])
 
 
+class QutritRust:
+    """The Rust union-find decoder for qutrits. `reference` must equal it trit for trit."""
+
+    module = "qutric._native"
+    output = "correction"
+    reference = QutritReference
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.decoders import QutritGraphUnionFindDecoder
+
+        decoder = QutritGraphUnionFindDecoder(problem.node_count, problem.edges)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+        self.workspace_bytes = decoder.workspace_bytes
+
+
+class QutritRustLogicals:
+    """The same decoder, returning only how the correction shifts the logical operators."""
+
+    module = "qutric._native"
+    output = "logicals"
+    corrections = QutritRust
+
+    def __init__(self, problem: Problem) -> None:
+        from qutric.qutrit.decoders import QutritLogicalUnionFindDecoder
+
+        logicals = problem.logicals.toarray().astype(np.uint8)
+        decoder = QutritLogicalUnionFindDecoder(problem.node_count, problem.edges, logicals)
+        self.decode, self.decode_batch = decoder.decode, decoder.decode_batch
+
+
 def _layers(problem: Problem) -> int:
     return problem.node_count // problem.distance**2
 
@@ -243,6 +273,8 @@ QUBIT_DECODERS = {
 }
 QUTRIT_DECODERS = {
     "qutrit-noop": Noop,
+    "qutrit-rust": QutritRust,
+    "qutrit-rust-logicals": QutritRustLogicals,
     "qutrit-clustering": QutritClustering,
     "qutrit-matching-clustering": QutritMatchingClustering,
     "qutrit-minimum-weight": QutritMinimumWeight,

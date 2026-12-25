@@ -1,9 +1,10 @@
-# The d = 5 point of Fig. 7 of arXiv:1311.4895, drawn at 13.66%.
+# The d = 5 point of Fig. 7 of arXiv:1311.4895, drawn at 13.66%. The paper leaves open how the
+# charges of a wrapped cluster cancel, so this runs two ways.
 name = "check-clustering-d5"
 noise = "code_capacity"
 dimension = 5
-decoders = ["clustering"]
+decoders = ["clustering", "clustering_neighbors"]
 distances = [16, 32, 64, 128]
-probabilities = [0.131, 0.132, 0.133, 0.134, 0.135, 0.136, 0.137, 0.138, 0.139, 0.140, 0.141]
-shots = 50_000
+probabilities = [0.128, 0.1295, 0.131, 0.1325, 0.134, 0.1355, 0.137, 0.1385, 0.14]
+shots = 20_000
 seed = 20261225

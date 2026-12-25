@@ -1,0 +1,9 @@
+# Every decoder, on lattices small enough for the slow ones.
+name = "small-3d"
+noise = "phenomenological"
+dimension = 3
+decoders = ["minimum_weight", "rust_weighted", "clustering", "matching_clustering", "qldpc_union_find"]
+distances = [3, 4, 5]
+probabilities = [0.02, 0.03, 0.04]
+shots = 3_000
+seed = 20261225

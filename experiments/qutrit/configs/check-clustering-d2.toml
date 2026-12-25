@@ -1,9 +1,10 @@
-# The d = 2 point of Fig. 7 of arXiv:1311.4895, which reports 8.4%.
+# The d = 2 point of Fig. 7 of arXiv:1311.4895, reported as 8.4%. The paper leaves open how the
+# charges of a wrapped cluster cancel, so this runs two ways.
 name = "check-clustering-d2"
 noise = "code_capacity"
 dimension = 2
-decoders = ["clustering"]
+decoders = ["clustering", "clustering_neighbors"]
 distances = [16, 32, 64, 128]
-probabilities = [0.080, 0.081, 0.082, 0.083, 0.084, 0.085, 0.086, 0.087, 0.088]
-shots = 50_000
+probabilities = [0.08, 0.081, 0.082, 0.083, 0.084, 0.085, 0.086, 0.087, 0.088]
+shots = 20_000
 seed = 20261225

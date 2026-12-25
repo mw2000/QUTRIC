@@ -1,9 +1,0 @@
-# Fig. 3 of arXiv:1410.4478, which reports 12.3%, up to L = 40.
-name = "check-matching-d3"
-noise = "code_capacity"
-dimension = 3
-decoders = ["matching_clustering", "clustering"]
-distances = [10, 20, 30, 40]
-probabilities = [0.120, 0.121, 0.122, 0.123, 0.124, 0.125, 0.126]
-shots = 10_000
-seed = 20261225

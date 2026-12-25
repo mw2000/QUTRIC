@@ -1,9 +1,10 @@
-# The d = 3 point of Fig. 6 of arXiv:1411.3028, drawn at 2.76%.
+# The d = 3 point of Fig. 6 of arXiv:1411.3028, drawn at 2.76%. The paper has a planar code
+# whose last time layer is open. This is a torus that ends in a perfect round.
 name = "check-clustering-noisy-d3"
 noise = "phenomenological"
 dimension = 3
-decoders = ["clustering"]
+decoders = ["clustering", "clustering_neighbors"]
 distances = [8, 12, 16, 20, 24]
-probabilities = [0.025, 0.0255, 0.026, 0.0265, 0.027, 0.0275, 0.028, 0.0285, 0.029]
-shots = 50_000
+probabilities = [0.0245, 0.025, 0.0255, 0.026, 0.0265, 0.027, 0.0275, 0.028, 0.0285, 0.029]
+shots = 20_000
 seed = 20261225

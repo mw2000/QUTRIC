@@ -1,0 +1,9 @@
+# Every decoder, on lattices small enough for the slow ones.
+name = "small-2d"
+noise = "code_capacity"
+dimension = 3
+decoders = ["minimum_weight", "rust_weighted", "clustering", "matching_clustering", "qldpc_union_find"]
+distances = [3, 5, 7]
+probabilities = [0.05, 0.08, 0.11, 0.14]
+shots = 5_000
+seed = 20261225

@@ -1,0 +1,10 @@
+# Against the matching-based decoder on the same shots. Also the check of that decoder:
+# Fig. 6 of arXiv:1410.4478 crosses at 3.2% on L = 8 to 32.
+name = "matching-3d"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "matching_clustering", "clustering"]
+distances = [6, 8, 10, 12]
+probabilities = [0.029, 0.03, 0.031, 0.032, 0.033, 0.034, 0.035, 0.036]
+shots = 20_000
+seed = 20261225

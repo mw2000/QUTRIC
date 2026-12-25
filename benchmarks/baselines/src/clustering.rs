@@ -4,6 +4,9 @@
 //! Each level joins all charges within its reach of each other, then removes the clusters whose
 //! charges sum to zero. The reach of one level contains that of the level before, so clusters are
 //! kept between levels and each level only looks at the displacements it adds.
+//!
+//! Every way to annihilate a neutral cluster has the same logical effect, unless the cluster wraps
+//! around the torus. Near threshold many qutrit clusters do, so `Annihilation` offers two ways.
 
 use crate::clusters::Clusters;
 use crate::error::BaselineError;
@@ -17,6 +20,17 @@ pub enum Levels {
     Refined,
     /// Watson et al.: Manhattan distance up to 1, 2, 4, 8, ….
     Doubling,
+}
+
+/// How the charges of a neutral cluster cancel. It matters only if the cluster wraps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Annihilation {
+    /// Along the links that joined the cluster, from the leaves inwards. Our choice: it fails less
+    /// often on every lattice we tried.
+    Links,
+    /// Each charge in turn moves to the nearest one left. Our reading of Anwar et al., who "combine
+    /// the syndromes within a cluster with their first possible local neighbors".
+    Neighbors,
 }
 
 /// One level: the displacements it adds, one of each opposite pair, and its rule for a pair.
@@ -37,16 +51,22 @@ struct Reach {
 pub struct ClusteringDecoder {
     lattice: Lattice,
     levels: Vec<Level>,
+    annihilation: Annihilation,
     clusters: Clusters,
     active: Vec<u32>,
-    is_active: Vec<bool>,
+    /// The charge left at each node.
+    charges: Vec<u8>,
 }
 
 impl ClusteringDecoder {
     /// # Errors
     ///
     /// Rejects refined levels on more than one layer, where the paper does not define them.
-    pub fn new(lattice: Lattice, levels: Levels) -> Result<Self, BaselineError> {
+    pub fn new(
+        lattice: Lattice,
+        levels: Levels,
+        annihilation: Annihilation,
+    ) -> Result<Self, BaselineError> {
         let levels = match levels {
             Levels::Refined if lattice.layers() > 1 => {
                 return Err(BaselineError::RefinedLayers { layers: lattice.layers() });
@@ -58,9 +78,10 @@ impl ClusteringDecoder {
         Ok(Self {
             lattice,
             levels,
+            annihilation,
             clusters: Clusters::new(node_count),
             active: Vec::with_capacity(node_count),
-            is_active: vec![false; node_count],
+            charges: vec![0; node_count],
         })
     }
 
@@ -79,24 +100,57 @@ impl ClusteringDecoder {
         debug_assert!(correction.iter().all(|&power| power == 0));
         self.active.clear();
         self.active.extend_from_slice(self.clusters.start(&self.lattice, syndrome)?);
-        for &node in &self.active {
-            self.is_active[node as usize] = true;
-        }
+        self.charges.copy_from_slice(syndrome);
         for index in 0..self.levels.len() {
             if self.active.is_empty() {
                 break;
             }
             self.connect(index);
-            let (clusters, is_active) = (&mut self.clusters, &mut self.is_active);
-            self.active.retain(|&node| {
-                let charged = !clusters.is_neutral(node);
-                is_active[node as usize] = charged;
-                charged
-            });
+            for position in 0..self.active.len() {
+                let node = self.active[position];
+                if !self.clusters.is_neutral(node) || self.charges[node as usize] == 0 {
+                    continue;
+                }
+                match self.annihilation {
+                    // The links are kept, so this can wait until all clusters are complete.
+                    Annihilation::Links => self.charges[node as usize] = 0,
+                    Annihilation::Neighbors => self.fuse(node, correction),
+                }
+            }
+            let clusters = &mut self.clusters;
+            self.active.retain(|&node| !clusters.is_neutral(node));
         }
         assert!(self.active.is_empty(), "the last level reaches the whole lattice");
-        self.clusters.annihilate(&self.lattice, syndrome, correction);
+        if self.annihilation == Annihilation::Links {
+            self.clusters.annihilate(&self.lattice, syndrome, correction);
+        }
+        debug_assert!(
+            self.charges.iter().all(|&charge| charge == 0),
+            "every neutral cluster vanishes"
+        );
         Ok(())
+    }
+
+    /// Moves the charge at `node` to the nearest charge left in its cluster.
+    fn fuse(&mut self, node: u32, correction: &mut [u8]) {
+        let root = self.clusters.find(node);
+        let site = self.lattice.site(node as usize);
+        let offsets = self.levels.iter().flat_map(|level| &level.offsets);
+        for step in offsets.flat_map(|&offset| [offset, offset.reversed()]) {
+            let Some(other) = self.lattice.node(site.moved(step)) else { continue };
+            // On small lattices a displacement can lead back to the start.
+            if self.charges[other] == 0 || other == node as usize {
+                continue;
+            }
+            if self.clusters.find(u32::try_from(other).expect("node IDs fit 32 bits")) != root {
+                continue;
+            }
+            let charge = std::mem::take(&mut self.charges[node as usize]);
+            self.lattice.transport(site, step, charge, correction);
+            self.charges[other] = self.lattice.add(self.charges[other], charge);
+            return;
+        }
+        unreachable!("a neutral cluster cannot be down to one charge");
     }
 
     /// Joins every pair of active charges that this level newly reaches.
@@ -119,13 +173,8 @@ impl ClusteringDecoder {
         for &first in &self.active {
             let site = lattice.site(first as usize);
             for offset in &level.offsets {
-                let target = Site {
-                    layer: site.layer + offset.layer,
-                    row: site.row + offset.row,
-                    column: site.column + offset.column,
-                };
-                let Some(second) = lattice.node(target) else { continue };
-                if self.is_active[second] {
+                let Some(second) = lattice.node(site.moved(*offset)) else { continue };
+                if self.charges[second] != 0 {
                     let second = u32::try_from(second).expect("node IDs fit 32 bits");
                     self.clusters.join(lattice, first, second);
                 }

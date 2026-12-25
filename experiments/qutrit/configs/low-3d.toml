@@ -1,0 +1,9 @@
+# Below threshold, where a code would be used.
+name = "low-3d"
+noise = "phenomenological"
+dimension = 3
+decoders = ["rust_weighted", "rust_uniform", "clustering"]
+distances = [4, 6, 8, 10, 12]
+probabilities = [0.01, 0.015, 0.02, 0.025]
+shots = 200_000
+seed = 20261225

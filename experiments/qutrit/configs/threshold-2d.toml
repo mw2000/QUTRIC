@@ -1,0 +1,9 @@
+# Around the union-find threshold, on lattices large enough to fit it.
+name = "threshold-2d"
+noise = "code_capacity"
+dimension = 3
+decoders = ["rust_weighted", "rust_uniform", "clustering"]
+distances = [16, 24, 32, 48, 64]
+probabilities = [0.113, 0.114, 0.115, 0.116, 0.117, 0.118, 0.119, 0.12, 0.121, 0.122, 0.123, 0.124, 0.125, 0.126]
+shots = 100_000
+seed = 20261225

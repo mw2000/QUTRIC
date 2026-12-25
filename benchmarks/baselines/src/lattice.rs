@@ -20,6 +20,24 @@ pub struct Site {
     pub column: i32,
 }
 
+impl Site {
+    /// The site a displacement away.
+    #[must_use]
+    pub fn moved(self, step: Self) -> Self {
+        Self {
+            layer: self.layer + step.layer,
+            row: self.row + step.row,
+            column: self.column + step.column,
+        }
+    }
+
+    /// The opposite displacement.
+    #[must_use]
+    pub fn reversed(self) -> Self {
+        Self { layer: -self.layer, row: -self.row, column: -self.column }
+    }
+}
+
 /// Sizes and numbering, as `docs/qutrit-conventions.md` defines them.
 #[derive(Clone, Copy, Debug)]
 pub struct Lattice {

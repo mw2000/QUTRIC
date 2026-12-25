@@ -1,0 +1,28 @@
+{
+  "decoders": [
+    "qutrit-noop",
+    "qutrit-rust",
+    "qutrit-rust-logicals",
+    "qutrit-clustering",
+    "qutrit-matching-clustering",
+    "qutrit-qldpc-union-find",
+    "qutrit-minimum-weight",
+    "qutrit-reference"
+  ],
+  "defaults": {
+    "dimension": 3,
+    "seed": 20261225,
+    "shots": 10000,
+    "repeats": 3,
+    "seconds": 10,
+    "batch_sizes": [
+      1
+    ]
+  },
+  "workloads": [
+    {"noise": "code_capacity", "distance": 5, "probability": 0.05},
+    {"noise": "code_capacity", "distance": 9, "probability": 0.05},
+    {"noise": "phenomenological", "distance": 3, "probability": 0.01},
+    {"noise": "phenomenological", "distance": 5, "probability": 0.01}
+  ]
+}
