@@ -1,0 +1,9 @@
+# The d = 2 point of Fig. 6 of arXiv:1411.3028, which reports 2.15%.
+name = "check-clustering-noisy-d2"
+noise = "phenomenological"
+dimension = 2
+decoders = ["clustering"]
+distances = [8, 12, 16, 20, 24]
+probabilities = [0.019, 0.0195, 0.020, 0.0205, 0.021, 0.0215, 0.022, 0.0225, 0.023]
+shots = 50_000
+seed = 20261225

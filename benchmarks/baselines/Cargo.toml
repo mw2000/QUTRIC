@@ -1,0 +1,33 @@
+[package]
+name = "qutric-baselines"
+description = "Published qudit decoders that QUTRIC is compared with, reimplemented from their papers."
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "qutric_baselines"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+numpy = "0.30"
+pyo3 = { version = "0.30.1", features = ["abi3-py312"] }
+rustworkx-core = "0.18"
+thiserror = "2.0"
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+allow_attributes_without_reason = "warn"
+missing_panics_doc = "allow"
+
+# Match the profile that builds the Python extension.
+[profile.release]
+debug = "line-tables-only"
+
+# Keep these decoders out of the library workspace.
+[workspace]

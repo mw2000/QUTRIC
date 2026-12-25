@@ -4,6 +4,7 @@ import argparse
 import functools
 import json
 import os
+import tomllib
 from dataclasses import asdict
 from itertools import pairwise
 from pathlib import Path
@@ -12,6 +13,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from qutric.experiments import Experiment, load_results, run, total_mismatches
+from qutric.qutrit.baselines import native_module
+from qutric.qutrit.experiments import QutritExperiment, run_chunk
 from qutric.thresholds import (
     Estimate,
     Points,
@@ -36,9 +39,15 @@ MARKERS = "osD^vPX*"
 def main(argv: list[str] | None = None) -> None:
     arguments = _parse(argv)
     if arguments.command == "run":
-        experiment = Experiment.load(arguments.config)
         report = functools.partial(print, flush=True)
-        print(run(experiment, arguments.output_dir, arguments.workers, report))
+        # Only the configurations of qudit experiments name a dimension.
+        if "dimension" in tomllib.loads(arguments.config.read_text()):
+            native_module()  # Build once, before the workers start.
+            experiment, chunk_runner = QutritExperiment.load(arguments.config), run_chunk
+        else:
+            experiment, chunk_runner = Experiment.load(arguments.config), None
+        path = run(experiment, arguments.output_dir, arguments.workers, report, chunk_runner)
+        print(path)
     else:
         assert arguments.command == "analyze"
         for path in arguments.results:
@@ -158,7 +167,10 @@ def _plot(
             axis.set_xlabel("Physical Z error rate p (%)")
         axes[0][0].set_ylabel("Logical failure rate (either qubit)")
         axes[0][0].legend(frameon=False)
-        figure.suptitle(f"Toric code, {NOISE_LABELS[experiment['noise']]}", fontsize=10)
+        code = "Toric code"
+        if experiment.get("dimension", 2) != 2:
+            code = f"Toric code of dimension {experiment['dimension']}"
+        figure.suptitle(f"{code}, {NOISE_LABELS[experiment['noise']]}", fontsize=10)
         figures_dir.mkdir(parents=True, exist_ok=True)
         stem = figures_dir / experiment["name"]
         figure.savefig(stem.with_suffix(".svg"), metadata={"Date": None})

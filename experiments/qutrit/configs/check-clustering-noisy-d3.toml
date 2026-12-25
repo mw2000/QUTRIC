@@ -1,0 +1,9 @@
+# The d = 3 point of Fig. 6 of arXiv:1411.3028, drawn at 2.76%.
+name = "check-clustering-noisy-d3"
+noise = "phenomenological"
+dimension = 3
+decoders = ["clustering"]
+distances = [8, 12, 16, 20, 24]
+probabilities = [0.025, 0.0255, 0.026, 0.0265, 0.027, 0.0275, 0.028, 0.0285, 0.029]
+shots = 50_000
+seed = 20261225

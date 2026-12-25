@@ -154,6 +154,9 @@ class Counts:
         return Counts(*(getattr(self, f.name) + getattr(other, f.name) for f in fields(self)))
 
 
+# Takes (experiment, distance, p, chunk). Returns the counts per decoder and a digest of the errors.
+ChunkRunner = Callable[[Experiment, int, float, int], tuple[list[Counts], bytes]]
+
 RESULT_COLUMNS = (
     "distance",
     "noisy_rounds",
@@ -253,15 +256,20 @@ def _environment() -> dict:
             ["git", *args], cwd=Path(__file__).parent, capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    packages = ("qutric", "numpy", "scipy", "stim", "pymatching", "fusion-blossom")
+    packages = ("qutric", "numpy", "scipy", "stim", "pymatching", "fusion-blossom", "qldpc")
+    installed = {package.name for package in importlib.metadata.distributions()}
     return {
         "python": platform.python_version(),
-        "packages": {name: importlib.metadata.version(name) for name in packages},
+        "packages": {
+            name: importlib.metadata.version(name) for name in packages if name in installed
+        },
         "machine": platform.machine(),
         "cpu_count": os.cpu_count(),
         "git_commit": git("rev-parse", "HEAD"),
         # Untracked files are listed too: a result from uncommitted code must say so.
-        "git_dirty": bool(git("status", "--porcelain", "--", ".", "../../crates")),
+        "git_dirty": bool(
+            git("status", "--porcelain", "--", ".", *("../../crates", "../../benchmarks/baselines"))
+        ),
     }
 
 
@@ -270,8 +278,11 @@ def run(
     output_dir: Path,
     workers: int,
     report: Callable[[str], None] = lambda line: None,
+    run_chunk: ChunkRunner | None = None,
 ) -> Path:
     """Run every (L, p), write `<name>.csv` and `<name>.json`, and return the CSV path.
+
+    `run_chunk` samples and decodes one chunk. The qutrit experiments bring their own.
 
     Points already in the CSV are kept when the stored configuration is identical, so an
     interrupted run can continue.
@@ -286,7 +297,9 @@ def run(
             for p in experiment.probabilities:
                 if (distance, p) in done:
                     continue
-                totals, errors_sha256 = _run_point(pool, experiment, distance, p)
+                totals, errors_sha256 = _run_point(
+                    pool, run_chunk or _run_chunk, experiment, distance, p
+                )
                 _append_rows(csv_path, experiment, distance, p, totals, errors_sha256)
                 for name, total in zip(experiment.decoders, totals, strict=True):
                     report(
@@ -322,12 +335,16 @@ def _open_results(experiment: Experiment, csv_path: Path, workers: int) -> set[t
 
 
 def _run_point(
-    pool: ProcessPoolExecutor, experiment: Experiment, distance: int, p: float
+    pool: ProcessPoolExecutor,
+    run_chunk: ChunkRunner,
+    experiment: Experiment,
+    distance: int,
+    p: float,
 ) -> tuple[list[Counts], str]:
     """Totals per decoder at one (L, p), and the digest of the errors they all saw."""
     chunk_count = -(-experiment.shots // CHUNK_SHOTS)
     futures = [
-        pool.submit(_run_chunk, experiment, distance, p, chunk) for chunk in range(chunk_count)
+        pool.submit(run_chunk, experiment, distance, p, chunk) for chunk in range(chunk_count)
     ]
     totals = [Counts() for _ in experiment.decoders]
     digest = hashlib.sha256()
