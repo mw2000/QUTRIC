@@ -71,7 +71,31 @@ The exact failure rates of the L = 3 code, for Z errors with powers 1 and 2 equa
 | `uniform` | `joining` | 108 of weight 2 | 2.730e-03 | 6.584e-02 | 2.264e-01 |
 | `uniform` | `search` | 132 of weight 2 | 3.238e-03 | 7.220e-02 | 2.361e-01 |
 
-`uv run python -m simulations.qutrit_exact_rates` counts all 3^18 errors, decodes all 3^8 syndromes, and prints both sectors and every option. `simulations.qutrit_rules` compares the options, and preferring the lowest node, on larger lattices.
+`uv run python -m simulations.qutrit_exact_rates` counts all 3^18 errors, decodes all 3^8 syndromes, and prints both sectors and every option.
+
+Larger lattices show the same order. Every rule decoded the same Z errors, and intervals are 95%. In 3D there are eight noisy rounds with q = p, and a perfect last round.
+
+| Growth | Forest | 2D, L = 24, p = 12% | 3D, L = 8, p = q = 3% |
+| --- | --- | --- | --- |
+| `weighted` (default) | `joining` (default) | 28.62% ± 0.89% | 7.60% ± 0.73% |
+| `weighted` | `search` | 32.61% ± 0.92% | 9.22% ± 0.80% |
+| `weighted-edges` | `joining` | 28.40% ± 0.88% | 7.30% ± 0.72% |
+| `weighted-edges` | `search` | 32.39% ± 0.92% | 9.52% ± 0.81% |
+| `uniform` | `joining` | 31.18% ± 0.91% | 8.40% ± 0.77% |
+| `uniform` | `search` | 40.14% ± 0.96% | 12.10% ± 0.90% |
+| Weighted, lowest node first | `joining` | 61.37% ± 0.95% | 29.58% ± 1.27% |
+| Weighted, lowest node first | `search` | 66.57% ± 0.92% | 36.02% ± 1.33% |
+
+- **Taking turns still matters.** Preferring the lowest node, instead of the least recently grown cluster, more than doubles the failures. No option offers it.
+- **Joining edges beat the search under every growth rule.** With weighted growth, joining fails 3.99 ± 0.73 points less often in 2D and 1.62 ± 0.67 points less often in 3D, compared shot by shot.
+- **Counting edges instead of nodes makes no measurable difference**, so the default keeps the simpler count.
+
+```sh
+uv run python -m simulations.qutrit_rules --dimension 2 --distance 24 --rate 0.12 --shots 10000
+uv run python -m simulations.qutrit_rules --dimension 3 --distance 8 --rate 0.03 --shots 5000
+```
+
+These runs choose between the rules. They do not locate a threshold.
 
 ## Evidence that it is correct
 
@@ -79,12 +103,12 @@ None of these checks takes an expected value from the decoder. `simulations/qutr
 
 - **Syndrome.** Every decode checks that the correction reproduces the syndrome and stays inside the grown edges. The tests repeat the first check with GF(3) matrices.
 - **The rules above, trit by trit.** The tests compare growth and corrections with a slow model that has no union-find and recomputes every cluster at each step. They cover every growth rule and forest on the torus, the space-time graph and random disconnected multigraphs, with unrelated erasures.
-- **Guaranteed corrections.** s errors and t erasures must always be corrected when t + 2s < L. The tests enumerate every position and every power for (L, s, t) = (3, 1, 0), (3, 0, 2), (4, 1, 1) and (5, 2, 0), in both sectors and with every option. `simulations.qutrit_distance` extends this to (7, 3, 0) for the default options: all 2,433,536 errors are corrected.
+- **Guaranteed corrections.** s errors and t erasures must always be corrected when t + 2s < L. The tests enumerate every position and every power for (L, s, t) = (3, 1, 0), (3, 0, 2), (4, 1, 1) and (5, 2, 0), in both sectors and with every option. With the default options, `simulations.qutrit_distance` extends this to (5, 1, 2), (6, 2, 1) and (7, 3, 0). All 8,844,416 errors are corrected.
 - **Erasure.** For all 256 erasures of the L = 2 code and every error inside them, the success rate equals the optimum: one over the number of equally likely logical classes.
 - **Space-time.** Every single fault of the L = 3, four-layer graph is corrected, with either power.
 - **Exact failure rates.** At L = 2 and 3 no option beats the optimal decoder, and none fails below weight L/2.
 
-The distance guarantee carries over from qubits because of one fact. The charge of a cluster is the net error power leaving it through its boundary, modulo 3. A charged cluster therefore always has an incomplete wrong edge leaving it, so its growth covers another half of a wrong edge. The enumeration is the evidence. This argument is only the reason to expect it.
+[qutrit-research.md](qutrit-research.md#the-guarantee-carries-over-t-erasures-and-s-errors-when-t--2s--l) argues why the guarantee carries over from qubits when one cluster grows at a time, for either forest. For uniform growth, the enumeration up to L = 5 is the only evidence here.
 
 ## Limits
 
