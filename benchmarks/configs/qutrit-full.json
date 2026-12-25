@@ -21,6 +21,7 @@
   },
   "workloads": [
     {"noise": "code_capacity", "distance": 5, "probability": 0.05},
+    {"noise": "code_capacity", "distance": 5, "probability": 0.11},
     {"noise": "code_capacity", "distance": 9, "probability": 0.05},
     {"noise": "code_capacity", "distance": 13, "probability": 0.05},
     {"noise": "code_capacity", "distance": 17, "probability": 0.05},
@@ -30,6 +31,7 @@
     {"noise": "code_capacity", "distance": 17, "probability": 0.03},
     {"noise": "code_capacity", "distance": 17, "probability": 0.1},
     {"noise": "phenomenological", "distance": 5, "probability": 0.01},
+    {"noise": "phenomenological", "distance": 5, "probability": 0.03},
     {"noise": "phenomenological", "distance": 9, "probability": 0.01},
     {"noise": "phenomenological", "distance": 13, "probability": 0.01},
     {"noise": "phenomenological", "distance": 17, "probability": 0.01},
