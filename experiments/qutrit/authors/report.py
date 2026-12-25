@@ -170,22 +170,19 @@ def draw_tradeoff(rows: dict[str, list[dict]], timing: list[dict]) -> None:
         for row in timing
         if workload(row) == ("code_capacity", 9, 0.11)
     }
-    figure, axis = plt.subplots(figsize=(8, 4.6), layout="constrained")
-    for name in times.keys() & chosen.keys():
-        label, language, color, marker = DECODERS[name]
-        rate = 100 * chosen[name]["failures"] / chosen[name]["shots"]
-        axis.plot(times[name], rate, marker=marker, color=color, markersize=9)
-        text = f"{label}\n({language})"
-        axis.annotate(text, (times[name], rate), (7, 4), textcoords="offset points", fontsize=8)
-    if "qldpc_integer_program" in chosen:
-        best = chosen["qldpc_integer_program"]
-        rate = 100 * best["failures"] / best["shots"]
-        axis.axhline(rate, color="#7f7f7f", linestyle="--", linewidth=1)
-        axis.text(1.2, rate, "minimum weight (integer program)", fontsize=8, va="bottom")
+    figure, axis = plt.subplots(figsize=(9.5, 4.2), layout="constrained")
+    for name, (label, language, color, marker) in DECODERS.items():
+        if name in times and name in chosen:
+            rate = 100 * chosen[name]["failures"] / chosen[name]["shots"]
+            style = {"color": color, "marker": marker, "markersize": 10, "linestyle": "none"}
+            axis.plot(times[name], rate, label=f"{label} ({language})", **style)
+    best = chosen["qldpc_integer_program"]
+    rate = 100 * best["failures"] / best["shots"]
+    axis.axhline(rate, color="#7f7f7f", linestyle="--", linewidth=1, label="Minimum weight")
     axis.set(xscale="log", ylim=(0, None), title="Perfect measurement, L = 9, p = 11%")
-    axis.set_xlim(1, 1e6)
-    axis.set(xlabel="µs per shot, one core", ylabel="logical failure rate (%)")
+    axis.set(xlabel="µs per shot, one core", ylabel="logical failure rate (%)", xlim=(1, 1e5))
     axis.grid(alpha=0.3)
+    figure.legend(loc="outside right center", frameon=False, fontsize=8)
     figure.savefig(RESULTS / "tradeoff.png", dpi=160)
     plt.close(figure)
 

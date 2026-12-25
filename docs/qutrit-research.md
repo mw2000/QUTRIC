@@ -9,7 +9,7 @@ Every error rate below is the total chance p of any error, as [qutrit-convention
 | Prior work | What it does | What it leaves open |
 | --- | --- | --- |
 | [qLDPC](https://github.com/qLDPCOrg/qLDPC), `GUFDecoder`, added 9 February 2025 | Generalized union-find for a parity-check matrix over any finite field. Its tests decode a GF(3) surface code | Its docstring calls it "highly unoptimized". It grows every cluster at once, neutral ones included, and solves a linear system instead of peeling. We found no published qutrit threshold for it |
-| Bridgeman, Kubica and Vasmer (2024), Section IV.B, with [code](https://github.com/MikeVasmer/qudit-single-shot) | Grows only charged clusters, attaches the smaller to the larger, stops when the charge is 0 modulo d, and moves charges along the cluster's tree | Simulated only on 3D subsystem codes. The paper says the decoder could be adapted to resemble union-find and then run in almost linear time, but the released code does not do this |
+| Bridgeman, Kubica and Vasmer (2024), Section IV.B, with [code](https://github.com/MikeVasmer/qudit-single-shot) | Grows only charged clusters, attaches the smaller to the larger, stops when the charge is 0 modulo d, and moves charges along the cluster's tree | Simulated only on 3D subsystem codes. The paper says the decoder could be adapted to resemble union-find and then run in almost linear time, but the released code does not do this. It runs on the 2D toric code [without changes](../experiments/qutrit/authors/README.md) |
 | Anwar et al. (2014), Section IV.A; Watson et al. (2015) | Hard-decision renormalization: join charges within a search distance, remove neutral clusters, then increase the distance | No guarantee up to half the code distance: Hutter et al. (2015, abstract) put the fewest errors that defeat earlier decoders of this kind at order L^(2/3) |
 | Delfosse, Londe and Beverland (2021), Algorithm 1 | The generalized union-find that qLDPC implements | Written for qubits. It keeps growing valid clusters on purpose (Section 9) |
 
@@ -83,7 +83,9 @@ Compare only the first row with our numbers directly.
 2. **qLDPC's `GUFDecoder`** as the existing union-find decoder.
 3. **Our own hard-decision renormalization decoder**, written from Anwar et al., Section IV.A. Check it against 11.9%.
 
-No fast compiled decoder for the qutrit toric code turned up. A speed claim against these Python packages must therefore say what language each one is written in.
+4. **BP+OSD from [qutrit-depth5-qldpc](https://github.com/Andyi955/qutrit-depth5-qldpc)** (MIT, Rust), which decodes any GF(3) check matrix. It is the only compiled decoder we found that takes a syndrome of the toric code, and it is more accurate than our union-find and much slower.
+
+**We ran these and others in their authors' own code.** [Other authors' decoders](../experiments/qutrit/authors/README.md) has the failures, times, versions and licenses, and says which code cannot be compared. The rest are written in Python or TypeScript, so a speed claim must say what language each one uses.
 
 ### How the existing decoders behave
 

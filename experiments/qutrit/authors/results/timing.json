@@ -1,0 +1,1329 @@
+{
+  "seed": 20261225,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+    "cpu_flags": [
+      "fpu",
+      "vme",
+      "de",
+      "pse",
+      "tsc",
+      "msr",
+      "pae",
+      "mce",
+      "cx8",
+      "apic",
+      "sep",
+      "mtrr",
+      "pge",
+      "mca",
+      "cmov",
+      "pat",
+      "pse36",
+      "clflush",
+      "mmx",
+      "fxsr",
+      "sse",
+      "sse2",
+      "ss",
+      "ht",
+      "syscall",
+      "nx",
+      "pdpe1gb",
+      "rdtscp",
+      "lm",
+      "constant_tsc",
+      "rep_good",
+      "nopl",
+      "xtopology",
+      "nonstop_tsc",
+      "cpuid",
+      "tsc_known_freq",
+      "pni",
+      "pclmulqdq",
+      "ssse3",
+      "fma",
+      "cx16",
+      "pcid",
+      "sse4_1",
+      "sse4_2",
+      "x2apic",
+      "movbe",
+      "popcnt",
+      "tsc_deadline_timer",
+      "aes",
+      "xsave",
+      "avx",
+      "f16c",
+      "rdrand",
+      "hypervisor",
+      "lahf_lm",
+      "abm",
+      "3dnowprefetch",
+      "cpuid_fault",
+      "invpcid_single",
+      "ssbd",
+      "ibrs",
+      "ibpb",
+      "stibp",
+      "ibrs_enhanced",
+      "fsgsbase",
+      "tsc_adjust",
+      "bmi1",
+      "hle",
+      "avx2",
+      "smep",
+      "bmi2",
+      "erms",
+      "invpcid",
+      "rtm",
+      "avx512f",
+      "avx512dq",
+      "rdseed",
+      "adx",
+      "smap",
+      "avx512ifma",
+      "clflushopt",
+      "clwb",
+      "avx512cd",
+      "sha_ni",
+      "avx512bw",
+      "avx512vl",
+      "xsaveopt",
+      "xsavec",
+      "xgetbv1",
+      "xsaves",
+      "arat",
+      "avx512vbmi",
+      "umip",
+      "avx512_vbmi2",
+      "gfni",
+      "vaes",
+      "vpclmulqdq",
+      "avx512_vnni",
+      "avx512_bitalg",
+      "avx512_vpopcntdq",
+      "rdpid",
+      "fsrm",
+      "md_clear",
+      "arch_capabilities"
+    ],
+    "caches": {
+      "L1d cache": "96 KiB (2 instances)",
+      "L1i cache": "64 KiB (2 instances)",
+      "L2 cache": "2.5 MiB (2 instances)",
+      "L3 cache": "54 MiB (1 instance)"
+    },
+    "logical_cpus": 1,
+    "physical_cores": 1,
+    "hypervisor": "KVM",
+    "memory_kib": 8147580,
+    "kernel": "6.1.190+",
+    "python": "3.13.5",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "stim": "1.16.0",
+      "pymatching": "2.4.0",
+      "fusion-blossom": "0.2.13",
+      "qldpc": "0.5.1",
+      "qutric": "0.1.0"
+    },
+    "git_commit": "1f19e2ac1b94200ac1fcefbf8d25b58735988f6f",
+    "git_dirty": false,
+    "load_average": [
+      1.107421875,
+      1.07763671875,
+      0.9609375
+    ],
+    "counters_available": [
+      "page_faults"
+    ],
+    "counters_unavailable": {
+      "cycles": "No such file or directory",
+      "instructions": "No such file or directory",
+      "cache_references": "No such file or directory",
+      "cache_misses": "No such file or directory",
+      "branch_misses": "No such file or directory"
+    }
+  },
+  "results": [
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 0.4683860000795903,
+      "microseconds_range": [
+        0.46644799999739917,
+        0.5099770000924764
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 89.41154449996701,
+      "microseconds_range": [
+        84.40839900003994,
+        108.52994599997602
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 0.4049115000270831,
+      "microseconds_range": [
+        0.38681800003814715,
+        0.424646500050585
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "bridgeman_clustering",
+      "shots": 2000,
+      "microseconds": 97.91668650007067,
+      "microseconds_range": [
+        96.1103135000485,
+        113.79178799995772
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "bp_osd",
+      "shots": 2000,
+      "microseconds": 36.29525,
+      "microseconds_range": [
+        35.91885,
+        37.50860000000001
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "bp_osd_order_0",
+      "shots": 2000,
+      "microseconds": 34.98585,
+      "microseconds_range": [
+        34.319,
+        39.8374
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "ttc_greedy",
+      "shots": 2000,
+      "microseconds": 12.993950500000103,
+      "microseconds_range": [
+        12.603334499999995,
+        13.163564499999758
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "qldpc_union_find",
+      "shots": 2000,
+      "microseconds": 210.2204799999754,
+      "microseconds_range": [
+        201.35428399999,
+        215.052931500054
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "qtop_renormalization",
+      "shots": 2000,
+      "microseconds": 363.3381128311157,
+      "microseconds_range": [
+        348.97100925445557,
+        389.7511959075928
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "qldpc_integer_program",
+      "shots": 23,
+      "microseconds": 45717.261478261134,
+      "microseconds_range": [
+        42683.16713043295,
+        49863.805000007276
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.05,
+      "decoder": "spencer_integer_program",
+      "shots": 20,
+      "microseconds": 58713.71580000187,
+      "microseconds_range": [
+        55568.924800002154,
+        59965.70719998999
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 0.8530695000672495,
+      "microseconds_range": [
+        0.8338659999935771,
+        0.9013149999645975
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 122.33591749998142,
+      "microseconds_range": [
+        110.44926850001956,
+        134.15775049998047
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 0.9243294999805585,
+      "microseconds_range": [
+        0.9059415000365334,
+        0.9632929999270345
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "bridgeman_clustering",
+      "shots": 2000,
+      "microseconds": 191.62824399995768,
+      "microseconds_range": [
+        186.97802400004093,
+        225.90705299990077
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "bp_osd",
+      "shots": 2000,
+      "microseconds": 207.66835,
+      "microseconds_range": [
+        200.37995,
+        231.55655
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "bp_osd_order_0",
+      "shots": 2000,
+      "microseconds": 190.39265,
+      "microseconds_range": [
+        180.64495000000002,
+        198.97535
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "ttc_greedy",
+      "shots": 2000,
+      "microseconds": 20.976752000000296,
+      "microseconds_range": [
+        19.775981000000144,
+        23.315942999999844
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "qldpc_union_find",
+      "shots": 2000,
+      "microseconds": 367.57050150004034,
+      "microseconds_range": [
+        339.5571689999315,
+        401.4220454999986
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "qtop_renormalization",
+      "shots": 867,
+      "microseconds": 889.7949117552726,
+      "microseconds_range": [
+        821.711695317991,
+        981.2676232853838
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "qldpc_integer_program",
+      "shots": 20,
+      "microseconds": 56428.395850002744,
+      "microseconds_range": [
+        51932.740150004975,
+        60480.391950000005
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 5,
+      "p": 0.11,
+      "decoder": "spencer_integer_program",
+      "shots": 20,
+      "microseconds": 172608.8340499928,
+      "microseconds_range": [
+        166507.16750000356,
+        178570.36849999306
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 1.2038994999556962,
+      "microseconds_range": [
+        1.1698519999754353,
+        1.5392185000564496
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 198.8602855000181,
+      "microseconds_range": [
+        192.1377935000237,
+        205.50982550003027
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 1.545465000049262,
+      "microseconds_range": [
+        1.445476499952747,
+        1.836043000025711
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "bridgeman_clustering",
+      "shots": 2000,
+      "microseconds": 325.22037100000034,
+      "microseconds_range": [
+        303.3661120000488,
+        340.6885699999975
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "bp_osd",
+      "shots": 2000,
+      "microseconds": 276.11445,
+      "microseconds_range": [
+        268.67125,
+        302.59894999999995
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "bp_osd_order_0",
+      "shots": 2000,
+      "microseconds": 251.58715,
+      "microseconds_range": [
+        245.78385,
+        253.42315
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "ttc_greedy",
+      "shots": 2000,
+      "microseconds": 76.25338200000007,
+      "microseconds_range": [
+        75.37192199999993,
+        79.79178300000014
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "qldpc_union_find",
+      "shots": 2000,
+      "microseconds": 431.29398049995876,
+      "microseconds_range": [
+        405.3600849999839,
+        468.29503599997224
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.05,
+      "decoder": "qtop_renormalization",
+      "shots": 307,
+      "microseconds": 3474.032840045345,
+      "microseconds_range": [
+        3297.040050891789,
+        3673.8594502501846
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 3.1651895000095465,
+      "microseconds_range": [
+        3.128178499991918,
+        3.2490864999772384
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 311.8425574999719,
+      "microseconds_range": [
+        294.07319599999937,
+        339.7506205000127
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 3.5074825000265264,
+      "microseconds_range": [
+        3.4967509999432878,
+        3.592750000052547
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "bridgeman_clustering",
+      "shots": 1284,
+      "microseconds": 788.2193021807348,
+      "microseconds_range": [
+        732.8242056076027,
+        845.4976098130835
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "bp_osd",
+      "shots": 678,
+      "microseconds": 1359.4570796460177,
+      "microseconds_range": [
+        1320.7991150442479,
+        1377.9213864306785
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "bp_osd_order_0",
+      "shots": 794,
+      "microseconds": 1144.3133501259445,
+      "microseconds_range": [
+        1112.45,
+        1227.636523929471
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "ttc_greedy",
+      "shots": 1482,
+      "microseconds": 161.4292874493931,
+      "microseconds_range": [
+        156.30864979757067,
+        166.1545715249661
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "qldpc_union_find",
+      "shots": 987,
+      "microseconds": 878.9306818642626,
+      "microseconds_range": [
+        865.6595572440514,
+        1029.2710962512556
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 9,
+      "p": 0.11,
+      "decoder": "qtop_renormalization",
+      "shots": 66,
+      "microseconds": 16700.040210377087,
+      "microseconds_range": [
+        15540.607047803474,
+        20409.027735392254
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 2.9489904999309147,
+      "microseconds_range": [
+        2.7778024999634,
+        3.116838499977348
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 427.19463699995686,
+      "microseconds_range": [
+        368.1800534999411,
+        469.7000764999757
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 2.971911499912494,
+      "microseconds_range": [
+        2.9203870000173993,
+        3.0268524999428337
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "bridgeman_clustering",
+      "shots": 1226,
+      "microseconds": 693.3176305058431,
+      "microseconds_range": [
+        682.4456207176205,
+        793.6040097879792
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "bp_osd",
+      "shots": 988,
+      "microseconds": 1091.3385627530365,
+      "microseconds_range": [
+        1083.0061740890687,
+        1152.7601214574897
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "bp_osd_order_0",
+      "shots": 1261,
+      "microseconds": 988.9012688342585,
+      "microseconds_range": [
+        972.8367961934972,
+        1052.3624107850912
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "ttc_greedy",
+      "shots": 718,
+      "microseconds": 319.72195264624,
+      "microseconds_range": [
+        305.0711225626734,
+        322.56968662952556
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "qldpc_union_find",
+      "shots": 953,
+      "microseconds": 993.8127838404446,
+      "microseconds_range": [
+        931.9215855194601,
+        1166.1964428121514
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.05,
+      "decoder": "qtop_renormalization",
+      "shots": 37,
+      "microseconds": 25747.13810070141,
+      "microseconds_range": [
+        25443.199518564586,
+        28345.977937853015
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 6.746457000076589,
+      "microseconds_range": [
+        6.632793999983733,
+        6.899132500052474
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "reference_weighted",
+      "shots": 1411,
+      "microseconds": 751.0144089299025,
+      "microseconds_range": [
+        725.0109617292698,
+        828.0791063076776
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 9.858064000013655,
+      "microseconds_range": [
+        8.82443599994076,
+        10.329472999956124
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "bridgeman_clustering",
+      "shots": 419,
+      "microseconds": 1895.6199236275233,
+      "microseconds_range": [
+        1775.538047733034,
+        1926.471009546557
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "bp_osd",
+      "shots": 260,
+      "microseconds": 3461.332307692308,
+      "microseconds_range": [
+        3378.916538461538,
+        3562.275769230769
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "bp_osd_order_0",
+      "shots": 377,
+      "microseconds": 3018.7259946949607,
+      "microseconds_range": [
+        2851.012201591512,
+        3110.3251989389923
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "ttc_greedy",
+      "shots": 489,
+      "microseconds": 697.644049079755,
+      "microseconds_range": [
+        687.661364008179,
+        736.5860511247455
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "qldpc_union_find",
+      "shots": 464,
+      "microseconds": 2267.3901831897692,
+      "microseconds_range": [
+        2181.014637931047,
+        2748.8952262929
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 13,
+      "p": 0.11,
+      "decoder": "qtop_renormalization",
+      "shots": 20,
+      "microseconds": 128937.64972686768,
+      "microseconds_range": [
+        123386.29961013794,
+        131663.715839386
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 9.283900000014,
+      "microseconds_range": [
+        9.215840499905426,
+        9.41181150005832
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "reference_weighted",
+      "shots": 739,
+      "microseconds": 1397.7096576453978,
+      "microseconds_range": [
+        1329.6965656291575,
+        1470.1625886332708
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 11.861926999927164,
+      "microseconds_range": [
+        11.589712499926463,
+        11.900864499921227
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "bridgeman_clustering",
+      "shots": 316,
+      "microseconds": 2672.757683544487,
+      "microseconds_range": [
+        2559.4007088610438,
+        2735.2613702529957
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "bp_osd",
+      "shots": 102,
+      "microseconds": 9984.113725490197,
+      "microseconds_range": [
+        9746.30980392157,
+        10302.92254901961
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "bp_osd_order_0",
+      "shots": 125,
+      "microseconds": 8990.1232,
+      "microseconds_range": [
+        8610.0352,
+        9387.7888
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.05,
+      "decoder": "ttc_greedy",
+      "shots": 144,
+      "microseconds": 4538.859493055552,
+      "microseconds_range": [
+        4487.379902777775,
+        4708.696534722224
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 27.49082950003867,
+      "microseconds_range": [
+        27.233538999894336,
+        28.14548300000297
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "reference_weighted",
+      "shots": 377,
+      "microseconds": 2529.3270371353306,
+      "microseconds_range": [
+        2516.513305039702,
+        2895.715639257245
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 44.224213000006785,
+      "microseconds_range": [
+        43.016236500079685,
+        44.73067100002481
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "bridgeman_clustering",
+      "shots": 115,
+      "microseconds": 8344.739730433583,
+      "microseconds_range": [
+        8147.0734000010025,
+        8817.161069565254
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "bp_osd",
+      "shots": 70,
+      "microseconds": 14554.185714285715,
+      "microseconds_range": [
+        13793.25142857143,
+        14859.94
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "bp_osd_order_0",
+      "shots": 80,
+      "microseconds": 11954.8575,
+      "microseconds_range": [
+        11673.11875,
+        12234.10125
+      ]
+    },
+    {
+      "noise": "code_capacity",
+      "distance": 25,
+      "p": 0.11,
+      "decoder": "ttc_greedy",
+      "shots": 48,
+      "microseconds": 17334.747124999998,
+      "microseconds_range": [
+        16837.210458333346,
+        17952.445104166673
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 0.6760444999827087,
+      "microseconds_range": [
+        0.6656384999814691,
+        0.8459030000267376
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 293.20499649998055,
+      "microseconds_range": [
+        270.1862635000225,
+        303.1168654999874
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 0.8361740000282225,
+      "microseconds_range": [
+        0.7944410000391144,
+        0.9225709999327592
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "bridgeman_clustering",
+      "shots": 2000,
+      "microseconds": 245.58275950005282,
+      "microseconds_range": [
+        227.10540799994308,
+        263.3215380000138
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "bp_osd",
+      "shots": 2000,
+      "microseconds": 168.8207,
+      "microseconds_range": [
+        167.13685,
+        169.5177
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "bp_osd_order_0",
+      "shots": 2000,
+      "microseconds": 170.624,
+      "microseconds_range": [
+        162.66415,
+        182.40375
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.01,
+      "decoder": "qldpc_union_find",
+      "shots": 2000,
+      "microseconds": 287.3710790000814,
+      "microseconds_range": [
+        275.27386149995436,
+        310.2239739999959
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 2.3352154998974584,
+      "microseconds_range": [
+        2.325166499986153,
+        2.4227950000295095
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "reference_weighted",
+      "shots": 2000,
+      "microseconds": 381.5885304999256,
+      "microseconds_range": [
+        369.2261955000049,
+        421.6588884999055
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 2.822972499984644,
+      "microseconds_range": [
+        2.7892220000467205,
+        2.9385345000036978
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "bridgeman_clustering",
+      "shots": 1498,
+      "microseconds": 650.0628297729482,
+      "microseconds_range": [
+        617.4538578104181,
+        710.1451061415122
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "bp_osd",
+      "shots": 557,
+      "microseconds": 1434.1500897666067,
+      "microseconds_range": [
+        1370.0558348294435,
+        1474.6676840215441
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "bp_osd_order_0",
+      "shots": 661,
+      "microseconds": 1280.9590015128592,
+      "microseconds_range": [
+        1269.149621785174,
+        1307.0154311649017
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 5,
+      "p": 0.03,
+      "decoder": "qldpc_union_find",
+      "shots": 1373,
+      "microseconds": 811.5391558632072,
+      "microseconds_range": [
+        798.9572738528094,
+        823.3850378732359
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 3.657216499959759,
+      "microseconds_range": [
+        3.4766114999911224,
+        3.677905000017745
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "reference_weighted",
+      "shots": 558,
+      "microseconds": 1469.9316594979991,
+      "microseconds_range": [
+        1455.9492204298915,
+        1565.8346290322252
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 5.008181999983208,
+      "microseconds_range": [
+        4.6218534999979966,
+        6.251382499954161
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "bridgeman_clustering",
+      "shots": 537,
+      "microseconds": 1342.276990688848,
+      "microseconds_range": [
+        1289.1199720670015,
+        1531.6898230912643
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "bp_osd",
+      "shots": 153,
+      "microseconds": 3879.323529411765,
+      "microseconds_range": [
+        3676.849673202614,
+        3893.0052287581702
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.01,
+      "decoder": "bp_osd_order_0",
+      "shots": 178,
+      "microseconds": 3465.2651685393257,
+      "microseconds_range": [
+        3387.3550561797756,
+        3555.1730337078648
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "rust_weighted",
+      "shots": 2000,
+      "microseconds": 13.690087499981018,
+      "microseconds_range": [
+        13.517720999971061,
+        13.85272499999246
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "reference_weighted",
+      "shots": 485,
+      "microseconds": 2068.1096680412516,
+      "microseconds_range": [
+        2003.264265979467,
+        2098.2820597941304
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "clustering",
+      "shots": 2000,
+      "microseconds": 16.218517500078633,
+      "microseconds_range": [
+        15.746333000038248,
+        16.98043249996317
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "bridgeman_clustering",
+      "shots": 170,
+      "microseconds": 5016.733488235011,
+      "microseconds_range": [
+        4861.931776469967,
+        5271.873341175973
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "bp_osd",
+      "shots": 54,
+      "microseconds": 21113.124074074076,
+      "microseconds_range": [
+        19825.124074074072,
+        22163.318518518518
+      ]
+    },
+    {
+      "noise": "phenomenological",
+      "distance": 9,
+      "p": 0.03,
+      "decoder": "bp_osd_order_0",
+      "shots": 59,
+      "microseconds": 19956.225423728814,
+      "microseconds_range": [
+        19136.727118644067,
+        20543.92881355932
+      ]
+    }
+  ]
+}
