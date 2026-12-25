@@ -2,11 +2,14 @@
 //! perfect measurement and Watson et al. (arXiv:1411.3028) for noisy measurement.
 //!
 //! Each level joins all charges within its reach of each other, then removes the clusters whose
-//! charges sum to zero. The reach of one level contains that of the level before, so clusters are
-//! kept between levels and each level only looks at the displacements it adds.
+//! charges sum to zero. While the reach only grows, clusters are kept between levels and each level
+//! only looks at the displacements it adds. The refined levels of Anwar et al. do not always grow:
+//! (2, 2) reaches the displacement (2, 2) and the next level (3, 0) does not. Their clusters are
+//! defined by the current level alone, so such a level starts again from single charges.
 //!
-//! Every way to annihilate a neutral cluster has the same logical effect, unless the cluster wraps
-//! around the torus. Near threshold many qutrit clusters do, so `Annihilation` offers two ways.
+//! Every way to annihilate a neutral cluster has the same logical effect if the cluster is narrower
+//! than half the torus. Near threshold many qutrit clusters are not, so `Annihilation` offers two
+//! ways.
 
 use crate::clusters::Clusters;
 use crate::error::BaselineError;
@@ -22,7 +25,8 @@ pub enum Levels {
     Doubling,
 }
 
-/// How the charges of a neutral cluster cancel. It matters only if the cluster wraps.
+/// How the charges of a neutral cluster cancel. It matters only if the cluster is at least half as
+/// wide as the torus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Annihilation {
     /// Along the links that joined the cluster, from the leaves inwards. Our choice: it fails less
@@ -33,9 +37,12 @@ pub enum Annihilation {
     Neighbors,
 }
 
-/// One level: the displacements it adds, one of each opposite pair, and its rule for a pair.
+/// One level: the displacements it searches, one of each opposite pair, and its rule for a pair.
 #[derive(Debug)]
 struct Level {
+    /// Whether the level before reaches further somewhere. Then the clusters are split up again and
+    /// `offsets` holds the whole region, not only what this level adds.
+    restarts: bool,
     offsets: Vec<Site>,
     reach: Reach,
 }
@@ -105,6 +112,9 @@ impl ClusteringDecoder {
             if self.active.is_empty() {
                 break;
             }
+            if self.levels[index].restarts {
+                self.clusters.split(&self.active, &self.charges);
+            }
             self.connect(index);
             for position in 0..self.active.len() {
                 let node = self.active[position];
@@ -153,7 +163,7 @@ impl ClusteringDecoder {
         unreachable!("a neutral cluster cannot be down to one charge");
     }
 
-    /// Joins every pair of active charges that this level newly reaches.
+    /// Joins every pair of active charges that this level reaches, unless a level before did.
     fn connect(&mut self, index: usize) {
         let level = &self.levels[index];
         let lattice = &self.lattice;
@@ -192,19 +202,21 @@ impl Reach {
 
 impl Level {
     fn refined(lattice: &Lattice) -> Vec<Self> {
-        let half = i32::try_from(lattice.distance() / 2).expect("the distance is small");
+        let half = u32::try_from(lattice.distance() / 2).expect("the distance is small");
         let pairs = (1..=half).flat_map(|r| (0..=r).map(move |s| (r, s)));
-        let level = |(r, s): (i32, i32)| {
-            let mut offsets = vec![(r, s), (s, r)];
-            if s > 0 {
-                offsets.extend([(r, -s), (s, -r)]);
-            }
-            if s == r {
-                offsets = vec![(r, r), (r, -r)];
-            }
-            let site = |(row, column)| Site { layer: 0, row, column };
-            let reach = Reach { each: r.unsigned_abs(), total: (r + s).unsigned_abs() };
-            Self { offsets: offsets.into_iter().map(site).collect(), reach }
+        let mut before = Reach { each: 0, total: 0 };
+        let level = |(r, s): (u32, u32)| {
+            let reach = Reach { each: r, total: r + s };
+            let restarts = before.total > reach.total;
+            let side = i32::try_from(r).expect("the distance is small");
+            let square = (0..=side).flat_map(|row| (-side..=side).map(move |column| (row, column)));
+            let offsets = square
+                .filter(|&place| place > (0, 0))
+                .map(|(row, column)| Site { layer: 0, row, column })
+                .filter(|&site| reach.contains(site) && (restarts || !before.contains(site)))
+                .collect();
+            before = reach;
+            Self { restarts, offsets, reach }
         };
         pairs.map(level).collect()
     }
@@ -232,7 +244,7 @@ impl Level {
             }
             offsets.sort_by_key(|site| site.layer + site.row.abs() + site.column.abs());
             let each = reach.unsigned_abs();
-            levels.push(Self { offsets, reach: Reach { each, total: each } });
+            levels.push(Self { restarts: false, offsets, reach: Reach { each, total: each } });
             reached = reach;
             if reached >= farthest {
                 break;

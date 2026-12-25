@@ -1,5 +1,5 @@
 # The d = 5 point of Fig. 7 of arXiv:1311.4895, drawn at 13.66%. The paper leaves open how the
-# charges of a wrapped cluster cancel, so this runs two ways.
+# charges of a wide cluster cancel, so this runs two ways.
 name = "check-clustering-d5"
 noise = "code_capacity"
 dimension = 5

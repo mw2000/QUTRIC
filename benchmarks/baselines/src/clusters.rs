@@ -82,6 +82,20 @@ impl Clusters {
         self.links.push([first, second]);
     }
 
+    /// Splits the clusters of these nodes into single charges and forgets the links between them.
+    ///
+    /// `active` holds whole clusters, and `charges` is zero at the nodes of all others.
+    pub(crate) fn split(&mut self, active: &[u32], charges: &[u8]) {
+        for &node in active {
+            let index = node as usize;
+            assert!(charges[index] != 0);
+            self.parent[index] = node;
+            self.size[index] = 1;
+            self.charge[index] = charges[index];
+        }
+        self.links.retain(|&[first, _]| charges[first as usize] == 0);
+    }
+
     /// Annihilates every cluster by moving charges along its links, from the leaves inwards.
     ///
     /// A cluster keeps its links once it is neutral, so all clusters can wait until the end.

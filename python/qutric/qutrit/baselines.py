@@ -29,10 +29,10 @@ class ClusteringDecoder:
     One layer uses the first paper's finely graded distances. More layers use the second paper's
     Manhattan distance, which doubles at each level.
 
-    The papers leave open how the charges of a cluster cancel, which matters when the cluster wraps
-    around the torus. By default they move along the links that joined the cluster. With
-    `neighbors=True` each moves to the nearest one left, our closest reading of the first paper. It
-    fails more often.
+    The papers leave open how the charges of a cluster cancel, which matters when the cluster is at
+    least half as wide as the torus. By default they move along the links that joined the cluster.
+    With `neighbors=True` each moves to the nearest one left, our closest reading of the first
+    paper.
     """
 
     def __init__(

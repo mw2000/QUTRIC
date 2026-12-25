@@ -14,7 +14,9 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 ## Qutrit decoders
 
-**QUTRIC's qutrit union-find is about as fast as the fastest decoder we compared it with, and not faster.** That one is the clustering decoder of Anwar et al. and Watson et al., which we wrote in Rust from the papers. Union-find fails less often on large lattices: [experiments/qutrit](../experiments/qutrit/README.md) has the accuracy.
+**QUTRIC's qutrit union-find is about as fast as the fastest decoder we compared it with, and not faster.** That one is the clustering decoder of Anwar et al. and Watson et al., which we wrote in Rust from the papers. The accuracy comparison is still running and will be in [experiments/qutrit](../experiments/qutrit/README.md).
+
+The clustering times below come from commit `210aab3`. That version kept some clusters joined that the paper splits again at the next level. The decoder is fixed, and these times are being measured again.
 
 Each row compares with `qutrit-rust`, which returns a full correction, on the Z-error sector alone:
 

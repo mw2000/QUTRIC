@@ -1,5 +1,5 @@
 # The d = 2 point of Fig. 7 of arXiv:1311.4895, reported as 8.4%. The paper leaves open how the
-# charges of a wrapped cluster cancel, so this runs two ways.
+# charges of a wide cluster cancel, so this runs two ways.
 name = "check-clustering-d2"
 noise = "code_capacity"
 dimension = 2

@@ -13,6 +13,7 @@ from qutric.qutrit.experiments import (
     QutritExperiment,
     build_problem,
     run_chunk,
+    sample_errors,
 )
 
 
@@ -80,6 +81,26 @@ def test_baselines_leave_no_syndrome_at_any_error_rate(noise: str, dimension: in
         )
         counts, _ = run_chunk(experiment, distance, p, chunk=0)
         assert [count.syndrome_mismatches for count in counts] == [0] * len(ANY_DIMENSION)
+
+
+@pytest.mark.parametrize(
+    ("dimension", "distance", "p", "seed", "expected"),
+    [
+        (3, 24, 0.115, 5, {41: [2, 2], 222: [2, 0], 297: [0, 0]}),
+        (2, 32, 0.08, 6, {8: [1, 1]}),
+    ],
+)
+def test_clustering_partitions_the_charges_afresh_at_each_level(
+    dimension: int, distance: int, p: float, seed: int, expected: dict[int, list[int]]
+) -> None:
+    # On these shots, keeping the clusters of a level that reaches further along the diagonals, or
+    # forgetting those displacements later, gives another outcome. The expected shifts come from a
+    # separate model that applies the definitions of arXiv:1311.4895 literally.
+    problem = build_problem("code_capacity", distance, dimension)
+    errors = sample_errors(problem, "code_capacity", p, seed=seed, chunk=0, shots=300)
+    syndromes = problem.syndromes(errors[list(expected)])
+    corrections = DECODERS["clustering"](problem, p).decode_batch(syndromes)
+    assert problem.logical_shifts(corrections).tolist() == list(expected.values())
 
 
 @pytest.mark.parametrize("name", sorted(ANY_DIMENSION))
