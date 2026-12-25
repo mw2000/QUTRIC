@@ -87,11 +87,12 @@ Larger lattices show the same order. Every rule decoded the same Z errors, and i
 | Weighted, lowest node first | `search` | 66.57% ± 0.92% | 36.02% ± 1.33% |
 
 - **Taking turns still matters.** Preferring the lowest node, instead of the least recently grown cluster, more than doubles the failures. No option offers it.
-- **Joining edges beat the search under every growth rule.** With weighted growth, joining fails 3.99 ± 0.73 points less often in 2D and 1.62 ± 0.67 points less often in 3D, compared shot by shot.
+- **Joining edges beat the search under every growth rule.** With weighted growth, joining fails 3.99 ± 0.73 points less often in 2D and 1.62 ± 0.67 points less often in 3D, compared shot by shot. At L = 12 and p = 6%, where only 0.5% of shots fail, 20,000 shots are too few to tell the two forests apart.
 - **Counting edges instead of nodes makes no measurable difference**, so the default keeps the simpler count.
 
 ```sh
 uv run python -m simulations.qutrit_rules --dimension 2 --distance 24 --rate 0.12 --shots 10000
+uv run python -m simulations.qutrit_rules --dimension 2 --distance 12 --rate 0.06 --shots 20000
 uv run python -m simulations.qutrit_rules --dimension 3 --distance 8 --rate 0.03 --shots 5000
 ```
 
