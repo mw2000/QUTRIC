@@ -40,7 +40,7 @@ We looked for a bug and found none. A second program that shares no code with th
 
 ## Union-find is not the most accurate qutrit decoder
 
-[Other authors' own decoders](authors/README.md) ran on the same errors. A BP+OSD decoder in Rust fails 1.4 to 23 times less often than weighted union-find and takes 78 to 1,540 times as long. The other authors' union-find, clustering and fusion decoders are slower than union-find, and from L = 5 up they fail more often. At L = 3 with perfect measurement, qLDPC's union-find fails 6% to 13% less often than ours at p = 5% to 14%, on the same 5,000 errors per rate ([small-2d](results/small-2d.csv)).
+[Other authors' own decoders](authors/README.md) ran on the same errors. A BP+OSD decoder in Rust fails 1.2 to 23 times less often than weighted union-find and takes 98 to 1,410 times as long. The other authors' union-find, clustering and fusion decoders are slower than union-find, and from L = 5 up they fail more often. With perfect measurement at L = 3 and 4, qLDPC's union-find fails 3% to 21% less often than ours at p = 1% to 13%. It returns the lightest of several corrections, and ours computes only one. From L = 5, and with noisy measurement from L = 3, ours fails less often.
 
 Our clustering baseline fails far less often than the clustering in the other authors' code, so it is a strong decoder to compare with. With perfect measurement it even fails 2% to 4% less often than union-find at L = 5 from p = 7% up. Union-find leads from L = 13.
 

@@ -14,9 +14,7 @@ Run the full configuration from a clean commit on an idle machine. `configs/` ho
 
 ## Qutrit decoders
 
-**QUTRIC's qutrit union-find is faster than every other author's decoder we timed, and close to our own clustering decoder.** That one follows Anwar et al. and Watson et al., and we wrote it in Rust from the papers. It takes 1.04 to 2.04 times as long as union-find in the runs below. Other authors' decoders, timed in [their own code](../experiments/qutrit/authors/README.md), are all slower than union-find, but one is more accurate: a BP+OSD decoder in Rust fails 1.4 to 23 times less often and takes 78 to 1,540 times as long.
-
-**Union-find also leads at L = 5, by 1.09x to 1.62x.** The [separate comparison with other authors' code](../experiments/qutrit/authors/README.md) has clustering ahead in one case, L = 5 and p = 5% with perfect measurement: 0.40 µs against 0.47 µs. The two runs here at that point give union-find a lead of 1.13x and 1.32x, with no overlap between repeats. All three runs timed the same algorithms, but that comparison timed each decoder for only about 4 ms there, so one slow moment of the machine can change the order. We take the longer runs as the better measurement.
+**QUTRIC's qutrit union-find is faster than every other author's decoder we timed, and close to our own clustering decoder.** That one follows Anwar et al. and Watson et al., and we wrote it in Rust from the papers. It takes 1.04 to 2.04 times as long as union-find in the runs below. Other authors' decoders, timed in [their own code](../experiments/qutrit/authors/README.md), are all slower than union-find, but one is more accurate: a BP+OSD decoder in Rust fails 1.2 to 23 times less often and takes 98 to 1,410 times as long.
 
 Each row compares with `qutrit-rust`, which returns a full correction, on the Z-error sector alone:
 
