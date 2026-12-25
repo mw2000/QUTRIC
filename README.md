@@ -2,7 +2,7 @@
 
 QUTRIC is a research library for decoding the qutrit [toric code](https://arxiv.org/abs/quant-ph/9707021) with [union-find](https://arxiv.org/abs/1709.06218), written in Rust with a Python interface. A qutrit has three levels where a qubit has two, so its errors add modulo 3 and carry a sign. The goal is a decoder that is fast and accurate next to the [existing qutrit decoders](docs/qutrit-research.md). Slower union-find decoders for qutrits exist, but we found no fast one, and no published threshold for one on the toric code.
 
-**The fast qutrit decoder is in progress.** A readable Python [reference decoder](docs/qutrit-decoder.md) works today, on qutrit samples with erasures and repeated noisy measurements. The Rust version does not exist yet. [Other qutrit decoders](benchmarks/baselines/README.md) are ready to compare with, but there are no results yet. **Every published timing and threshold here is for qubits**, from the finished qubit version that the qutrit one is built beside. This picture is one of them:
+**The qutrit decoder works, but we have not yet compared its speed and accuracy with other decoders.** It runs in Rust, handles erasures and repeated noisy measurements, and returns the same corrections as a readable Python [reference](docs/qutrit-decoder.md). That comparison is [in progress](experiments/qutrit/README.md). **Every timing and threshold we have published for our own decoders is for qubits**, from the finished qubit version that the qutrit one is built beside. This picture is one of them:
 
 ![Decoding time of each qubit decoder by distance and error rate](benchmarks/results/2026-12-24-4bda5c5/scaling.png)
 
@@ -24,13 +24,13 @@ Then sample and decode qutrit errors with `uv run python`:
 
 ```python
 from qutric.qutrit import QutritDataNoise, QutritToricCode, sample_memory
-from qutric.qutrit.reference import ReferenceDecoder
+from qutric.qutrit.decoders import QutritUnionFindDecoder
 
 code = QutritToricCode(distance=5)
 samples = sample_memory(code, QutritDataNoise(depolarizing=0.05), shots=1000, seed=1)
 syndromes = samples.syndromes[:, 0]
 
-corrections = ReferenceDecoder(distance=5).decode_batch(syndromes)
+corrections = QutritUnionFindDecoder(distance=5).decode_batch(syndromes)
 assert (code.syndrome(corrections) == syndromes).all()
 failures = (code.logical_shifts(corrections) != samples.logical_shifts).any(axis=1).sum()
 print(f"{failures} logical failures in 1000 shots")
@@ -40,7 +40,7 @@ print(f"{failures} logical failures in 1000 shots")
 
 #### Testing
 
-The tests check the qutrit code with GF(3) matrices and state vectors, and its decoder against a slow model that applies the same rules from scratch. For the qubit decoders, a seeded simulator, a fuzzer and an end-to-end suite check that every correction explains its syndrome, and that Rust and Python agree bit for bit:
+The tests check the qutrit code with GF(3) matrices and state vectors, the reference decoder against a slow model that applies the same rules from scratch, and the Rust decoder against the reference. For the qubit decoders, a seeded simulator, a fuzzer and an end-to-end suite check that every correction explains its syndrome, and that Rust and Python agree bit for bit:
 
 ```bash
 uv run pytest
