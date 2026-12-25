@@ -39,12 +39,6 @@ const NONE: u32 = u32::MAX;
 /// Support of an edge that belongs to a cluster. Below this, support counts the half-edges grown.
 const FULLY_GROWN: u8 = 2;
 
-/// Support of a fully grown edge that `Forest::Joining` leaves out, because its ends were already
-/// in one cluster.
-const CLOSES_LOOP: u8 = 3;
-
-const _: () = assert!(CLOSES_LOOP > FULLY_GROWN);
-
 const _: () = assert!(NODES_MAX < NONE as usize);
 const _: () = assert!(EDGES_MAX < NONE as usize);
 
@@ -109,6 +103,14 @@ struct TreeEntry {
     edge: u32,
 }
 
+/// What is left of the joining edges at one node while leaves are stripped.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct TreeNode {
+    degree: u32,
+    /// XOR of the IDs of the edges left. At a leaf that is its only edge.
+    edges: u32,
+}
+
 /// All memory one decode needs, allocated once and reused across shots.
 ///
 /// Nothing here depends on a particular graph, so one workspace serves any graph that fits its
@@ -126,7 +128,7 @@ pub struct ChargeWorkspace<C> {
     charge: Vec<C>,
     /// Whether the spanning forest holds this node.
     visited: Vec<bool>,
-    /// Half-edges grown on each edge: 0, 1, `FULLY_GROWN` or `CLOSES_LOOP`.
+    /// Half-edges grown on each edge: 0, 1 or `FULLY_GROWN`.
     support: Vec<u8>,
 
     /// Nodes with a defect, in increasing order.
@@ -135,13 +137,17 @@ pub struct ChargeWorkspace<C> {
     touched: Vec<u32>,
     /// Edges that became fully grown and are not merged yet.
     fused: Vec<u32>,
+    /// Edges that joined two clusters. They form one spanning tree per cluster.
+    joined: Vec<u32>,
     /// Roots of the charged clusters. Weighted growth moves them to `queue`; uniform growth updates
     /// them.
     active: Vec<u32>,
     /// Charged clusters waiting to grow, for weighted growth.
     queue: BinaryHeap<Reverse<QueueEntry>>,
-    /// Spanning forest in breadth-first order.
+    /// Spanning forest in breadth-first order, for `Forest::Search`.
     forest: Vec<TreeEntry>,
+    /// Indexed by node, for `Forest::Joining`. Stripping the leaves of a forest leaves only zeros.
+    tree: Vec<TreeNode>,
 
     /// Whether the shot uses `Forest::Joining`.
     joining: bool,
@@ -198,9 +204,11 @@ impl<C: Charge> ChargeWorkspace<C> {
             defects: Vec::with_capacity(nodes),
             touched: Vec::with_capacity(edges),
             fused: Vec::with_capacity(edges),
+            joined: Vec::with_capacity(nodes),
             active: Vec::with_capacity(nodes),
             queue: BinaryHeap::with_capacity(nodes),
             forest: Vec::with_capacity(nodes),
+            tree: vec![TreeNode::default(); nodes],
             joining: false,
             flips: 0,
             wraps: false,
@@ -216,6 +224,7 @@ impl<C: Charge> ChargeWorkspace<C> {
             + self.defects.capacity()
             + self.touched.capacity()
             + self.fused.capacity()
+            + self.joined.capacity()
             + self.active.capacity();
         let bytes = self.visited.capacity() + self.support.capacity();
         self.sets.heap_bytes()
@@ -225,6 +234,7 @@ impl<C: Charge> ChargeWorkspace<C> {
             + self.charge.capacity() * size_of::<C>()
             + self.queue.capacity() * size_of::<Reverse<QueueEntry>>()
             + self.forest.capacity() * size_of::<TreeEntry>()
+            + self.tree.capacity() * size_of::<TreeNode>()
     }
 
     /// Decodes one shot. `correction` must be all zeros, and stays so when this fails. With
@@ -339,7 +349,9 @@ impl<C: Charge> ChargeWorkspace<C> {
             self.merge_fused::<METRICS, FLIPS>(shot.graph, crossings);
         }
         self.active.extend_from_slice(&self.defects);
-        self.retain_charged_roots::<FLIPS>();
+        if !self.joined.is_empty() {
+            self.retain_charged_roots::<FLIPS>();
+        }
         if METRICS {
             self.metrics.charged_clusters = self.active.len() as u64;
         }
@@ -437,14 +449,19 @@ impl<C: Charge> ChargeWorkspace<C> {
         // because each defect stands for one step.
         self.merge_fused::<METRICS, FLIPS>(graph, crossings);
         // A cluster's step is that of its last defect to grow, so later defects overwrite earlier
-        // ones.
+        // ones. The same pass lists the charged clusters, as `retain_charged_roots` would.
         let mut step = 0;
+        self.active.clear();
         for index in 0..self.defects.len() {
             step += 1;
             let root = self.find::<FLIPS>(self.defects[index]);
-            self.clusters[root as usize].last_step = step;
+            let cluster = &mut self.clusters[root as usize];
+            cluster.last_step = step;
+            if cluster.is_charged() && !cluster.listed {
+                cluster.listed = true;
+                self.active.push(root);
+            }
         }
-        self.retain_charged_roots::<FLIPS>();
         Ok(step)
     }
 
@@ -603,13 +620,10 @@ impl<C: Charge> ChargeWorkspace<C> {
                 (self.sets.find(first), self.sets.find(second), 0)
             };
             let root = if first_root == second_root {
-                if self.joining {
-                    self.support[edge as usize] = CLOSES_LOOP;
-                } else {
-                    self.wraps |= FLIPS && crossing != 0;
-                }
+                self.wraps |= FLIPS && !self.joining && crossing != 0;
                 first_root
             } else {
+                self.joined.push(edge);
                 self.merge_clusters::<METRICS, FLIPS>(first_root, second_root, crossing)
             };
             for node in [first, second] {
@@ -662,10 +676,75 @@ impl<C: Charge> ChargeWorkspace<C> {
         root
     }
 
-    /// Builds a spanning tree of each cluster that holds a defect, then removes leaves. A leaf that
-    /// carries a charge passes its edge, with the power that moves the charge, to `correct` and
-    /// passes the charge to its parent.
-    fn peel<const METRICS: bool>(
+    /// Removes the leaves of a spanning forest until nothing is left. A leaf that carries a charge
+    /// passes its edge, with the power that moves the charge, to `correct` and passes the charge to
+    /// its neighbor.
+    fn peel<const METRICS: bool>(&mut self, graph: &DecodingGraph, correct: impl FnMut(u32, u8)) {
+        if self.joining {
+            self.peel_joined::<METRICS>(graph, correct);
+        } else {
+            self.peel_search::<METRICS>(graph, correct);
+        }
+    }
+
+    /// Peels the joining edges. They already form trees, and a tree allows only one correction, so
+    /// leaves can go in any order and nothing needs a search.
+    fn peel_joined<const METRICS: bool>(
+        &mut self,
+        graph: &DecodingGraph,
+        mut correct: impl FnMut(u32, u8),
+    ) {
+        for &edge in &self.joined {
+            for node in graph.endpoints(edge) {
+                let tree = &mut self.tree[node as usize];
+                tree.degree += 1;
+                tree.edges ^= edge;
+            }
+        }
+        for index in 0..self.joined.len() {
+            for mut node in graph.endpoints(self.joined[index]) {
+                // Every step removes an edge, which bounds the walk. A node that turns into a leaf
+                // later is reached by the walk that removes its second to last edge.
+                while self.tree[node as usize].degree == 1 {
+                    let edge = self.tree[node as usize].edges;
+                    self.tree[node as usize] = TreeNode::default();
+                    let [first, second] = graph.endpoints(edge);
+                    let neighbor = if first == node { second } else { first };
+                    let tree = &mut self.tree[neighbor as usize];
+                    tree.degree -= 1;
+                    tree.edges ^= edge;
+                    let done = tree.degree == 0;
+
+                    let charge = self.charge[node as usize];
+                    if charge != C::NEUTRAL {
+                        correct(edge, charge.power_from(graph, edge, node));
+                        let target = &mut self.charge[neighbor as usize];
+                        *target = target.plus(charge);
+                    }
+                    // Every charge has now moved to the last node and cancelled there, so the
+                    // correction reproduces the syndrome.
+                    assert!(
+                        !done || self.charge[neighbor as usize] == C::NEUTRAL,
+                        "peeling a neutral cluster left a charge"
+                    );
+                    node = neighbor;
+                }
+            }
+        }
+        if METRICS {
+            for index in 0..self.defects.len() {
+                let root = self.sets.find_crossing::<C>(self.defects[index]).0;
+                if !self.visited[root as usize] {
+                    self.visited[root as usize] = true;
+                    self.metrics.final_clusters += 1;
+                    self.metrics.peeled_edges += u64::from(self.sets.size(root)) - 1;
+                }
+            }
+        }
+    }
+
+    /// Peels a breadth-first spanning tree of each cluster that holds a defect.
+    fn peel_search<const METRICS: bool>(
         &mut self,
         graph: &DecodingGraph,
         mut correct: impl FnMut(u32, u8),
@@ -704,9 +783,8 @@ impl<C: Charge> ChargeWorkspace<C> {
 
     /// Appends the spanning tree of the cluster whose lowest node is `start` to the forest.
     ///
-    /// The tree is a breadth-first search in edge order, so under `Forest::Search` the correction
-    /// depends only on which edges are fully grown, never on the order of unions. Under
-    /// `Forest::Joining` the usable edges already form a tree, and the search only orders it.
+    /// The tree is a breadth-first search in edge order, so the correction depends only on which
+    /// edges are fully grown, never on the order of unions.
     fn peel_span_cluster(&mut self, graph: &DecodingGraph, start: u32) {
         assert!(!self.visited[start as usize]);
         let mut cursor = self.forest.len();
@@ -725,8 +803,8 @@ impl<C: Charge> ChargeWorkspace<C> {
         }
     }
 
-    /// Restores the clean state. A node differs from it only if it has a defect or a fully grown
-    /// edge.
+    /// Restores the clean state. A node differs from it only if it has a defect or its cluster has
+    /// other nodes, and then a joining edge leads to it.
     fn reset(&mut self, graph: &DecodingGraph) {
         assert!(self.touched.len() <= graph.edge_count(), "an edge was listed twice");
         assert!(self.forest.len() <= graph.node_count(), "a node was visited twice");
@@ -734,17 +812,17 @@ impl<C: Charge> ChargeWorkspace<C> {
             self.reset_node(self.defects[index]);
         }
         for index in 0..self.touched.len() {
-            let edge = self.touched[index];
-            if self.support[edge as usize] >= FULLY_GROWN {
-                for node in graph.endpoints(edge) {
-                    self.reset_node(node);
-                }
+            self.support[self.touched[index] as usize] = 0;
+        }
+        for index in 0..self.joined.len() {
+            for node in graph.endpoints(self.joined[index]) {
+                self.reset_node(node);
             }
-            self.support[edge as usize] = 0;
         }
         self.defects.clear();
         self.touched.clear();
         self.fused.clear();
+        self.joined.clear();
         self.active.clear();
         self.queue.clear();
         self.forest.clear();
