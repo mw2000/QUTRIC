@@ -41,6 +41,21 @@ Links and citations only; no PDFs are stored here. [docs/research.md](../docs/re
 - P. Chen, B. Yan and S. X. Cui, "Quantum circuits for toric code and X-cube fracton model", Quantum 8, 1276 (2024). [arXiv:2210.01682](https://arxiv.org/abs/2210.01682)
 - C. Gidney, "Stim: a fast stabilizer circuit simulator", Quantum 5, 497 (2021). [arXiv:2103.02202](https://arxiv.org/abs/2103.02202)
 
+## Qutrit and qudit decoding
+
+[docs/qutrit-research.md](../docs/qutrit-research.md) says what each one shows.
+
+- H. Anwar, B. J. Brown, E. T. Campbell and D. E. Browne, "Fast decoders for qudit topological codes", New J. Phys. 16, 063038 (2014). [arXiv:1311.4895](https://arxiv.org/abs/1311.4895)
+- F. H. E. Watson, H. Anwar and D. E. Browne, "Fast fault-tolerant decoder for qubit and qudit surface codes", Phys. Rev. A 92, 032309 (2015). [arXiv:1411.3028](https://arxiv.org/abs/1411.3028)
+- G. Duclos-Cianci and D. Poulin, "Kitaev's Z_d-code threshold estimates", Phys. Rev. A 87, 062338 (2013). [arXiv:1302.3638](https://arxiv.org/abs/1302.3638)
+- A. Hutter, D. Loss and J. R. Wootton, "Improved HDRG decoders for qudit and non-Abelian quantum error correction", New J. Phys. 17, 035017 (2015). [arXiv:1410.4478](https://arxiv.org/abs/1410.4478)
+- J. C. Bridgeman, A. Kubica and M. Vasmer, "Lifting topological codes: Three-dimensional subsystem codes from two-dimensional anyon models", PRX Quantum 5, 020310 (2024). [arXiv:2305.06365](https://arxiv.org/abs/2305.06365)
+- N. Delfosse, V. Londe and M. Beverland, "Toward a Union-Find decoder for quantum LDPC codes" (2021). [arXiv:2103.08049](https://arxiv.org/abs/2103.08049)
+- D. Jing, A. Zhang, L. Jiang and R. Verresen, "Integer linear programming decoder for Abelian and non-Abelian topological codes" (2026). [arXiv:2608.18512](https://arxiv.org/abs/2608.18512)
+- M. Mousa et al., "Composite-dimensional topological codes with boundaries and defects" (2025). [arXiv:2508.19245](https://arxiv.org/abs/2508.19245)
+- R. S. Andrist, J. R. Wootton and H. G. Katzgraber, "Error thresholds for Abelian quantum double models: Increasing the bit-flip stability of topological quantum memory", Phys. Rev. A 91, 042331 (2015). [arXiv:1406.5974](https://arxiv.org/abs/1406.5974)
+- R. Mukherjee and S. Trebst, "Nishimori threshold estimation for Bayesian inference and Z_q surface code decoding" (2026). [arXiv:2607.18374](https://arxiv.org/abs/2607.18374)
+
 ## Software
 
 - [Stim](https://github.com/quantumlib/Stim), [PyMatching](https://github.com/oscarhiggott/PyMatching), [Fusion Blossom](https://github.com/yuewuo/fusion-blossom) and [QEC Playground](https://github.com/yuewuo/QEC-Playground)
